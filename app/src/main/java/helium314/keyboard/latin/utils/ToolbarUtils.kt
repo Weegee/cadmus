@@ -130,20 +130,23 @@ enum class ToolbarMode {
 
 val toolbarKeyStrings = entries.associateWithTo(EnumMap(ToolbarKey::class.java)) { it.toString().lowercase(Locale.US) }
 
+/** keys Cadmus does not offer */
+private val removedToolbarKeys = setOf(ONE_HANDED, BACKGROUND_GATHERING)
+
 val defaultToolbarPref by lazy {
-    val default = listOf(SETTINGS, VOICE, CLIPBOARD, UNDO, REDO, SELECT_WORD, COPY, PASTE, LEFT, RIGHT)
-    val others = entries.filterNot { it in default || it == CLOSE_HISTORY }
+    val default = listOf(UNDO, REDO, SELECT_ALL, LEFT, RIGHT, UP, DOWN, COPY, PASTE, CLIPBOARD, SETTINGS)
+    val others = entries.filterNot { it in default || it in removedToolbarKeys || it == CLOSE_HISTORY }
     default.joinToString(Separators.ENTRY) { it.name + Separators.KV + true } + Separators.ENTRY +
             others.joinToString(Separators.ENTRY) { it.name + Separators.KV + false }
 }
 
-val defaultPinnedToolbarPref = entries.filterNot { it == CLOSE_HISTORY }.joinToString(Separators.ENTRY) {
+val defaultPinnedToolbarPref = entries.filterNot { it == CLOSE_HISTORY || it in removedToolbarKeys }.joinToString(Separators.ENTRY) {
     it.name + Separators.KV + false
 }
 
 val defaultClipboardToolbarPref by lazy {
     val default = listOf(CLEAR_CLIPBOARD, UP, DOWN, LEFT, RIGHT, UNDO, CUT, COPY, PASTE, SELECT_WORD, CLOSE_HISTORY)
-    val others = entries.filterNot { it in default }
+    val others = entries.filterNot { it in default || it in removedToolbarKeys }
     default.joinToString(Separators.ENTRY) { it.name + Separators.KV + true } + Separators.ENTRY +
             others.joinToString(Separators.ENTRY) { it.name + Separators.KV + false }
 }

@@ -6,18 +6,21 @@ plugins {
     kotlin("plugin.compose") version "2.4.0"
 }
 
+val otherDictionaries = file("src/main/assets/dicts").list().orEmpty()
+    .filterNot { it in setOf("main_de.dict", "main_en-GB.dict", "main_en-US.dict") }.sorted()
+
 android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "helium314.keyboard"
+        applicationId = "de.wg.cadmus"
         minSdk = 21
         targetSdk = 37
-        versionCode = 4201
-        versionName = "4.2"
+        versionCode = 100
+        versionName = "0.1.0" // based on HeliBoard 4.2
         ndk {
             abiFilters.clear()
-            abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
+            abiFilters.addAll(listOf("arm64-v8a"))
         }
         proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }
@@ -56,9 +59,9 @@ android {
         }
 
         androidComponents.onVariants { variant: ApplicationVariant ->
+            // German and English only; the other files stay in the tree so upstream merges stay simple
+            variant.androidResources.ignoreAssetsPatterns = otherDictionaries
             if (variant.buildType == "debug") {
-                // got a little too big for GitHub after some dependency upgrades, so we remove the largest dictionary
-                variant.androidResources.ignoreAssetsPatterns = listOf("main_ro.dict")
                 variant.proguardFiles = emptyList()
                 //noinspection ProguardAndroidTxtUsage we intentionally use the "normal" file here
                 variant.proguardFiles.add(project.layout.buildDirectory.file(project.buildFile.parent + "/dontoptimize.pro"))
@@ -66,7 +69,7 @@ android {
             }
             variant.outputs.forEach { output ->
                 if (output is com.android.build.api.variant.impl.VariantOutputImpl) {
-                    output.outputFileName = "HeliBoard_${defaultConfig.versionName}-${variant.buildType}.apk"
+                    output.outputFileName = "cadmus-${defaultConfig.versionName}-${variant.buildType}.apk"
                 }
             }
         }
