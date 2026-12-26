@@ -7,7 +7,6 @@ package helium314.keyboard.latin
 
 import android.content.Context
 import android.inputmethodservice.InputMethodService
-import android.os.Build
 import android.view.inputmethod.InputMethodInfo
 import android.view.inputmethod.InputMethodManager
 import android.view.inputmethod.InputMethodSubtype
@@ -125,12 +124,7 @@ class RichInputMethodManager private constructor() {
 
     fun switchToShortcutIme(inputMethodService: InputMethodService) = scope.launch {
         val imiId = shortcuts.firstOrNull()?.imi?.id ?: return@launch
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            inputMethodService.switchInputMethod(imiId, shortcuts.first().subtype)
-        } else {
-            val token = inputMethodService.window.window?.attributes?.token ?: return@launch
-            @Suppress("Deprecation") imm.setInputMethodAndSubtype(token, imiId, shortcuts.first().subtype)
-        }
+        inputMethodService.switchInputMethod(imiId, shortcuts.first().subtype)
     }
 
     // todo: is shortcutIme only voice input, or can it be something else?

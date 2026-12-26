@@ -6,7 +6,6 @@
 
 package helium314.keyboard.compat
 
-import android.os.Build
 import android.text.InputType
 import android.view.inputmethod.EditorInfo
 import helium314.keyboard.latin.utils.Log
@@ -46,7 +45,7 @@ object EditorInfoCompatUtils {
 
     @JvmStatic
     fun getHintLocales(editorInfo: EditorInfo?): List<Locale> {
-        if (editorInfo == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
+        if (editorInfo == null) {
             return listOf()
         }
         val localeList = editorInfo.hintLocales ?: return listOf()

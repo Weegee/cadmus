@@ -1,12 +1,6 @@
 package helium314.keyboard.compat
 
 import android.content.res.Configuration
-import android.os.Build
 import java.util.Locale
 
-fun Configuration.locale(): Locale =
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-        locales[0]
-    } else {
-        @Suppress("Deprecation") locale
-    }
+fun Configuration.locale(): Locale = locales[0]

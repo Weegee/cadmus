@@ -100,7 +100,6 @@ import java.util.concurrent.TimeUnit;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
 
 /**
@@ -582,8 +581,7 @@ public class LatinIME extends InputMethodService implements
         ContextCompat.registerReceiver(this, mDictionaryDumpBroadcastReceiver, dictDumpFilter, ContextCompat.RECEIVER_NOT_EXPORTED);
 
         final IntentFilter restartAfterUnlockFilter = new IntentFilter();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
-            restartAfterUnlockFilter.addAction(Intent.ACTION_USER_UNLOCKED);
+        restartAfterUnlockFilter.addAction(Intent.ACTION_USER_UNLOCKED);
         registerReceiver(mRestartAfterDeviceUnlockReceiver, restartAfterUnlockFilter);
 
         final IntentFilter emojiSearchFilter = new IntentFilter();
@@ -1308,7 +1306,6 @@ public class LatinIME extends InputMethodService implements
     }
 
     @Override
-    @RequiresApi(api = Build.VERSION_CODES.R)
     public InlineSuggestionsRequest onCreateInlineSuggestionsRequest(@NonNull Bundle uiExtras) {
         Log.d(TAG,"onCreateInlineSuggestionsRequest called");
         if (Settings.getValues().mSuggestionStripHiddenPerUserSettings) {
@@ -1319,7 +1316,6 @@ public class LatinIME extends InputMethodService implements
     }
 
     @Override
-    @RequiresApi(api = Build.VERSION_CODES.R)
     public boolean onInlineSuggestionsResponse(InlineSuggestionsResponse response) {
         Log.d(TAG,"onInlineSuggestionsResponse called");
         if (Settings.getValues().mSuggestionStripHiddenPerUserSettings) {
@@ -1804,8 +1800,6 @@ public class LatinIME extends InputMethodService implements
         mOriginalNavBarColor = window.getNavigationBarColor();
         window.setNavigationBarColor(color);
 
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O)
-            return;
         final View view = window.getDecorView();
         mOriginalNavBarFlags = view.getSystemUiVisibility();
         if (ColorUtilKt.isBrightColor(color)) {
@@ -1826,8 +1820,6 @@ public class LatinIME extends InputMethodService implements
         }
         window.setNavigationBarColor(mOriginalNavBarColor);
 
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O)
-            return;
         final View view = window.getDecorView();
         view.setSystemUiVisibility(mOriginalNavBarFlags);
     }

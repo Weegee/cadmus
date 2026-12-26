@@ -9,7 +9,6 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.net.Uri
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -39,8 +38,7 @@ object FoldableUtils {
     }
 
     private fun hasFoldSensor(context: Context): Boolean {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-                && context.packageManager.hasSystemFeature(PackageManager.FEATURE_SENSOR_HINGE_ANGLE))
+        if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_SENSOR_HINGE_ANGLE))
             return true
         val sm = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
         val allSensors = sm.getSensorList(Sensor.TYPE_ALL)

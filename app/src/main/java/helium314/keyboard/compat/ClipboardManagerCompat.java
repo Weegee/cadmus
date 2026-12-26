@@ -5,36 +5,24 @@ package helium314.keyboard.compat;
 import android.content.ClipData;
 import android.content.ClipDescription;
 import android.content.ClipboardManager;
-import android.os.Build;
 
 public class ClipboardManagerCompat {
 
     public static void clearPrimaryClip(ClipboardManager cm) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            try {
-                cm.clearPrimaryClip();
-            } catch (Exception e) {
-                // workaround for system-caused crash in https://github.com/HeliBorg/HeliBoard/issues/203
-                cm.setPrimaryClip(ClipData.newPlainText("", ""));
-            }
-        } else {
+        try {
+            cm.clearPrimaryClip();
+        } catch (Exception e) {
+            // workaround for system-caused crash in https://github.com/HeliBorg/HeliBoard/issues/203
             cm.setPrimaryClip(ClipData.newPlainText("", ""));
         }
     }
 
     public static Long getClipTimestamp(ClipData cd) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            final long timestamp = cd.getDescription().getTimestamp();
-            if (timestamp > 0) // timestamp is 0 if not set
-                return timestamp;
-        }
-        return System.currentTimeMillis();
+        final long timestamp = cd.getDescription().getTimestamp();
+        return timestamp > 0 ? timestamp : System.currentTimeMillis(); // timestamp is 0 if not set
     }
 
     public static Boolean getClipSensitivity(final ClipDescription cd) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            return cd != null && cd.getExtras() != null && cd.getExtras().getBoolean("android.content.extra.IS_SENSITIVE");
-        }
-        return null; // can't determine
+        return cd != null && cd.getExtras() != null && cd.getExtras().getBoolean("android.content.extra.IS_SENSITIVE");
     }
 }

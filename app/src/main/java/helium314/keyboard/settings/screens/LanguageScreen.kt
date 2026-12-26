@@ -2,7 +2,6 @@
 package helium314.keyboard.settings.screens
 
 import android.content.Context
-import android.os.Build
 import android.view.inputmethod.InputMethodSubtype
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -156,9 +155,7 @@ private fun getSortedSubtypes(context: Context): List<InputMethodSubtype> {
         { it.locale() !in systemLocales },
         { !(SubtypeSettings.isAdditionalSubtype(it) && !isDefaultSubtype(it) ) },
         {
-            @Suppress("DEPRECATION")
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) it.languageTag == SubtypeLocaleUtils.NO_LANGUAGE
-            else it.locale == SubtypeLocaleUtils.NO_LANGUAGE
+            it.languageTag == SubtypeLocaleUtils.NO_LANGUAGE
         },
         { it.displayName() }
     )

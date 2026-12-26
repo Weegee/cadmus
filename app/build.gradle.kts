@@ -14,7 +14,7 @@ android {
 
     defaultConfig {
         applicationId = "de.wg.cadmus"
-        minSdk = 21
+        minSdk = 31
         targetSdk = 37
         versionCode = 102
         versionName = "0.1.2" // based on HeliBoard 4.2

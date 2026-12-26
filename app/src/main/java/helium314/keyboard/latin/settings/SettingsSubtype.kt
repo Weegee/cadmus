@@ -2,7 +2,6 @@
 package helium314.keyboard.latin.settings
 
 import android.content.SharedPreferences
-import android.os.Build
 import android.view.inputmethod.InputMethodSubtype
 import helium314.keyboard.keyboard.internal.keyboard_parser.LocaleKeyboardInfos
 import helium314.keyboard.latin.common.Constants.Separators
@@ -97,7 +96,7 @@ data class SettingsSubtype(val locale: Locale, val extraValues: String) {
         /** Creates a SettingsSubtype from the given InputMethodSubtype.
          *  Will strip some extra values that are set when creating the InputMethodSubtype from SettingsSubtype */
         fun InputMethodSubtype.toSettingsSubtype(): SettingsSubtype {
-            if (DebugFlags.DEBUG_ENABLED && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && locale().toLanguageTag() == "und") {
+            if (DebugFlags.DEBUG_ENABLED && locale().toLanguageTag() == "und") {
                 @Suppress("deprecation") // it's debug logging, better get all information
                 (Log.e(
                     SettingsSubtype::class.simpleName,

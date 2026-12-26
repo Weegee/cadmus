@@ -72,16 +72,10 @@ class AccessibilityUtils private constructor() {
             if (speakPassword) return false
         }
         // Always speak if the user is listening through headphones.
-        val listeningThroughHeadphones = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-            @Suppress("deprecation") // no replacement available
-            mAudioManager.isWiredHeadsetOn || mAudioManager.isBluetoothA2dpOn
-        } else {
-            // try the same as the deprecated thing above, for what we can assume to be headphones
-            mAudioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any {
-                when (it.type) {
-                    TYPE_WIRED_HEADSET, TYPE_WIRED_HEADPHONES, TYPE_BLUETOOTH_SCO, TYPE_BLUETOOTH_A2DP, TYPE_USB_HEADSET, TYPE_HEARING_AID, TYPE_BLE_HEADSET -> true
-                    else -> false
-                }
+        val listeningThroughHeadphones = mAudioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any {
+            when (it.type) {
+                TYPE_WIRED_HEADSET, TYPE_WIRED_HEADPHONES, TYPE_BLUETOOTH_SCO, TYPE_BLUETOOTH_A2DP, TYPE_USB_HEADSET, TYPE_HEARING_AID, TYPE_BLE_HEADSET -> true
+                else -> false
             }
         }
         return if (listeningThroughHeadphones) false
@@ -223,19 +217,9 @@ class AccessibilityUtils private constructor() {
         }
 
         fun obtainEvent(eventType: Int): AccessibilityEvent =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                AccessibilityEvent(eventType)
-            } else {
-                @Suppress("deprecation")
-                AccessibilityEvent.obtain(eventType)
-            }
+            AccessibilityEvent(eventType)
 
         fun obtainEvent(): AccessibilityEvent =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                AccessibilityEvent()
-            } else {
-                @Suppress("deprecation")
-                AccessibilityEvent.obtain()
-            }
+            AccessibilityEvent()
     }
 }

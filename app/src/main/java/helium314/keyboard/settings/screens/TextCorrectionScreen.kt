@@ -3,7 +3,6 @@ package helium314.keyboard.settings.screens
 
 import android.Manifest
 import android.content.Context
-import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Surface
@@ -102,8 +101,7 @@ fun TextCorrectionScreen(
         Settings.PREF_USE_APPS,
         if (prefs.getBoolean(Settings.PREF_KEY_USE_PERSONALIZED_DICTS, Defaults.PREF_KEY_USE_PERSONALIZED_DICTS))
             Settings.PREF_ADD_TO_PERSONAL_DICTIONARY else null,
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
-            Settings.PREF_SPELLCHECK_SUGGEST else null,
+        Settings.PREF_SPELLCHECK_SUGGEST,
     )
     SearchSettingsScreen(
         onClickBack = onClickBack,

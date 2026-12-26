@@ -9,7 +9,6 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.graphics.Color
 import android.graphics.drawable.Drawable
-import android.os.Build
 import android.util.TypedValue
 import android.view.ContextThemeWrapper
 import androidx.core.content.ContextCompat
@@ -67,7 +66,7 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
         const val THEME_VIOLETTE = "violette"
         fun getAvailableDefaultColors(prefs: SharedPreferences, isNight: Boolean) = listOfNotNull(
             if (!isNight) THEME_LIGHT else null, THEME_DARK,
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) THEME_DYNAMIC else null,
+            THEME_DYNAMIC,
             if (prefs.getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE) == STYLE_HOLO) THEME_HOLO_WHITE else null,
             THEME_DARKER,
             THEME_BLACK,
@@ -148,10 +147,7 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
             val hasBorders = prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS)
             val backgroundImage = Settings.readUserBackgroundImage(context, isNight)
             return when (themeName) {
-                THEME_DYNAMIC -> {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) DynamicColors(context, themeStyle, hasBorders, backgroundImage)
-                    else getThemeColors(THEME_LIGHT, themeStyle, context, prefs, isNight)
-                }
+                THEME_DYNAMIC -> DynamicColors(context, themeStyle, hasBorders, backgroundImage)
                 THEME_LIGHT -> DefaultColors(
                     themeStyle,
                     hasBorders,
@@ -475,15 +471,7 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
 
         private fun determineAutoColor(colors: List<ColorSetting>, colorName: String, isNight: Boolean, context: Context): Int {
             when (colorName) {
-                COLOR_ACCENT -> {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-                        // try determining accent color on Android 10 & 11, accent is not available in resources
-                        val wrapper: Context = ContextThemeWrapper(context, android.R.style.Theme_DeviceDefault)
-                        val value = TypedValue()
-                        if (wrapper.theme.resolveAttribute(android.R.attr.colorAccent, value, true)) return value.data
-                    }
-                    return ContextCompat.getColor(Settings.getDayNightContext(context, isNight), R.color.accent)
-                }
+                COLOR_ACCENT -> return ContextCompat.getColor(Settings.getDayNightContext(context, isNight), R.color.accent)
                 COLOR_GESTURE -> return determineUserColor(colors, context, COLOR_ACCENT, isNight)
                 COLOR_SUGGESTION_TEXT ->
                     return determineUserColor(colors, context, COLOR_TEXT, isNight)

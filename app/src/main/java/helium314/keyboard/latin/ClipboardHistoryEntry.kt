@@ -6,7 +6,6 @@ import android.annotation.SuppressLint
 import android.content.ClipDescription
 import android.content.Context
 import android.graphics.BitmapFactory
-import android.os.Build
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.FileProvider
@@ -66,15 +65,9 @@ class ClipboardHistoryEntry(
         }
         val description = if (text.isNullOrBlank()) ""
             else "\n" + textView.context.getString(R.string.item_description, text)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val info = imageView.context.contentResolver.getTypeInfo(mimeTypes[0])
-            info.icon.setTint(Settings.getValues().mColors.get(ColorType.EMOJI_CATEGORY))
-            imageView.setImageIcon(info.icon)
-            textView.text = textView.context.getString(R.string.item_type, info.label.toString()) + description
-            return
-        }
-        imageView.setImageResource(R.drawable.ic_dictionary)
-        Settings.getValues().mColors.setColor(imageView, ColorType.EMOJI_CATEGORY)
-        textView.text = textView.context.getString(R.string.item_type, mimeTypes.first()) + description
+        val info = imageView.context.contentResolver.getTypeInfo(mimeTypes[0])
+        info.icon.setTint(Settings.getValues().mColors.get(ColorType.EMOJI_CATEGORY))
+        imageView.setImageIcon(info.icon)
+        textView.text = textView.context.getString(R.string.item_type, info.label.toString()) + description
     }
 }

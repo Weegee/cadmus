@@ -16,4 +16,3 @@ object Links {
     const val CUSTOM_COLORS = "$HELIBOARD/discussions/categories/custom-colors"
 }
 
-val combiningRange = 0x300..0x35b
