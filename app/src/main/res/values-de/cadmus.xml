@@ -140,4 +140,26 @@
     </plurals>
     <!-- named after the toolbar key -->
     <string name="selection_mode" tools:keep="@string/selection_mode">Text markieren</string>
+    <string name="cadmus_page_help_summary">Einführung, Version %s</string>
+    <string name="cadmus_tour">Einführung</string>
+    <string name="cadmus_tour_summary">Was die Tastatur kann, Schritt für Schritt</string>
+    <string name="cadmus_tour_field">Hier ausprobieren</string>
+    <string name="cadmus_tour_hint">Die Einführung erscheint auf der Tastatur. Tippe in das Feld, falls die Tastatur zu ist.</string>
+    <string name="cadmus_tour_not_active">Wechsle zuerst zu Cadmus als Tastatur.</string>
+    <string name="cadmus_tour_word">hallo</string>
+    <string name="cadmus_tour_swipe">Wische über die Buchstaben</string>
+    <string name="cadmus_tour_swipe_text">So schreibst du „%s“ in einem Zug, ohne den Finger abzusetzen.</string>
+    <string name="cadmus_tour_cursor">Bewege den Cursor</string>
+    <string name="cadmus_tour_cursor_text">Wische auf der Leertaste zur Seite, dann geht der Cursor mit.</string>
+    <string name="cadmus_tour_hold">Halten kann mehr</string>
+    <string name="cadmus_tour_hold_text">Halte Löschen, dann verschwinden ganze Wörter. Halte einen Vorschlag und tippe auf den Papierkorb, dann kommt er nicht wieder.</string>
+    <string name="cadmus_tour_capital">Großbuchstaben ohne Umschalt</string>
+    <string name="cadmus_tour_capital_text">Wische von einem Buchstaben kurz nach oben, dann wird er groß.</string>
+    <string name="cadmus_tour_toolbar">Zwischenablage und Knöpfe</string>
+    <string name="cadmus_tour_toolbar_text">Das Klemmbrett zeigt, was du kopiert hast. Der Pfeil links öffnet weitere Knöpfe. Diese Einführung findest du unter „Hilfe und Info“ wieder.</string>
+    <string name="cadmus_tour_two_rows_text">Das Klemmbrett zeigt, was du kopiert hast. Daneben stehen weitere Knöpfe. Diese Einführung findest du unter „Hilfe und Info“ wieder.</string>
+    <string name="cadmus_tour_count">%1$d von %2$d</string>
+    <string name="cadmus_tour_skip">Überspringen</string>
+    <string name="cadmus_tour_next">Weiter</string>
+    <string name="cadmus_tour_done">Fertig</string>
 </resources>

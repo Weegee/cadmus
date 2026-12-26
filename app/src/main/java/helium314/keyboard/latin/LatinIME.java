@@ -894,6 +894,8 @@ public class LatinIME extends InputMethodService implements
                 currentSettingsValues.mGestureTrailEnabled,
                 currentSettingsValues.mGestureFloatingPreviewTextEnabled);
 
+        mKeyboardSwitcher.showTour();
+
         if (TRACE) Debug.startMethodTracing("/data/trace/latinime");
     }
 
@@ -911,6 +913,7 @@ public class LatinIME extends InputMethodService implements
     public void onWindowHidden() {
         super.onWindowHidden();
         Log.i(TAG, "onWindowHidden");
+        mKeyboardSwitcher.closeTour();
         closeMainKeyboard();
         clearNavigationBarColor();
     }

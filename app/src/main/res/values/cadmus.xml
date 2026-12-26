@@ -140,4 +140,26 @@
     </plurals>
     <!-- named after the toolbar key -->
     <string name="selection_mode" tools:keep="@string/selection_mode">Select text</string>
+    <string name="cadmus_page_help_summary">Introduction, version %s</string>
+    <string name="cadmus_tour">Introduction</string>
+    <string name="cadmus_tour_summary">What the keyboard can do, step by step</string>
+    <string name="cadmus_tour_field">Try it here</string>
+    <string name="cadmus_tour_hint">The introduction shows on the keyboard. Tap the field if the keyboard is closed.</string>
+    <string name="cadmus_tour_not_active">Switch to Cadmus as your keyboard first.</string>
+    <string name="cadmus_tour_word">hello</string>
+    <string name="cadmus_tour_swipe">Swipe across the letters</string>
+    <string name="cadmus_tour_swipe_text">This writes “%s” in one go, without lifting your finger.</string>
+    <string name="cadmus_tour_cursor">Move the cursor</string>
+    <string name="cadmus_tour_cursor_text">Swipe sideways on the space bar, and the cursor moves along.</string>
+    <string name="cadmus_tour_hold">Holding does more</string>
+    <string name="cadmus_tour_hold_text">Hold Delete to remove whole words. Hold a suggestion and tap the bin, and it does not come back.</string>
+    <string name="cadmus_tour_capital">Capitals without Shift</string>
+    <string name="cadmus_tour_capital_text">Flick up from a letter to write it as a capital.</string>
+    <string name="cadmus_tour_toolbar">Clipboard and buttons</string>
+    <string name="cadmus_tour_toolbar_text">The clipboard shows what you copied. The arrow on the left opens more buttons. You find this introduction again under Help and about.</string>
+    <string name="cadmus_tour_two_rows_text">The clipboard shows what you copied. More buttons are beside it. You find this introduction again under Help and about.</string>
+    <string name="cadmus_tour_count">%1$d of %2$d</string>
+    <string name="cadmus_tour_skip">Skip</string>
+    <string name="cadmus_tour_next">Next</string>
+    <string name="cadmus_tour_done">Done</string>
 </resources>

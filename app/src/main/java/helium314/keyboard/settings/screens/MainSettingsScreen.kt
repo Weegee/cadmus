@@ -57,7 +57,7 @@ fun MainSettingsScreen(onClickBack: () -> Unit) {
                 { Entry(R.string.cadmus_page_words, stringResource(R.string.cadmus_page_words_summary),
                     R.drawable.ic_dictionary, SettingsDestination.Words + WordsTab.OWN.name) },
                 { Entry(R.string.cadmus_page_backup, lastBackupText(), R.drawable.sym_keyboard_copy_rounded, SettingsDestination.Backup) },
-                { Entry(R.string.cadmus_page_help, stringResource(R.string.version_text, BuildConfig.VERSION_NAME),
+                { Entry(R.string.cadmus_page_help, stringResource(R.string.cadmus_page_help_summary, BuildConfig.VERSION_NAME),
                     R.drawable.ic_settings_about, SettingsDestination.About) },
             ))
             BottomSpace()

@@ -23,6 +23,7 @@ import android.widget.Toast
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
+import helium314.keyboard.cadmus.Tour
 import helium314.keyboard.event.Event
 import helium314.keyboard.keyboard.KeyboardLayoutSet.Companion.KeyboardLayoutSetException
 import helium314.keyboard.keyboard.KeyboardTheme.Companion.getKeyboardTheme
@@ -151,6 +152,10 @@ class KeyboardSwitcher private constructor() {
         return inputView.root
     }
 
+    fun showTour() = Tour.onKeyboardOpened(inputView?.root, latinIME.isFullscreenMode)
+
+    fun closeTour() = Tour.close(inputView?.root)
+
     /** Marks the theme as outdated. The theme will be reloaded next time the keyboard is shown.
      * If the keyboard is currently showing, theme will be reloaded immediately.  */
     fun setThemeNeedsReload() {
@@ -238,7 +243,7 @@ class KeyboardSwitcher private constructor() {
         // When using a floating keyboard and the showToolbarOnly setting, the wrapper view may be hidden but we still have a view
         if (visibleKeyboardView.isShown || (Settings.getValues().mIsFloatingKeyboard && inputView.root.isShown)) {
             var touchLeft = 0
-            var touchTop = if (isShowingPopupKeysPanel) 0 else visibleTopY
+            var touchTop = if (isShowingPopupKeysPanel || Tour.isShown(inputView.root)) 0 else visibleTopY
             var touchRight = visibleKeyboardView.width
             var touchBottom = inputHeight + EXTENDED_TOUCHABLE_REGION_HEIGHT // Extend touchable region below the keyboard.
             if (Settings.getValues().mIsFloatingKeyboard) {

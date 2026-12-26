@@ -22,6 +22,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.net.toUri
+import helium314.keyboard.cadmus.TOUR
+import helium314.keyboard.cadmus.createTourSetting
 import helium314.keyboard.cadmus.changingPrefs
 import helium314.keyboard.cadmus.showsDebugSettings
 import helium314.keyboard.latin.BuildConfig
@@ -57,6 +59,7 @@ fun AboutScreen(
         SettingsWithoutKey.APP,
         SettingsWithoutKey.VERSION,
         SettingsWithoutKey.LICENSE,
+        TOUR,
         SettingsWithoutKey.HIDDEN_FEATURES,
         SettingsWithoutKey.GITHUB_WIKI,
         SettingsWithoutKey.GITHUB,
@@ -111,6 +114,7 @@ fun createAboutSettings(context: Context) = listOf(
             icon = R.drawable.ic_settings_about_license
         )
     },
+    createTourSetting(context),
     Setting(context, SettingsWithoutKey.HIDDEN_FEATURES, R.string.hidden_features_title, R.string.hidden_features_summary) {
         val ctx = LocalContext.current
         Preference(
