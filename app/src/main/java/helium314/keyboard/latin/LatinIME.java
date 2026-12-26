@@ -76,7 +76,6 @@ import helium314.keyboard.latin.utils.ColorUtilKt;
 import helium314.keyboard.latin.utils.FloatingKeyboardUtils;
 import helium314.keyboard.latin.utils.FoldableUtils;
 import helium314.keyboard.latin.utils.GestureDataGatheringKt;
-import helium314.keyboard.latin.utils.GestureDataGatheringSettings;
 import helium314.keyboard.latin.utils.InlineAutofillUtils;
 import helium314.keyboard.latin.utils.InputMethodPickerKt;
 import helium314.keyboard.latin.utils.JniUtils;
@@ -1886,22 +1885,10 @@ public class LatinIME extends InputMethodService implements
     }
 
     public void setGestureDataGatheringMode(EditorInfo editorInfo, boolean restarting) {
-        // only for gesture data gathering, remove when data gathering phase is done (end of 2026 latest)
-        if (GestureDataGatheringSettings.INSTANCE.isInActiveGatheringMode(editorInfo)) {
-            mDictionaryFacilitator = GestureDataGatheringKt.getGestureDataActiveFacilitator();
-            GestureDataGatheringKt.useBackgroundGathering = false;
-            mKeyboardSwitcher.setBackgroundGatheringIndicator(false, false, false);
-        } else {
-            mDictionaryFacilitator = mOriginalDictionaryFacilitator;
-
-            // no active mode, check for background mode
-            boolean useBackground = GestureDataGatheringKt.setUseBackgroundGathering(this, editorInfo);
-            mKeyboardSwitcher.setBackgroundGatheringIndicator(useBackground, false, false);
-            // restarting means we're still in the same field, so don't clear anything in discard-by-default mode
-            if (!restarting || !GestureDataGatheringSettings.INSTANCE.isDiscardByDefault(this))
-                BackgroundGatheringCache.saveOrClear(this);
-        }
-        GestureDataGatheringSettings.INSTANCE.showEndNotificationIfNecessary(this); // will do nothing for a long time
+        // Cadmus does not take part in the collection of swipes for HeliBoard's project
+        mDictionaryFacilitator = mOriginalDictionaryFacilitator;
+        GestureDataGatheringKt.useBackgroundGathering = false;
+        mKeyboardSwitcher.setBackgroundGatheringIndicator(false, false, false);
         mInputLogic.setFacilitator(mDictionaryFacilitator);
     }
 }

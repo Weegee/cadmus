@@ -3,6 +3,8 @@
 ## 0.1.2
 
 - The emoji search finds German and English words at the same time, for example "Hund" and "dog". Both dictionaries come with the app.
+- The app is called Cadmus everywhere; "Based on HeliBoard" in the about page leads to the original.
+- Gone: the request to send swipes to the HeliBoard project, and the page for it.
 
 ## 0.1.1
 

@@ -425,7 +425,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
     /** actual Android metaState like in KeyEvent */
     private var metaState = 0
 
-    /** keeps track of the state of meta keys by (HeliBoard) KeyCodes */
+    /** keeps track of the state of meta keys by (own) KeyCodes */
     private val metaPressStates = SparseArray<MetaPressState>(4)
 
     // todo: lock and non-lock versions interact badly: when any of them is released, the meta state is removed

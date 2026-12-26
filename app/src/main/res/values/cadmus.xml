@@ -15,4 +15,6 @@
         <item quantity="one">%d recorded word is deleted for good.</item>
         <item quantity="other">%d recorded words are deleted for good.</item>
     </plurals>
+    <string name="cadmus_original">Based on HeliBoard 4.2</string>
+    <string name="cadmus_original_summary">Guides and layouts in the wiki of the original</string>
 </resources>

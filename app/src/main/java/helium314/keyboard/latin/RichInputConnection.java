@@ -486,7 +486,7 @@ public final class RichInputConnection implements PrivateCommandPerformer {
             // 1. the app actively changes text field content, e.g. joplin when deleting list markers like "2."
             // 2. the app has outdated contents in the text field, e.g. com.farmerbb.notepad returns the
             //     just deleted char right after deletion, instead of the correct one
-            //     todo: understand where this inconsistent state comes from, is it really the other app's fault, or is it HeliBoard?
+            //     todo: understand where this inconsistent state comes from, is it really the other app's fault, or is it Cadmus?
             Log.w(TAG, "cached text out of sync, reloading");
             reloadCursorPosition();
             reloadTextCache();

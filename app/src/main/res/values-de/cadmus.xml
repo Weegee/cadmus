@@ -15,4 +15,6 @@
         <item quantity="one">%d aufgezeichnetes Wort wird endgültig gelöscht.</item>
         <item quantity="other">%d aufgezeichnete Wörter werden endgültig gelöscht.</item>
     </plurals>
+    <string name="cadmus_original">Basiert auf HeliBoard 4.2</string>
+    <string name="cadmus_original_summary">Anleitungen und Layouts im Wiki des Originals</string>
 </resources>
