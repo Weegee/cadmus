@@ -4,10 +4,19 @@ package helium314.keyboard
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
+import androidx.core.content.edit
 import helium314.keyboard.keyboard.KeyboardSwitcher
-import helium314.keyboard.keyboard.internal.KeyboardElement
+import helium314.keyboard.keyboard.KeyboardElement
 import helium314.keyboard.keyboard.internal.LayoutDirective
 import helium314.keyboard.latin.LatinIME
+import helium314.keyboard.latin.utils.prefs
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.float
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.long
 import org.junit.Assume.assumeTrue
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -22,18 +31,32 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** Checks the picked layout; with CADMUS_PICTURES=DIR it also draws the keyboard to PNG files. */
+/** Checks the picked layout; with CADMUS_PICTURES=DIR it also draws the keyboard to PNG files,
+ * with CADMUS_SETTINGS=preferences.json (from a backup) with these settings. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(shadows = [ShadowInputMethodManager2::class, ShadowProximityInfo::class])
 class KeyboardPictureTest {
     private fun start(qualifiers: String): Pair<KeyboardSwitcher, View> {
         RuntimeEnvironment.setQualifiers(qualifiers)
+        System.getenv("CADMUS_SETTINGS")?.takeIf { it.isNotEmpty() }?.let { restore(File(it).readLines()) }
         val ime = Robolectric.setupService(LatinIME::class.java)
         val switcher = KeyboardSwitcher.getInstance()
         val view = switcher.onCreateInputView(ime, false)
         switcher.reloadMainKeyboard()
         return switcher to view
+    }
+
+    private fun restore(lines: List<String>) = RuntimeEnvironment.getApplication().prefs().edit(commit = true) {
+        lines.chunked(2).filter { it.size == 2 }.forEach { (kind, json) ->
+            for ((key, value) in Json.parseToJsonElement(json).jsonObject) when (kind.substringBefore(" settings")) {
+                "boolean" -> putBoolean(key, value.jsonPrimitive.boolean)
+                "int" -> putInt(key, value.jsonPrimitive.int)
+                "long" -> putLong(key, value.jsonPrimitive.long)
+                "float" -> putFloat(key, value.jsonPrimitive.float)
+                "string" -> putString(key, value.jsonPrimitive.content)
+            }
+        }
     }
 
     private fun draw(view: View, name: String) {
