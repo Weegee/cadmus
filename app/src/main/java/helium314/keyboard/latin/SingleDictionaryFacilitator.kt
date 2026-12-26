@@ -21,8 +21,6 @@ class SingleDictionaryFacilitator @JvmOverloads constructor(
     private val dict: Dictionary,
     private val capacity: Int = SuggestedWords.MAX_SUGGESTIONS
 ) : DictionaryFacilitator {
-    var suggestionLogger: SuggestionLogger? = null
-
     /**
      * Returns combined suggestions that match any of the given words, with scores that reflect the matches against all words.
      * The combined score is calculated as the average absolute (above [Int.MIN_VALUE]) score,
@@ -74,8 +72,6 @@ class SingleDictionaryFacilitator @JvmOverloads constructor(
                 // the same word from several dictionaries counts once, with its best score
                 ?.sortedByDescending { it.mScore }?.distinctBy { it.word }
         )
-        suggestionLogger?.onNewSuggestions(suggestionResults, composedData, ngramContext, keyboard, inputStyle)
-
         return suggestionResults
     }
 
@@ -145,12 +141,4 @@ class SingleDictionaryFacilitator @JvmOverloads constructor(
     override fun getDictionaryStats(context: Context): List<DictionaryStats> = emptyList()
 
     override fun dump(context: Context) = getDictionaryStats(context).joinToString("\n")
-
-    companion object {
-        interface SuggestionLogger {
-            /** provides input data and suggestions returned by the library */
-            fun onNewSuggestions(suggestions: SuggestionResults, composedData: ComposedData,
-                                 ngramContext: NgramContext, keyboard: Keyboard, inputStyle: Int)
-        }
-    }
 }
