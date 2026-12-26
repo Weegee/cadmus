@@ -28,4 +28,6 @@
         <item quantity="other">Search %d clips</item>
     </plurals>
     <string name="cadmus_just_now">just now</string>
+    <string name="cadmus_two_rows">Toolbar above the suggestions</string>
+    <string name="cadmus_two_rows_summary">Both are always visible and the keyboard is one row taller. Sideways they share one row.</string>
 </resources>

@@ -22,6 +22,7 @@ import android.widget.HorizontalScrollView
 import android.widget.Toast
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import helium314.keyboard.event.Event
 import helium314.keyboard.keyboard.KeyboardLayoutSet.Companion.KeyboardLayoutSetException
 import helium314.keyboard.keyboard.KeyboardTheme.Companion.getKeyboardTheme
@@ -304,6 +305,7 @@ class KeyboardSwitcher private constructor() {
         val inputView = inputView ?: return
         val isGone = isImeSuppressedByHardwareKeyboard(settingsValues, toggleState)
         inputView.stripContainer.isVisible = latinIME.hasSuggestionStripView()
+        inputView.stripContainer.setStripRows(if (Settings.getValues().mToolbarTwoRows) 2 else 1)
         PointerTracker.switchTo(inputView.keyboardView)
         inputView.keyboardView.isGone = isGone
         inputView.keyboardFrame.isGone = isGone
@@ -526,6 +528,7 @@ class KeyboardSwitcher private constructor() {
             inputView.keyboardView.isGone = true
             inputView.suggestionStripView.isGone = true
             inputView.stripContainer.isVisible = Settings.getValues().isSecondaryStripVisible
+            inputView.stripContainer.setStripRows(1)
             inputView.clipboardStripScrollView.isGone = true
             inputView.emojiTabStrip.isGone = false
             clipboardHistory?.isGone = true
@@ -547,6 +550,7 @@ class KeyboardSwitcher private constructor() {
             inputView.emojiTabStrip.isGone = true
             inputView.suggestionStripView.isGone = true
             inputView.stripContainer.isVisible = Settings.getValues().isSecondaryStripVisible
+            inputView.stripContainer.setStripRows(1)
             inputView.clipboardStripScrollView.post { inputView.clipboardStripScrollView.fullScroll(HorizontalScrollView.FOCUS_RIGHT) }
             inputView.clipboardStripScrollView.isGone = false
             emojiPalettes?.isGone = true
@@ -655,6 +659,11 @@ class KeyboardSwitcher private constructor() {
         @JvmStatic
         fun isImeSuppressedByHardwareKeyboard(settingsValues: SettingsValues, toggleState: KeyboardSwitchState) =
             settingsValues.mHasHardwareKeyboard && toggleState == KeyboardSwitchState.HIDDEN
+
+        private fun View.setStripRows(rows: Int) {
+            val height = resources.getDimensionPixelSize(R.dimen.config_suggestions_strip_height) * rows
+            if (layoutParams.height != height) updateLayoutParams { this.height = height }
+        }
 
         private val InputViewBinding.wrapperView get() = mainKeyboardFrame.keyboardViewWrapper
         private val InputViewBinding.keyboardFrame get() = mainKeyboardFrame.root

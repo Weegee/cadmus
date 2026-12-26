@@ -61,6 +61,10 @@ public final class ResourceUtils {
             // Small adjustment to match the height of the main keyboard which has a hidden strip container.
             return keyboardHeight - (int) res.getDimension(R.dimen.config_suggestions_strip_height);
         }
+        if (settingsValues.mToolbarTwoRows) {
+            // these views have one strip, they take the room of the second one so the keyboard keeps its height
+            return keyboardHeight + (int) res.getDimension(R.dimen.config_suggestions_strip_height);
+        }
         return keyboardHeight;
     }
 

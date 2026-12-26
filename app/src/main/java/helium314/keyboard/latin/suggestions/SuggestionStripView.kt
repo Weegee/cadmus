@@ -121,6 +121,9 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     private val defaultToolbarBackground: Drawable = toolbarExpandKey.background
     private val enabledToolKeyBackground = GradientDrawable()
 
+    /** the toolbar has its own row above the suggestions, nothing is folded away */
+    private val twoRows = Settings.getValues().mToolbarTwoRows
+
     private val toolbarKeyLayoutParams = LinearLayout.LayoutParams(
         resources.getDimensionPixelSize(R.dimen.config_suggestions_strip_edge_key_width),
         LinearLayout.LayoutParams.MATCH_PARENT
@@ -149,15 +152,19 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         if (mToolbarMode == ToolbarMode.TOOLBAR_KEYS) {
             setToolbarVisibility(true)
         }
+        if (twoRows) moveToolbarToOwnRow()
 
         // toolbar keys setup (no need to hide them any more when locked, because then suggestion strip is gone anyway
-        for (key in getEnabledToolbarKeys(context.prefs())) {
+        val pinned = getPinnedToolbarKeys(context.prefs())
+        val toolbarKeys = getEnabledToolbarKeys(context.prefs())
+        for (key in if (twoRows) (pinned + toolbarKeys).distinct() else toolbarKeys) {
             val button = createToolbarKey(context, key)
             button.layoutParams = toolbarKeyLayoutParams
             setupKey(button, colors)
             toolbar.addView(button)
         }
-        for (pinnedKey in getPinnedToolbarKeys(context.prefs())) {
+        for (pinnedKey in pinned) {
+            if (twoRows) break // they lead the row of the toolbar
             val button = createToolbarKey(context, pinnedKey)
             button.layoutParams = toolbarKeyLayoutParams
             setupKey(button, colors)
@@ -192,7 +199,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
                     return true
                 }
 
-                return if (!isExternalSuggestionVisible && toolbarContainer.visibility != VISIBLE && deltaY > 0 && dy < (-10).dpToPx(resources)) showMoreSuggestions()
+                return if (!isExternalSuggestionVisible && suggestionsStrip.isVisible && deltaY > 0 && dy < (-10).dpToPx(resources)) showMoreSuggestions()
                 else false
             }
         }
@@ -223,6 +230,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     fun setToolbarVisibility(toolbarVisible: Boolean) {
+        if (twoRows) return
         pinnedKeys.isVisible = !toolbarVisible
         suggestionsStrip.isVisible = !toolbarVisible
         toolbarContainer.isVisible = toolbarVisible
@@ -361,7 +369,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
 
     private fun onLongClickToolbarKey(view: View) {
         val tag = view.tag as? ToolbarKey ?: return
-        if (!Settings.getValues().mQuickPinToolbarKeys || view.parent === pinnedKeys) {
+        if (twoRows || !Settings.getValues().mQuickPinToolbarKeys || view.parent === pinnedKeys) {
             onLongClickToolbarKey(view) { code, isRepeat -> listener.onCodeInput(code, Constants.SUGGESTION_STRIP_COORDINATE, Constants.SUGGESTION_STRIP_COORDINATE, isRepeat) }
         } else if (view.parent === toolbar) {
             AudioAndHapticFeedbackManager.getInstance().performHapticFeedback(this, HapticEvent.KEY_LONG_PRESS)
@@ -478,7 +486,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     private fun clear() {
         suggestionsStrip.removeAllViews()
         if (DEBUG_SUGGESTIONS) removeAllDebugInfoViews()
-        if (!toolbarContainer.isVisible)
+        if (twoRows || !toolbarContainer.isVisible)
             suggestionsStrip.isVisible = true
         dismissMoreSuggestionsPanel()
         for (word in wordViews) {
@@ -505,7 +513,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         updateVoiceKey()
         val settingsValues = Settings.getValues()
 
-        val toolbarIsExpandable = settingsValues.mToolbarMode == ToolbarMode.EXPANDABLE
+        val toolbarIsExpandable = settingsValues.mToolbarMode == ToolbarMode.EXPANDABLE && !twoRows
         if (settingsValues.mIncognitoModeEnabled) {
             toolbarExpandKey.setImageDrawable(incognitoIcon)
             toolbarExpandKey.isVisible = true
@@ -515,8 +523,17 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         }
 
         toolbarExpandKey.setOnClickListener(if (!toolbarIsExpandable) null else this)
-        pinnedKeys.visibility = suggestionsStrip.visibility
+        pinnedKeys.isVisible = suggestionsStrip.isVisible && !twoRows
         isExternalSuggestionVisible = false
+    }
+
+    private fun moveToolbarToOwnRow() {
+        val rowHeight = resources.getDimensionPixelSize(R.dimen.config_suggestions_strip_height)
+        val suggestionsRow = findViewById<ViewGroup>(R.id.suggestions_strip_wrapper)
+        suggestionsRow.removeView(toolbarContainer)
+        suggestionsRow.layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, rowHeight).apply { addRule(ALIGN_PARENT_BOTTOM) }
+        addView(toolbarContainer, LayoutParams(LayoutParams.MATCH_PARENT, rowHeight).apply { addRule(ALIGN_PARENT_TOP) })
+        toolbarContainer.isVisible = true
     }
 
     private fun addKeyToPinnedKeys(pinnedKey: ToolbarKey) {

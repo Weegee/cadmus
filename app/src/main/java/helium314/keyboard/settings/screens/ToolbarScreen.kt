@@ -46,6 +46,7 @@ fun ToolbarScreen(
         || !prefs.getBoolean(Settings.PREF_TOOLBAR_HIDING_GLOBAL, Defaults.PREF_TOOLBAR_HIDING_GLOBAL)
     val items = listOf(
         Settings.PREF_TOOLBAR_MODE,
+        if (toolbarMode == ToolbarMode.EXPANDABLE) Settings.PREF_TOOLBAR_TWO_ROWS else null,
         if (toolbarMode == ToolbarMode.HIDDEN) Settings.PREF_TOOLBAR_HIDING_GLOBAL else null,
         if (toolbarMode != ToolbarMode.HIDDEN) Settings.PREF_TOOLBAR_SWIPE_DOWN_TO_HIDE else null,
         when (toolbarMode) {
@@ -81,6 +82,11 @@ fun createToolbarSettings(context: Context) = listOf(
             items,
             Defaults.PREF_TOOLBAR_MODE
         ) {
+            KeyboardSwitcher.getInstance().setThemeNeedsReload()
+        }
+    },
+    Setting(context, Settings.PREF_TOOLBAR_TWO_ROWS, R.string.cadmus_two_rows, R.string.cadmus_two_rows_summary) {
+        SwitchPreference(it, Defaults.PREF_TOOLBAR_TWO_ROWS) {
             KeyboardSwitcher.getInstance().setThemeNeedsReload()
         }
     },

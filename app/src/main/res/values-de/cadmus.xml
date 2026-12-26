@@ -28,4 +28,6 @@
         <item quantity="other">In %d Einträgen suchen</item>
     </plurals>
     <string name="cadmus_just_now">gerade eben</string>
+    <string name="cadmus_two_rows">Symbolleiste über den Vorschlägen</string>
+    <string name="cadmus_two_rows_summary">Beide sind immer zu sehen, die Tastatur wird eine Zeile höher. Im Querformat teilen sie sich eine Zeile.</string>
 </resources>
