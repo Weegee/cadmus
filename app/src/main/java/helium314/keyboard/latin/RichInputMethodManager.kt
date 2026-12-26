@@ -5,6 +5,7 @@
  */
 package helium314.keyboard.latin
 
+import helium314.keyboard.latin.utils.backgroundScope
 import android.content.Context
 import android.inputmethodservice.InputMethodService
 import android.view.inputmethod.InputMethodInfo
@@ -22,7 +23,6 @@ import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.getSecondaryLocales
 import helium314.keyboard.latin.utils.locale
 import helium314.keyboard.latin.utils.prefs
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -33,7 +33,7 @@ class RichInputMethodManager private constructor() {
     private lateinit var imm: InputMethodManager
     private lateinit var inputMethodInfoCache: InputMethodInfoCache
     private lateinit var currentRichInputMethodSubtype: RichInputMethodSubtype
-    private val scope = CoroutineScope(Dispatchers.Default)
+    private val scope = backgroundScope(Dispatchers.Default)
 
     private val isInitializedInternal get() = this::imm.isInitialized
 

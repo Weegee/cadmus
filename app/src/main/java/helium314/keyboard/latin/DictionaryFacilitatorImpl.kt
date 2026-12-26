@@ -5,6 +5,7 @@
  */
 package helium314.keyboard.latin
 
+import helium314.keyboard.latin.utils.backgroundScope
 import android.content.Context
 import android.provider.UserDictionary
 import helium314.keyboard.keyboard.Keyboard
@@ -34,7 +35,6 @@ import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.getSecondaryLocales
 import helium314.keyboard.latin.utils.locale
 import helium314.keyboard.latin.utils.prefs
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -77,7 +77,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
     private val wordsWaitingForHistory = hashMapOf<String, Job>()
     private val unlearnDuration = 25.seconds
 
-    private val scope = CoroutineScope(Dispatchers.Default)
+    private val scope = backgroundScope(Dispatchers.Default)
 
     // judging by usage before adding multilingual typing, this should check primary group locale only
     override fun isForLocale(locale: Locale?): Boolean {
@@ -767,7 +767,7 @@ private class DictionaryGroup(
 
     // --------------- Blacklist -------------------
 
-    private val scope = CoroutineScope(Dispatchers.IO)
+    private val scope = backgroundScope(Dispatchers.IO)
 
     // words cannot be (permanently) removed from some dictionaries, so we use a blacklist for "removing" words
     private val blacklistFile = if (context?.filesDir == null) null

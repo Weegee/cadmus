@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin
 
+import helium314.keyboard.latin.utils.backgroundScope
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -21,7 +22,6 @@ import helium314.keyboard.latin.utils.AppsUtils
 import helium314.keyboard.latin.utils.FoldableUtils
 import helium314.keyboard.latin.utils.FoldableUtils.FoldableObserver
 import helium314.keyboard.latin.utils.Log
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
@@ -130,7 +130,7 @@ class StuffReceiver(latinIME: LatinIME) {
         private val TAG = StuffReceiver::class.java.simpleName
         // The name of the scheme used by the Package Manager to warn of a new package installation, replacement or removal.
         private const val SCHEME_PACKAGE: String = "package"
-        private val scope = CoroutineScope(Dispatchers.IO)
+        private val scope = backgroundScope(Dispatchers.IO)
 
         private val ringerModeChangeReceiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
