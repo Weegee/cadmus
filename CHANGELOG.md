@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+- New defaults: German and English together in QWERTZ, strong correction, 200 ms for long press, cursor keys, undo and number pad in the toolbar, clipboard always at hand. Settings you changed stay as they are.
+- Fixed: an update from 0.1.0 no longer converts your settings as if they came from a very old version.
+- The app is called Cadmus everywhere, also in the list of keyboards and in the spell checker.
+
 ## 0.1.0
 
 First version, based on HeliBoard 4.2.

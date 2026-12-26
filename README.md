@@ -15,7 +15,7 @@ Check the signature with `apksigner verify --print-certs`; the SHA-256 of the ce
 
 ## State
 
-0.1.0 records, it does not learn yet. Learning comes next, step by step and measured against HeliBoard.
+0.1.1 records, it does not learn yet. Learning comes next, step by step and measured against HeliBoard.
 
 ## Credits
 
