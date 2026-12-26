@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0
+
+- A short introduction shows once, on the keyboard itself. You find it again under Help and about.
+- The settings are sorted by what you want to do, with short, plain names. Every page has jump marks at the top.
+- One page for your words: own, learned and blocked words and snippets. A deleted word can be brought back.
+- Backup every week by itself into a folder you pick. You choose what is saved and what is restored.
+- A failed restore changes nothing.
+- "Where you hit" shows which keys you often miss, if you record your typing.
+- Removed: the collection of swipe data for HeliBoard.
+
 ## 0.5.0
 
 - Snippets: type a shortcut like "mfg" and the whole text stands there as a suggestion. Set them up under Text correction > Snippets.

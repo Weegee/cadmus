@@ -6,11 +6,13 @@ A slim Android keyboard for German and English that learns how you type. Everyth
 - Colours follow Android (Material You), light and dark
 - Clipboard history, number pad, emoji search, cursor control on the space bar
 - [Snippets](docs/snippets.md) behind a shortcut, [text selection](docs/select-text.md) with the cursor keys
+- [Your words](docs/words.md) on one page, a [weekly backup](docs/backup.md), and a page that shows [which keys you miss](docs/hit-map.md)
 - Optional recording of your typing, only on your phone, so the next versions can learn from it
 
 ## Install
 
-Add `https://github.com/Weegee/cadmus` in [Obtainium](https://github.com/ImranR98/Obtainium), or download the APK from the [releases](https://github.com/Weegee/cadmus/releases). It needs a 64-bit ARM phone. Then open Cadmus and follow the three steps.
+1. Add `https://github.com/Weegee/cadmus` in [Obtainium](https://github.com/ImranR98/Obtainium), or download the APK from the [releases](https://github.com/Weegee/cadmus/releases). It needs a 64-bit ARM phone.
+2. Open Cadmus and follow the three steps.
 
 Check the signature with `apksigner verify --print-certs`; the SHA-256 of the certificate is in [tools/release-cert-sha256.txt](tools/release-cert-sha256.txt).
 

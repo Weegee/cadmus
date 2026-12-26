@@ -6,11 +6,13 @@ Eine schlanke Android-Tastatur für Deutsch und Englisch, die lernt, wie du tipp
 - Farben wie in Android eingestellt (Material You), hell und dunkel
 - Verlauf der Zwischenablage, Ziffernblock, Emoji-Suche, Cursor über die Leertaste
 - [Textbausteine](docs/snippets.md) hinter einem Kürzel, [Text markieren](docs/select-text.md) mit den Cursortasten
+- [Deine Wörter](docs/words.md) auf einer Seite, eine [Sicherung jede Woche](docs/backup.md) und eine Seite, die zeigt, [welche Tasten du verfehlst](docs/hit-map.md)
 - Auf Wunsch eine Aufzeichnung deines Tippens, nur auf deinem Telefon, aus der die nächsten Versionen lernen
 
 ## Installieren
 
-`https://github.com/Weegee/cadmus` in [Obtainium](https://github.com/ImranR98/Obtainium) hinzufügen oder die APK aus den [Releases](https://github.com/Weegee/cadmus/releases) laden. Nötig ist ein Telefon mit 64-Bit-ARM. Dann Cadmus öffnen und den drei Schritten folgen.
+1. `https://github.com/Weegee/cadmus` in [Obtainium](https://github.com/ImranR98/Obtainium) hinzufügen oder die APK aus den [Releases](https://github.com/Weegee/cadmus/releases) laden. Nötig ist ein Telefon mit 64-Bit-ARM.
+2. Cadmus öffnen und den drei Schritten folgen.
 
 ## Stand
 

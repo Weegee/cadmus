@@ -15,3 +15,4 @@ Each picture shows a draft in light and dark with invented texts. Picked by the 
 | [clipboard-edit](clipboard-edit) | A | inside the keyboard, above the keys |
 | [smileys](smileys) | A | grid, frequent ones first |
 | [snippets](snippets) | A | the whole text is a suggestion, a tap inserts it |
+| [tour](tour) | A | five steps on the keyboard itself, the rest dimmed; B was a practice page, C single tips now and then (claude-post trb-g9g) |
