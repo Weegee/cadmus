@@ -11,7 +11,9 @@ import helium314.keyboard.keyboard.internal.LayoutDirective
 import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.common.LocaleUtils.constructLocale
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.settings.SettingsSubtype.Companion.toSettingsSubtype
 import helium314.keyboard.latin.utils.SubtypeSettings
+import helium314.keyboard.latin.utils.locale
 import helium314.keyboard.latin.utils.prefs
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.boolean
@@ -46,7 +48,7 @@ class KeyboardPictureTest {
         val ime = Robolectric.setupService(LatinIME::class.java)
         SubtypeSettings.reloadEnabledSubtypes(ime)
         val subtype = if (ime.prefs().contains(Settings.PREF_SELECTED_SUBTYPE)) SubtypeSettings.getSelectedSubtype(ime.prefs())
-            else SubtypeSettings.getResourceSubtypesForLocale("de-DE".constructLocale()).first()
+            else SubtypeSettings.getEnabledSubtypes().first { it.locale() == "de-DE".constructLocale() }
         ime.switchToSubtype(subtype)
         val switcher = KeyboardSwitcher.getInstance()
         val view = switcher.onCreateInputView(ime, false)
@@ -97,6 +99,13 @@ class KeyboardPictureTest {
         assertEquals(10, keyboard.sortedKeys.count { it.y == top.y && !it.isSpacer })
         assertNull(keyboard.getKey('ü'.code))
         assertTrue(keyboard.getKey('u'.code)!!.popupKeys!!.any { it.mCode == 'ü'.code })
+    }
+
+    @Test fun startsWithGermanAndEnglishTogether() {
+        start(PORTRAIT)
+        val enabled = SubtypeSettings.getEnabledSubtypes().map { it.toSettingsSubtype() }
+        assertEquals(setOf("de-DE", "en-GB"), enabled.map { it.locale.toLanguageTag() }.toSet())
+        assertTrue(enabled.all { it.mainLayoutName() == "qwertz" && it.hasExtraValueOf("SecondaryLocales") })
     }
 
     @Test fun noViewKeyBesideSpaceInSymbols() {

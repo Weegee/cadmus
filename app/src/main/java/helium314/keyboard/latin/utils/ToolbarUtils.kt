@@ -134,14 +134,14 @@ val toolbarKeyStrings = entries.associateWithTo(EnumMap(ToolbarKey::class.java))
 private val removedToolbarKeys = setOf(ONE_HANDED, BACKGROUND_GATHERING)
 
 val defaultToolbarPref by lazy {
-    val default = listOf(UNDO, REDO, SELECT_ALL, LEFT, RIGHT, UP, DOWN, COPY, PASTE, CLIPBOARD, SETTINGS)
+    val default = listOf(UNDO, REDO, SELECT_ALL, SELECT_WORD, LEFT, RIGHT, NUMPAD, SETTINGS) // the clipboard is pinned
     val others = entries.filterNot { it in default || it in removedToolbarKeys || it == CLOSE_HISTORY }
     default.joinToString(Separators.ENTRY) { it.name + Separators.KV + true } + Separators.ENTRY +
             others.joinToString(Separators.ENTRY) { it.name + Separators.KV + false }
 }
 
 val defaultPinnedToolbarPref = entries.filterNot { it == CLOSE_HISTORY || it in removedToolbarKeys }.joinToString(Separators.ENTRY) {
-    it.name + Separators.KV + false
+    it.name + Separators.KV + (it == CLIPBOARD)
 }
 
 val defaultClipboardToolbarPref by lazy {
