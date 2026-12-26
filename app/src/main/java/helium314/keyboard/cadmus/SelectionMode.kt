@@ -1,12 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.cadmus
 
+import android.graphics.drawable.GradientDrawable
 import android.view.KeyEvent
+import android.view.View
 import android.view.ViewGroup
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.descendants
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
+import helium314.keyboard.latin.common.ColorType
+import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.ToolbarKey
+import helium314.keyboard.latin.utils.dpToPx
 
 /** While it is on, the cursor keys select text instead of leaving the selection. Shift does the same for as long as it is on. */
 object SelectionMode {
@@ -41,6 +47,15 @@ object SelectionMode {
         isOn = on
         val switcher = KeyboardSwitcher.getInstance()
         switcher.mainKeyboardView?.updateLockState(KeyCode.SELECTION_MODE, on)
-        (switcher.mainKeyboardView?.rootView as? ViewGroup)?.descendants?.filter { it.tag == ToolbarKey.SELECTION_MODE }?.forEach { it.isActivated = on }
+        (switcher.mainKeyboardView?.rootView as? ViewGroup)?.descendants?.forEach { showStateOn(it) }
+    }
+
+    /** the toolbar key has a coloured background while the mode is on */
+    fun showStateOn(view: View) {
+        if (view.tag != ToolbarKey.SELECTION_MODE) return
+        view.foreground = if (!isOn) null else GradientDrawable().apply {
+            setColor(ColorUtils.setAlphaComponent(Settings.getValues().mColors.get(ColorType.TOOL_BAR_KEY_ENABLED_BACKGROUND), 0x50))
+            cornerRadius = 8.dpToPx(view.resources).toFloat()
+        }
     }
 }

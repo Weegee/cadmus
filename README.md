@@ -5,6 +5,7 @@ A slim Android keyboard for German and English that learns how you type. Everyth
 - Ten wide columns, umlauts on long press and by correction
 - Colours follow Android (Material You), light and dark
 - Clipboard history, number pad, emoji search, cursor control on the space bar
+- [Snippets](docs/snippets.md) behind a shortcut, [text selection](docs/select-text.md) with the cursor keys
 - Optional recording of your typing, only on your phone, so the next versions can learn from it
 
 ## Install

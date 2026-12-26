@@ -5,6 +5,7 @@ Eine schlanke Android-Tastatur für Deutsch und Englisch, die lernt, wie du tipp
 - Zehn breite Spalten, Umlaute durch langes Drücken und durch die Korrektur
 - Farben wie in Android eingestellt (Material You), hell und dunkel
 - Verlauf der Zwischenablage, Ziffernblock, Emoji-Suche, Cursor über die Leertaste
+- [Textbausteine](docs/snippets.md) hinter einem Kürzel, [Text markieren](docs/select-text.md) mit den Cursortasten
 - Auf Wunsch eine Aufzeichnung deines Tippens, nur auf deinem Telefon, aus der die nächsten Versionen lernen
 
 ## Installieren

@@ -4,7 +4,7 @@
 
 - Snippets: type a shortcut like "mfg" and the whole text stands there as a suggestion. Set them up under Text correction > Snippets.
 - Select text with the keyboard: tap Shift, then a cursor key. Or switch on the toolbar key "Select text", then every cursor key selects until you copy, delete or type.
-- The toolbar can have its own row above the suggestions (Toolbar > Toolbar in its own row).
+- The toolbar can have its own row above the suggestions (Toolbar > Toolbar above the suggestions).
 - The smileys stand in a grid of three, the ones you use most first.
 - The clipboard history is a list now. Each clip shows its age and has buttons to edit and delete it; a deleted clip can be brought back for six seconds.
 - Search the clipboard history, right above the keys.
