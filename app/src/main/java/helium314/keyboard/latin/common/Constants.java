@@ -78,7 +78,6 @@ public final class Constants {
             public static final String IS_ADDITIONAL_SUBTYPE = "isAdditionalSubtype";
 
             /** The subtype extra value used to specify the combining rules. */
-            public static final String COMBINING_RULES = "CombiningRules";
 
             /** Overrides the general popup order setting */
             public static final String POPUP_ORDER = "PopupOrder";
@@ -222,8 +221,6 @@ public final class Constants {
             case CODE_TAB -> "tab";
             case CODE_ENTER -> "enter";
             case CODE_SPACE -> "space";
-            case KeyCode.TOGGLE_ONE_HANDED_MODE -> "toggleOneHandedMode";
-            case KeyCode.SWITCH_ONE_HANDED_MODE -> "switchOneHandedMode";
             case KeyCode.SPLIT_LAYOUT -> "splitLayout";
             case KeyCode.NUMPAD -> "numpad";
             case KeyCode.DPAD -> "dpad";

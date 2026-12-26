@@ -20,8 +20,6 @@ import helium314.keyboard.latin.common.StringUtils;
 import helium314.keyboard.latin.define.DebugFlags;
 import helium314.keyboard.latin.define.DecoderSpecificConstants;
 
-import java.util.ArrayList;
-import java.util.Collections;
 
 /**
  * A place to store the currently composing word with information such as adjacent key codes as well
@@ -29,11 +27,8 @@ import java.util.Collections;
 public final class WordComposer {
     private static final int MAX_WORD_LENGTH = DecoderSpecificConstants.DICTIONARY_MAX_WORD_LENGTH;
 
-    private CombinerChain mCombinerChain;
-    private String mCombiningSpec; // Memory so that we don't uselessly recreate the combiner chain
+    private final CombinerChain mCombinerChain = new CombinerChain();
 
-    // The list of events that served to compose this string.
-    private final ArrayList<Event> mEvents;
     private final InputPointers mInputPointers;
     private SuggestedWordInfo mAutoCorrection;
     private boolean mIsResumed;
@@ -64,8 +59,6 @@ public final class WordComposer {
     private boolean mIsOnlyFirstCharCapitalized;
 
     public WordComposer() {
-        mCombinerChain = new CombinerChain("", "");
-        mEvents = new ArrayList<>();
         mInputPointers = new InputPointers(MAX_WORD_LENGTH);
         mAutoCorrection = null;
         mIsResumed = false;
@@ -82,7 +75,6 @@ public final class WordComposer {
 
     @SuppressWarnings("CopyConstructorMissesField")
     private WordComposer(WordComposer other) {
-        mEvents = null;
         mInputPointers = other.mInputPointers; // ideally we would have an actual copy, but for current use it should be ok
         mAutoCorrection = other.mAutoCorrection;
         mIsResumed = other.mIsResumed;
@@ -102,23 +94,10 @@ public final class WordComposer {
     }
 
     /**
-     * Restart the combiners, possibly with a new spec.
-     * @param combiningSpec The spec string for combining. This is found in the extra value.
-     */
-    public void restartCombining(final String combiningSpec) {
-        final String nonNullCombiningSpec = null == combiningSpec ? "" : combiningSpec;
-        if (!nonNullCombiningSpec.equals(mCombiningSpec)) {
-            mCombinerChain = new CombinerChain(mCombinerChain.getComposingWordWithCombiningFeedback().toString(), nonNullCombiningSpec);
-            mCombiningSpec = nonNullCombiningSpec;
-        }
-    }
-
-    /**
      * Clear out the keys registered so far.
      */
     public void reset() {
         mCombinerChain.reset();
-        mEvents.clear();
         mAutoCorrection = null;
         mCapsCount = 0;
         mDigitsCount = 0;
@@ -132,7 +111,7 @@ public final class WordComposer {
 
     private void refreshTypedWordCache() {
         int oldSize = mCodePointSize;
-        mTypedWordCache = mCombinerChain.getComposingWordWithCombiningFeedback();
+        mTypedWordCache = mCombinerChain.getComposingWord();
         mCodePointSize = Character.codePointCount(mTypedWordCache, 0, mTypedWordCache.length());
         mCursorPositionWithinWord += mCodePointSize - oldSize;
         // should not be necessary after setting mCursorPositionWithinWord at the end of reset, but still better not crash
@@ -167,12 +146,8 @@ public final class WordComposer {
      */
     @NonNull
     public Event processEvent(@NonNull final Event event) {
-        final Event processedEvent = mCombinerChain.processEvent(mEvents, event);
-        // The retained state of the combiner chain may have changed while processing the event,
-        // so we need to update our cache.
         refreshTypedWordCache();
-        mEvents.add(event);
-        return processedEvent;
+        return event;
     }
 
     /**
@@ -276,8 +251,7 @@ public final class WordComposer {
             return false;
         }
         mCursorPositionWithinWord = cursorPos;
-        mCombinerChain.applyProcessedEvent(mCombinerChain.processEvent(
-                mEvents, Event.createCursorMovedEvent(cursorPos)));
+        mCombinerChain.applyProcessedEvent(Event.createCursorMovedEvent(cursorPos));
         return true;
     }
 
@@ -441,8 +415,7 @@ public final class WordComposer {
         // Note: currently, we come here whenever we commit a word. If it's a MANUAL_PICK
         // or a DECIDED_WORD we may cancel the commit later; otherwise, we should deactivate
         // the last composed word to ensure this does not happen.
-        final LastComposedWord lastComposedWord = new LastComposedWord(mEvents,
-                mInputPointers, mTypedWordCache.toString(), committedWord, separatorString,
+        final LastComposedWord lastComposedWord = new LastComposedWord(mInputPointers, mTypedWordCache.toString(), committedWord, separatorString,
                 ngramContext, mCapitalizedMode);
         mInputPointers.reset();
         if (type != LastComposedWord.COMMIT_TYPE_DECIDED_WORD
@@ -453,7 +426,6 @@ public final class WordComposer {
         mDigitsCount = 0;
         mIsBatchMode = false;
         mCombinerChain.reset();
-        mEvents.clear();
         mCodePointSize = 0;
         mIsOnlyFirstCharCapitalized = false;
         mCapitalizedMode = CapsMode.OFF;
@@ -466,8 +438,6 @@ public final class WordComposer {
     }
 
     public void resumeSuggestionOnLastComposedWord(final LastComposedWord lastComposedWord) {
-        mEvents.clear();
-        Collections.copy(mEvents, lastComposedWord.mEvents);
         mInputPointers.set(lastComposedWord.mInputPointers);
         mCombinerChain.reset();
         refreshTypedWordCache();
@@ -495,14 +465,6 @@ public final class WordComposer {
         return mRejectedBatchModeSuggestion;
     }
 
-    /**
-     * Get the current combining spec.
-     * @return the combining spec string, or null if none is set.
-     */
-    public String getCombiningSpec() {
-        return mCombiningSpec;
-    }
-
     void addInputPointerForTest(int index, int keyX, int keyY) {
         mInputPointers.addPointerAt(index, keyX, keyY, 0, 0);
     }
@@ -517,7 +479,6 @@ public final class WordComposer {
 
     private WordComposer(boolean isEmpty) {
         mCodePointSize = isEmpty ? 0 : 1;
-        mEvents = null;
         mInputPointers = null;
     }
 }

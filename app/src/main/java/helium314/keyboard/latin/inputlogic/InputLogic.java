@@ -107,7 +107,6 @@ public final class InputLogic {
     private int mDeleteCount;
     private long mLastKeyTime;
     // todo: this is not used, so either remove it or do something with it
-    public final TreeSet<Long> mCurrentlyPressedHardwareKeys = new TreeSet<>();
 
     // Keeps track of most recently inserted text (multi-character key) for reverting
     private String mEnteredText;
@@ -149,10 +148,9 @@ public final class InputLogic {
      * <p>
      * Call this when input starts or restarts in some editor (typically, in onStartInputView).
      *
-     * @param combiningSpec the combining spec string for this subtype (from extra value)
      * @param settingsValues the current settings values
      */
-    public void startInput(final String combiningSpec, final SettingsValues settingsValues) {
+    public void startInput(final SettingsValues settingsValues) {
         mEnteredText = null;
         mWordBeingCorrectedByCursor = null;
         mConnection.onStartInput();
@@ -162,12 +160,10 @@ public final class InputLogic {
             // The timestamp at which it is captured is not accurate but close enough.
             StatsUtils.onWordCommitUserTyped(mWordComposer.getTypedWord(), mWordComposer.isBatchMode());
         }
-        mWordComposer.restartCombining(combiningSpec);
         resetComposingState(true /* alsoResetLastComposedWord */);
         mDeleteCount = 0;
         mSpaceState = SpaceState.NONE;
         mRecapitalizeStatus.disable(); // Do not perform recapitalize until the cursor is moved once
-        mCurrentlyPressedHardwareKeys.clear();
         mSuggestedWords = SuggestedWords.getEmptyInstance();
         // In some cases (e.g. after rotation of the device, or when scrolling the text before bringing up keyboard)
         // editorInfo.initialSelStart is not the actual cursor position, so we try using some heuristics to find the correct position.
@@ -180,12 +176,11 @@ public final class InputLogic {
 
     /**
      * Call this when the subtype changes.
-     * @param combiningSpec the spec string for the combining rules
      * @param settingsValues the current settings values
      */
-    public void onSubtypeChanged(final String combiningSpec, final SettingsValues settingsValues) {
+    public void onSubtypeChanged(final SettingsValues settingsValues) {
         finishInput();
-        startInput(combiningSpec, settingsValues);
+        startInput(settingsValues);
     }
 
     /**
@@ -663,17 +658,6 @@ public final class InputLogic {
             inputTransaction.setDidAffectContents();
         }
         if (mWordComposer.isComposingWord()) {
-            // Khipro auto-space after suggestion: when user picks a suggestion and starts composing the next word,
-            // insert space automatically, but skip it if the next character is punctuation (. , ; : ! ?) or word connector.
-            final int codePoint = event.getCodePoint();
-            final SettingsValues settingsValues = inputTransaction.getSettingsValues();
-            if (SpaceState.PHANTOM == inputTransaction.getSpaceState()
-                    && "bn_khipro".equals(mWordComposer.getCombiningSpec())
-                    && !settingsValues.isWordConnector(codePoint)
-                    && !settingsValues.isUsuallyFollowedBySpace(codePoint)) {
-                insertAutomaticSpaceIfOptionsAndTextAllow(settingsValues);
-                mSpaceState = SpaceState.NONE;
-            }
             setComposingTextInternal(mWordComposer.getTypedWord(), 1);
             inputTransaction.setDidAffectContents();
             inputTransaction.setRequiresUpdateSuggestions();
@@ -859,7 +843,7 @@ public final class InputLogic {
                 // {@link KeyboardSwitcher#onEvent(Event)}, or {@link #onPressKey(int,int,boolean)} and {@link #onReleaseKey(int,boolean)}.
                 // We need to switch to the shortcut IME. This is handled by LatinIME since the
                 // input logic has no business with IME switching.
-            case KeyCode.EMOJI, KeyCode.TOGGLE_ONE_HANDED_MODE, KeyCode.SWITCH_ONE_HANDED_MODE, KeyCode.TOGGLE_FLOATING_WINDOW,
+            case KeyCode.EMOJI, KeyCode.TOGGLE_FLOATING_WINDOW,
                  KeyCode.KEY_REPEAT: // can be configured on main layout using !code/-11000, and we shouldn't crash on this in debug mode
                 break;
             default:

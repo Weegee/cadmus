@@ -43,7 +43,7 @@ class SubtypeTest {
         val prefs = latinIME.prefs()
         prefs.edit().putString(Settings.PREF_ADDITIONAL_SUBTYPES, "").apply()
         assertTrue(SubtypeSettings.getAdditionalSubtypes().isEmpty())
-        val from = SubtypeSettings.getResourceSubtypesForLocale("es".constructLocale()).first()
+        val from = SubtypeSettings.getResourceSubtypesForLocale("de".constructLocale()).first()
 
         // no change, and "changed" subtype actually is resource subtype -> still expect empty list
         SubtypeUtilsAdditional.changeAdditionalSubtype(from.toSettingsSubtype(), from.toSettingsSubtype(), latinIME)
@@ -56,9 +56,9 @@ class SubtypeTest {
         SubtypeSettings.getEnabledSubtypes(false).toList().forEach { SubtypeSettings.removeEnabledSubtype(latinIME, it) }
 
         // edit enabled resource subtype
-        val from = SubtypeSettings.getResourceSubtypesForLocale("es".constructLocale()).first()
+        val from = SubtypeSettings.getResourceSubtypesForLocale("de".constructLocale()).first()
         SubtypeSettings.addEnabledSubtype(prefs, from)
-        val to = from.toSettingsSubtype().withLayout(LayoutType.SYMBOLS, "symbols_arabic")
+        val to = from.toSettingsSubtype().withLayout(LayoutType.SYMBOLS, "symbols_other")
         SubtypeUtilsAdditional.changeAdditionalSubtype(from.toSettingsSubtype(), to, latinIME)
         assertEquals(to, SubtypeSettings.getEnabledSubtypes(false).single().toSettingsSubtype())
 

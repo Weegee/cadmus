@@ -261,7 +261,6 @@
     <string name="select_color_gesture">Gesteneingabe</string>
     <string name="text_tap_languages">Sprache antippen, um Einstellungen zu öffnen</string>
     <string name="show_popup_keys_title">Mehr Buchstaben mit diakritischen Zeichen im Popup anzeigen</string>
-    <string name="one_handed" tools:keep="@string/one_handed">Einhandmodus</string>
     <string name="layout_error">Layoutfehler: %s</string>
     <string name="secondary_locale">Mehrsprachiges Tippen</string>
     <string name="backup_restore_message">Speichern oder Laden aus Datei. Warnung: Die Wiederherstellung überschreibt vorhandene Daten</string>
@@ -350,11 +349,8 @@
     <string name="label_shift_key_shifted" tools:keep="@string/label_shift_key_shifted">Umschalttaste (umgeschaltet)</string>
     <string name="label_shift_key_locked" tools:keep="@string/label_shift_key_locked">Feststellen</string>
     <string name="label_space_key_for_number_layout" tools:keep="@string/label_space_key_for_number_layout">Leertaste (Zahlenlayout)</string>
-    <string name="label_stop_onehanded_mode_key" tools:keep="@string/label_stop_onehanded_mode_key">Einhandmodus beenden</string>
-    <string name="label_switch_onehanded_key" tools:keep="@string/label_switch_onehanded_key">Einhandmodus-Seite wechseln</string>
     <string name="label_shortcut_key_disabled" tools:keep="@string/label_shortcut_key_disabled">Spracheingabe deaktiviert</string>
     <string name="label_toolbar_key" tools:keep="@string/label_toolbar_key">Symbolleiste zeigen/verstecken</string>
-    <string name="label_resize_onehanded_key" tools:keep="@string/label_resize_onehanded_key">Einhandmodus-Größe anpassen</string>
     <string name="customize_toolbar_key_codes">Anpassen der Symbolleiste Keycodes</string>
     <string name="label_zwj_key" tools:keep="@string/label_zwj_key">Breitenloser Verbinder</string>
     <string name="label_zwnj_key" tools:keep="@string/label_zwnj_key">Bindehemmer</string>
@@ -440,8 +436,6 @@
     <string name="number_row_in_symbols">Zahlenzeile in Symbol-Ansicht anzeigen</string>
     <string name="clipboard_history_pinned_first">Angeheftete Elemente zuerst anzeigen</string>
     <string name="subtype_mhr">Ostmari</string>
-    <string name="subtype_khipro_bn">%s (Khipro)</string>
-    <string name="layout_functional_keys_khipro" tools:keep="@string/layout_functional_keys">Funktionale Tasten (Khipro)</string>
     <string name="toolbar_swipe_down_to_hide">Tastatur durch Wischen ausblenden</string>
     <string name="toolbar_swipe_down_to_hide_summary">Auf Symbolleiste nach unten wischen, um Tastatur zu schließen</string>
     <string name="ask_later">Frag mich später</string>

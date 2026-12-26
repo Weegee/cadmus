@@ -35,7 +35,6 @@ data class KeyboardId(
     val customActionLabel: String?,
     val hasShortcutKey: Boolean,
     val isSplitLayout: Boolean,
-    val oneHandedModeEnabled: Boolean,
     val internalAction: KeyboardLayoutSet.InternalAction?,
     val emojiSearchAvailable: Boolean
 ) {
@@ -59,7 +58,6 @@ data class KeyboardId(
         params.editorInfo.actionLabel?.toString(),
         params.settingsValues?.mShowsVoiceInputKey ?: false,
         params.isSplitLayoutEnabled,
-        params.settingsValues?.mOneHandedModeEnabled ?: false,
         params.internalAction,
         params.emojiSearchAvailable,
     ) {

@@ -169,8 +169,6 @@ abstract class AndroidWordLevelSpellCheckerSession(private val mService: Android
 
             val keyboard = mService.getKeyboardForLocale(locale)
             val composer = WordComposer()
-            if (locale.getLanguage() == "ko")
-                composer.restartCombining("hangul")
             val codePoints = StringUtils.toCodePointArray(text)
             composer.setComposingWord(codePoints, keyboard.getCoordinates(codePoints))
             // TODO: Don't gather suggestions if the limit is <= 0 unless necessary

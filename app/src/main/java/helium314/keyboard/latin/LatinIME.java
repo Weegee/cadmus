@@ -832,8 +832,7 @@ public class LatinIME extends InputMethodService implements
         mSubtypeState.onSubtypeChanged(oldSubtype, subtype);
         StatsUtils.onSubtypeChanged(oldSubtype, subtype);
         mRichImm.onSubtypeChanged(subtype);
-        mInputLogic.onSubtypeChanged(SubtypeLocaleUtils.getCombiningRulesExtraValue(subtype),
-                mSettings.getCurrent());
+        mInputLogic.onSubtypeChanged(mSettings.getCurrent());
         loadKeyboard();
         if (hasSuggestionStripView()) {
             mSuggestionStripView.setRtl(mRichImm.getCurrentSubtype().isRtlSubtype());
@@ -943,7 +942,7 @@ public class LatinIME extends InputMethodService implements
             // span, so we should reset our state unconditionally, even if restarting is true.
             // We also tell the input logic about the combining rules for the current subtype, so
             // it can adjust its combiners if needed.
-            mInputLogic.startInput(mRichImm.getCombiningRulesExtraValueOfCurrentSubtype(), currentSettingsValues);
+            mInputLogic.startInput(currentSettingsValues);
 
             resetDictionaryFacilitatorIfNecessary();
 
@@ -1686,26 +1685,6 @@ public class LatinIME extends InputMethodService implements
         feedbackManager.performHapticFeedback(keyboardView, hapticEvent);
         feedbackManager.performAudioFeedback(code, hapticEvent);
     }
-
-    // Hooks for hardware keyboard
-    @Override
-    public boolean onKeyDown(final int keyCode, final KeyEvent keyEvent) {
-        if (mKeyboardActionListener.onKeyDown(keyCode, keyEvent))
-            return true;
-        return super.onKeyDown(keyCode, keyEvent);
-    }
-
-    @Override
-    public boolean onKeyUp(final int keyCode, final KeyEvent keyEvent) {
-        if (mKeyboardActionListener.onKeyUp(keyCode, keyEvent))
-            return true;
-        return super.onKeyUp(keyCode, keyEvent);
-    }
-
-    // onKeyDown and onKeyUp are the main events we are interested in. There are two more events
-    // related to handling of hardware key events that we may want to implement in the future:
-    // boolean onKeyLongPress(final int keyCode, final KeyEvent event);
-    // boolean onKeyMultiple(final int keyCode, final int count, final KeyEvent event);
 
     // receive ringer mode change.
     private final BroadcastReceiver mRingerModeChangeReceiver = new BroadcastReceiver() {

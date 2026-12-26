@@ -12,7 +12,6 @@
     <dimen name="config_key_hysteresis_distance">8.0dp</dimen>
 
     <!-- Amount of width reduction in one-handed mode -->
-    <fraction name="config_one_handed_mode_width">86%</fraction>
 
     <!-- Preferable keyboard height in absolute scale: 1.285in -->
     <!-- This config_default_keyboard_height value should match with keyboard-heights.xml -->
@@ -81,21 +80,4 @@
     <!-- Floating keyboard -->
     <dimen name="config_floating_handle_height">30dp</dimen>
 
-    <!-- Key codes of hardware keys that can be used to toggle the Emoji layout.
-         Each array defines a comma-separated tuple containing:
-         1. Key code constant from android.view.KeyEvent
-         2. Meta mask (if any) from android.view.KeyEvent
-         Used in EmojiAltPhysicalKeyDetector and KeyboardSwitcher. -->
-    <string-array name="keyboard_switcher_emoji" translatable="false">
-        <item>57,16</item> <!-- KeyEvent.KEYCODE_ALT_LEFT , KeyEvent.META_ALT_LEFT_ON -->
-    </string-array>
-
-    <!-- Key codes of hardware keys that can be used to toggle the Symbols (Shifted) layout.
-         Each array defines a comma-separated tuple containing:
-         1. Key code constant from android.view.KeyEvent
-         2. Meta mask (if any) from android.view.KeyEvent
-         Used in EmojiAltPhysicalKeyDetector and KeyboardSwitcher. -->
-    <string-array name="keyboard_switcher_symbols_shifted" translatable="false">
-        <item>58,32</item> <!-- KeyEvent.KEYCODE_ALT_RIGHT , KeyEvent.META_ALT_RIGHT_ON -->
-    </string-array>
 </resources>

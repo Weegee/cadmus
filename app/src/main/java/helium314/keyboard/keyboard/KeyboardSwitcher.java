@@ -41,7 +41,6 @@ import helium314.keyboard.keyboard.internal.ShiftMode;
 import helium314.keyboard.keyboard.internal.keyboard_parser.EmojiParserKt;
 import helium314.keyboard.latin.CapsMode;
 import helium314.keyboard.latin.InputView;
-import helium314.keyboard.latin.KeyboardWrapperView;
 import helium314.keyboard.latin.LatinIME;
 import helium314.keyboard.latin.R;
 import helium314.keyboard.latin.RichInputMethodManager;
@@ -66,7 +65,7 @@ public final class KeyboardSwitcher {
     private static final String TAG = KeyboardSwitcher.class.getSimpleName();
 
     private InputView mCurrentInputView;
-    private KeyboardWrapperView mKeyboardViewWrapper;
+    private View mKeyboardViewWrapper;
     private View mMainKeyboardFrame;
     private MainKeyboardView mKeyboardView;
     private EmojiPalettesView mEmojiPalettesView;
@@ -160,7 +159,7 @@ public final class KeyboardSwitcher {
                 .setInternalAction(internalAction)
                 .build();
         try {
-            mState.onLoadKeyboard(currentAutoCapsState, currentRecapitalizeState, settingsValues.mOneHandedModeEnabled);
+            mState.onLoadKeyboard(currentAutoCapsState, currentRecapitalizeState);
         } catch (KeyboardLayoutSet.Companion.KeyboardLayoutSetException e) {
             Log.e(TAG, "loading keyboard failed: " + e.getKeyboardId(), e.getCause());
             try {
@@ -168,7 +167,7 @@ public final class KeyboardSwitcher {
                 mKeyboardLayoutSet = builder.setKeyboardGeometry(keyboardWidth, keyboardHeight)
                         .setSubtype(RichInputMethodSubtype.Companion.get(defaults))
                         .build();
-                mState.onLoadKeyboard(currentAutoCapsState, currentRecapitalizeState, false);
+                mState.onLoadKeyboard(currentAutoCapsState, currentRecapitalizeState);
                 showToast("error loading the keyboard, falling back to defaults", false);
             } catch (KeyboardLayoutSet.Companion.KeyboardLayoutSetException e2) {
                 Log.e(TAG, "even fallback to defaults failed: " + e2.getKeyboardId(), e2.getCause());
@@ -331,20 +330,6 @@ public final class KeyboardSwitcher {
         mState.onUpdateShiftState(autoCapsFlags, recapitalizeMode);
     }
 
-    public void setOneHandedModeEnabled(boolean enabled, boolean force) {
-        if (!force && mKeyboardViewWrapper.getOneHandedModeEnabled() == enabled) {
-            return;
-        }
-        final Settings settings = Settings.getInstance();
-        mKeyboardViewWrapper.setOneHandedModeEnabled(enabled);
-        mKeyboardViewWrapper.setOneHandedGravity(settings.getCurrent().mOneHandedModeGravity);
-
-        // oneHandeMode is always disabled when floating, and we shouldn't mess up the setting
-        if (enabled != settings.getCurrent().mOneHandedModeEnabled)
-            settings.writeOneHandedModeEnabled(enabled);
-        reloadKeyboard();
-    }
-
     public void toggleSplitKeyboardMode() {
         final Settings settings = Settings.getInstance();
         settings.writeSplitKeyboardEnabled(
@@ -352,7 +337,6 @@ public final class KeyboardSwitcher {
             mCurrentOrientation == Configuration.ORIENTATION_LANDSCAPE,
             FoldableUtils.INSTANCE.isFolded()
         );
-        setOneHandedModeEnabled(settings.getCurrent().mOneHandedModeEnabled, true);
         reloadKeyboard();
     }
 
@@ -532,7 +516,6 @@ public final class KeyboardSwitcher {
         mFakeToastView = mCurrentInputView.findViewById(R.id.fakeToast);
 
         mKeyboardViewWrapper = mCurrentInputView.findViewById(R.id.keyboard_view_wrapper);
-        mKeyboardViewWrapper.setKeyboardActionListener(mLatinIME.mKeyboardActionListener);
         mKeyboardView = mCurrentInputView.findViewById(R.id.keyboard_view);
         mKeyboardView.setHardwareAcceleratedDrawingEnabled(isHardwareAcceleratedDrawingEnabled);
         mKeyboardView.setKeyboardActionListener(mLatinIME.mKeyboardActionListener);
@@ -696,17 +679,6 @@ public final class KeyboardSwitcher {
             if (keyboardView != null) {
                 keyboardView.cancelDoubleTapShiftKeyTimer();
             }
-        }
-
-        @Override
-        public void setOneHandedModeEnabled(boolean enabled) {
-            KeyboardSwitcher.this.setOneHandedModeEnabled(enabled, false);
-        }
-
-        @Override
-        public void switchOneHandedMode() {
-            mKeyboardViewWrapper.switchOneHandedModeSide();
-            Settings.getInstance().writeOneHandedModeGravity(mKeyboardViewWrapper.getOneHandedGravity());
         }
 
         @Override

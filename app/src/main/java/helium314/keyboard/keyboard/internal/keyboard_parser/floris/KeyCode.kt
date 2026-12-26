@@ -128,9 +128,6 @@ object KeyCode {
 
     // heliboard only codes
     const val SYMBOL_ALPHA =              -10001
-    const val TOGGLE_ONE_HANDED_MODE =    -10002
-    const val TOGGLE_ONE_HANDED_MODE_2 =  -10003 // does the same as TOGGLE_ONE_HANDED_MODE (used to be start & stop)
-    const val SWITCH_ONE_HANDED_MODE =    -10004
     const val SHIFT_ENTER =               -10005
     const val ACTION_NEXT =               -10006
     const val ACTION_PREVIOUS =           -10007
@@ -181,8 +178,6 @@ object KeyCode {
     const val META_RIGHT =                -10049
     const val EMOJI_SEARCH =              -10050
     const val INLINE_EMOJI_SEARCH_DONE =  -10051
-    const val BACKGROUND_GATHERING =         -10052 // will be useless after removal of gesture data gathering (keep for compatibility)
-    const val BACKGROUND_GATHERING_TEMP_OFF =-10053 // will be useless after removal of gesture data gathering (keep for compatibility)
     const val DPAD =                      -10054
 
     // Valid in popups and for toolbar key long press only
@@ -205,13 +200,13 @@ object KeyCode {
         TOGGLE_FLOATING_WINDOW,
 
         // heliboard only
-        SYMBOL_ALPHA, TOGGLE_ONE_HANDED_MODE, SWITCH_ONE_HANDED_MODE, SPLIT_LAYOUT, SHIFT_ENTER,
+        SYMBOL_ALPHA, SPLIT_LAYOUT, SHIFT_ENTER,
         ACTION_NEXT, ACTION_PREVIOUS, NOT_SPECIFIED, CLIPBOARD_COPY_ALL, WORD_LEFT, WORD_RIGHT, PAGE_UP,
         PAGE_DOWN, META, TAB, ESCAPE, INSERT, SLEEP, MEDIA_PLAY, MEDIA_PAUSE, MEDIA_PLAY_PAUSE, MEDIA_NEXT,
         MEDIA_PREVIOUS, VOL_UP, VOL_DOWN, MUTE, F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, BACK,
         TIMESTAMP, CTRL_LEFT, CTRL_RIGHT, ALT_LEFT, ALT_RIGHT, META_LEFT, META_RIGHT, SEND_INTENT_ONE, SEND_INTENT_TWO,
         SEND_INTENT_THREE, EMOJI_SEARCH, INLINE_EMOJI_SEARCH_DONE, META_LOCK,
-        BACKGROUND_GATHERING, BACKGROUND_GATHERING_TEMP_OFF, DPAD,
+        DPAD,
         -> this
 
         KEY_REPEAT if (longPress) -> this
@@ -220,7 +215,6 @@ object KeyCode {
         IME_UI_MODE_TEXT -> ALPHA
         VIEW_PHONE -> ALPHA // phone keyboard is treated like alphabet, just with different layout
         VIEW_PHONE2 -> SYMBOL
-        TOGGLE_ONE_HANDED_MODE_2 -> TOGGLE_ONE_HANDED_MODE
 
         else -> throw IllegalStateException("key code $this not yet supported")
     }

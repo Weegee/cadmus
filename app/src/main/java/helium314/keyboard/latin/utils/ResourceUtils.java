@@ -36,11 +36,7 @@ public final class ResourceUtils {
         if (settingsValues.mIsFloatingKeyboard) {
             return settingsValues.mFloatingWidth;
         }
-        int defaultKeyboardWidth = getDefaultKeyboardWidth(ctx);
-        if (settingsValues.mOneHandedModeEnabled) {
-            return (int) (settingsValues.mOneHandedModeScale * defaultKeyboardWidth);
-        }
-        return defaultKeyboardWidth;
+        return getDefaultKeyboardWidth(ctx);
     }
 
     public static int getDefaultKeyboardWidth(final Context ctx) {

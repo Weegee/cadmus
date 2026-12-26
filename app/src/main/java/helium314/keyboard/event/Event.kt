@@ -161,44 +161,6 @@ class Event private constructor(
                 createSoftwareKeypressEvent(keyCodeOrCodePoint, NOT_A_KEY_CODE, metaState, keyX, keyY, isKeyRepeat)
             }
 
-        fun createHardwareKeypressEvent(codePoint: Int, keyCode: Int, metaState: Int, next: Event?, isKeyRepeat: Boolean) =
-            Event(
-                eventType = EVENT_TYPE_INPUT_KEYPRESS,
-                codePoint = codePoint,
-                keyCode = keyCode,
-                metaState = metaState,
-                x = Constants.EXTERNAL_KEYBOARD_COORDINATE,
-                y = Constants.EXTERNAL_KEYBOARD_COORDINATE,
-                flags = if (isKeyRepeat) FLAG_REPEAT else FLAG_NONE,
-                nextEvent = next
-            )
-
-        // This creates an input event for a dead character. see FLAG_DEAD
-        fun createDeadEvent(codePoint: Int, keyCode: Int, metaState: Int, next: Event?) =
-            Event(
-                eventType = EVENT_TYPE_INPUT_KEYPRESS,
-                codePoint = codePoint,
-                keyCode = keyCode,
-                metaState = metaState,
-                x = Constants.EXTERNAL_KEYBOARD_COORDINATE,
-                y = Constants.EXTERNAL_KEYBOARD_COORDINATE,
-                flags = FLAG_DEAD,
-                nextEvent = next
-            )
-
-        // This creates an input event for a dead character. see FLAG_DEAD
-        fun createSoftwareDeadEvent(codePoint: Int, keyCode: Int, metaState: Int, x: Int, y: Int, next: Event?) =
-            Event(
-                eventType = EVENT_TYPE_INPUT_KEYPRESS,
-                codePoint = codePoint,
-                keyCode = keyCode,
-                metaState = metaState,
-                x = x,
-                y = y,
-                flags = FLAG_DEAD,
-                nextEvent = next
-            )
-
         /**
          * Create an input event with nothing but a code point. This is the most basic possible input
          * event; it contains no information on many things the IME requires to function correctly,
