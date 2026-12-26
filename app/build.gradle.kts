@@ -16,8 +16,8 @@ android {
         applicationId = "de.wg.cadmus"
         minSdk = 21
         targetSdk = 37
-        versionCode = 101
-        versionName = "0.1.1" // based on HeliBoard 4.2
+        versionCode = 102
+        versionName = "0.1.2" // based on HeliBoard 4.2
         ndk {
             abiFilters.clear()
             abiFilters.addAll(listOf("arm64-v8a"))
