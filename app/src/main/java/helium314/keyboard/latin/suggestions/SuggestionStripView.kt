@@ -123,7 +123,6 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     private val toolbarArrowIcon = KeyboardIconsSet.instance.getNewDrawable(KeyboardIconsSet.NAME_TOOLBAR_KEY, context)
     private val defaultToolbarBackground: Drawable = toolbarExpandKey.background
     private val enabledToolKeyBackground = GradientDrawable()
-    private var direction = 1 // 1 if LTR, -1 if RTL
 
     private val toolbarKeyLayoutParams = LinearLayout.LayoutParams(
         resources.getDimensionPixelSize(R.dimen.config_suggestions_strip_edge_key_width),
@@ -220,8 +219,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             newLayoutDirection = LAYOUT_DIRECTION_LOCALE
         else {
             newLayoutDirection = LAYOUT_DIRECTION_LTR
-            direction = 1
-            toolbarExpandKey.scaleX = (if (toolbarContainer.visibility != VISIBLE) 1f else -1f) * direction
+            toolbarExpandKey.scaleX = if (toolbarContainer.visibility != VISIBLE) 1f else -1f
         }
         layoutDirection = newLayoutDirection
         suggestionsStrip.layoutDirection = newLayoutDirection
@@ -238,7 +236,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             }
         }
 
-        toolbarExpandKey.scaleX = (if (toolbarVisible) -1f else 1f) * direction
+        toolbarExpandKey.scaleX = if (toolbarVisible) -1f else 1f
     }
 
     fun setSuggestions(suggestions: SuggestedWords) {

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Cadmus needs Android 12 or later now.
+- Gone, because nobody uses it here: one-handed mode, physical keyboards, all rules for languages other than German and English, and the collecting of swipes for HeliBoard's research.
+- A backup from HeliBoard older than 4.2 is refused with a message. Update HeliBoard first, then create a new backup.
+- Your own layouts, themes, words and settings stay as they are.
+
 ## 0.1.2
 
 - The emoji search finds German and English words at the same time, for example "Hund" and "dog". Both dictionaries come with the app.
