@@ -7,6 +7,7 @@ import helium314.keyboard.latin.ClipboardHistoryEntry
 import helium314.keyboard.latin.database.ClipboardDao
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -25,6 +26,8 @@ class ClipSearchTest {
         dao.addClip(2, false, "Hafermilch und Brot")
         dao.addClip(3, false, "Brot aus Kassel")
     }
+
+    @AfterTest fun empty() = dao.clear() // the storage is shared with other tests
 
     @Test fun findsEveryWordInAnyOrderAndCase() {
         fun find(query: String) = ClipSearch.find(dao.getAll(), query).map { it.text }
