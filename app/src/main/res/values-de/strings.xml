@@ -447,6 +447,7 @@
     <string name="show_dpad_key">Steuerkreuztaste</string>
     <string name="recent_emojis_cleared">Zuletzt verwendete Emojis gelöscht</string>
     <string name="accent_shifted_icon">Akzentfarbe für das Umschaltsymbol</string>
+    <string name="delete_swipe_off">Aus</string>
     <string name="delete_swipe_letters">Buchstaben</string>
     <string name="delete_swipe_words">Wörter</string>
 </resources>

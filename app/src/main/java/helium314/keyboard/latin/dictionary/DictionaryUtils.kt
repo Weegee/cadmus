@@ -16,7 +16,7 @@ import helium314.keyboard.latin.common.LocaleUtils
 import helium314.keyboard.latin.common.LocaleUtils.constructLocale
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
-import helium314.keyboard.latin.utils.ScriptUtils.defaultScript
+import helium314.keyboard.latin.utils.ScriptUtils.SCRIPT_LATIN
 import helium314.keyboard.latin.utils.ScriptUtils.script
 import helium314.keyboard.latin.utils.SubtypeLocaleUtils
 import helium314.keyboard.latin.utils.SubtypeSettings
@@ -148,7 +148,7 @@ private fun hasAnythingOtherThanExtractedMainDictionary(dir: File) =
 /** creates the request (string and args) to content resolver to get personal dictionary content */
 fun createPersonalDictionaryRequest(locale: Locale, alsoUseMoreRestrictiveLocales: Boolean): Pair<String, Array<String>> {
     val request = StringBuilder("(locale is NULL)")
-    if (locale.script() != locale.defaultScript) {
+    if (locale.script() != SCRIPT_LATIN) {
         // non-default script (e.g. sr-Latn / sr__#Latn) -> we want an exact match
         request.append(" or (locale=?)")
         return request.toString() to arrayOf(locale.toString())

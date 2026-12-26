@@ -63,7 +63,7 @@ class SingleDictionaryFacilitator @JvmOverloads constructor(
                 floatArrayOf(Dictionary.NOT_A_WEIGHT_OF_LANG_MODEL_VS_SPATIAL_MODEL)
             )?.filter { !SupportedEmojis.isUnsupported(it.word) }
                 // the same word from several dictionaries counts once, with its best score
-                ?.sortedByDescending { it.score }?.distinctBy { it.word }
+                ?.sortedByDescending { it.score }?.distinctBy { it.word }.orEmpty()
         )
         return suggestionResults
     }
@@ -126,6 +126,4 @@ class SingleDictionaryFacilitator @JvmOverloads constructor(
     override fun localesAndConfidences(): String? = null
 
     override fun getDictionaryStats(context: Context): List<DictionaryStats> = emptyList()
-
-    override fun dump(context: Context) = getDictionaryStats(context).joinToString("\n")
 }

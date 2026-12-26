@@ -91,6 +91,7 @@ import helium314.keyboard.keyboard.internal.keyboard_parser.getEmojiKeyDimension
 import helium314.keyboard.keyboard.internal.keyboard_parser.getEmojiNeutralVersion
 import helium314.keyboard.keyboard.internal.keyboard_parser.getEmojiPopupSpec
 import helium314.keyboard.keyboard.internal.keyboard_parser.loadEmojiDefaultVersionsAndPopupSpecs
+import helium314.keyboard.latin.dictionary.DictionaryInfoUtils
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.RichInputMethodManager
 import helium314.keyboard.latin.RichInputMethodSubtype
@@ -406,12 +407,6 @@ class EmojiSearchActivity : ComponentActivity() {
                 dictionaryFacilitator?.closeDictionaries()
                 dictionaryFacilitator = EmojiDictionaries.open(locale, context)
             }
-        }
-
-        @JvmStatic
-        fun createEmojiDictFacilitatorForCurrentSettings(context: Context): SingleDictionaryFacilitator? {
-            val dict = DictionaryFactory.createEmojiDictionaryCollection(context, RichInputMethodManager.getInstance().currentSubtype.locale, Settings.getValues().mSecondaryLocales)
-            return if (dict == null) null else SingleDictionaryFacilitator(dict)
         }
     }
 }

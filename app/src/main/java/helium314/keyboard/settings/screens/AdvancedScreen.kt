@@ -155,7 +155,7 @@ fun createAdvancedSettings(context: Context) = listOf(
     },
     Setting(context, Settings.PREF_DELETE_SWIPE, R.string.delete_swipe) {
         val items = listOf(
-            stringResource(R.string.auto_correction_threshold_mode_off) to 0,
+            stringResource(R.string.delete_swipe_off) to 0,
             stringResource(R.string.delete_swipe_letters) to 1,
             stringResource(R.string.delete_swipe_words) to 2
         )

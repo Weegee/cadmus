@@ -7,7 +7,6 @@ package helium314.keyboard.keyboard
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.inputmethodservice.InputMethodService
 import android.os.Build
@@ -15,7 +14,6 @@ import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup.MarginLayoutParams
 import android.view.animation.AnimationUtils
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodSubtype
@@ -51,7 +49,6 @@ import helium314.keyboard.latin.utils.RecapitalizeMode
 import helium314.keyboard.latin.utils.ResourceUtils
 import helium314.keyboard.latin.utils.SubtypeUtilsAdditional.createDefaultSubtype
 import helium314.keyboard.latin.utils.ToolbarMode
-import helium314.keyboard.latin.utils.dpToPx
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.updateSoftInputWindowLayoutParameters
 
@@ -141,7 +138,6 @@ class KeyboardSwitcher private constructor() {
         this.inputView = inputView
         emojiPalettes = null
         clipboardHistory = null
-        inputView.wrapperView.keyboardActionListener = latinIME.mKeyboardActionListener
         inputView.keyboardView.setHardwareAcceleratedDrawingEnabled(isHardwareAcceleratedDrawingEnabled)
         inputView.keyboardView.setKeyboardActionListener(latinIME.mKeyboardActionListener)
         inputView.root.outlineProvider = insetsUpdater
@@ -275,14 +271,14 @@ class KeyboardSwitcher private constructor() {
             .setInternalAction(internalAction)
             .build()
         try {
-            state.onLoadKeyboard(currentAutoCapsState, currentRecapitalizeState, settingsValues.mOneHandedModeEnabled)
+            state.onLoadKeyboard(currentAutoCapsState, currentRecapitalizeState)
         } catch (e: KeyboardLayoutSetException) {
             Log.e(TAG, "loading keyboard failed: ${e.keyboardId}", e.cause)
             try {
                 keyboardLayoutSet = builder.setKeyboardGeometry(keyboardWidth, keyboardHeight)
                     .setSubtype(RichInputMethodSubtype.get(createDefaultSubtype(richImm.currentSubtypeLocale)))
                     .build()
-                state.onLoadKeyboard(currentAutoCapsState, currentRecapitalizeState, false)
+                state.onLoadKeyboard(currentAutoCapsState, currentRecapitalizeState)
                 showToast("error loading the keyboard, falling back to defaults", false)
             } catch (e2: KeyboardLayoutSetException) {
                 Log.e(TAG, "even fallback to defaults failed: ${e2.keyboardId}", e2.cause)
@@ -350,20 +346,6 @@ class KeyboardSwitcher private constructor() {
         }
     }
 
-    fun setOneHandedModeEnabled(enabled: Boolean, force: Boolean) {
-        if (inputView == null) return
-        if (!force && inputView?.wrapperView?.oneHandedModeEnabled == enabled) {
-            return
-        }
-        val settings = Settings.getInstance()
-        inputView?.wrapperView?.oneHandedModeEnabled = enabled
-        inputView?.wrapperView?.oneHandedGravity = settings.current.mOneHandedModeGravity
-
-        // oneHandeMode is always disabled when floating, and we shouldn't mess up the setting
-        if (enabled != settings.current.mOneHandedModeEnabled) settings.writeOneHandedModeEnabled(enabled)
-        reloadKeyboard()
-    }
-
     fun toggleSplitKeyboardMode() {
         val settings = Settings.getInstance()
         settings.writeSplitKeyboardEnabled(
@@ -371,7 +353,6 @@ class KeyboardSwitcher private constructor() {
             currentOrientation == Configuration.ORIENTATION_LANDSCAPE,
             isFolded
         )
-        setOneHandedModeEnabled(settings.current.mOneHandedModeEnabled, true)
         reloadKeyboard()
     }
 
@@ -435,29 +416,6 @@ class KeyboardSwitcher private constructor() {
             fakeToast.startAnimation(AnimationUtils.loadAnimation(latinIME, R.anim.fade_out))
             fakeToast.isGone = true
         }, timeMillis.toLong())
-    }
-
-    fun setBackgroundGatheringIndicator(enabled: Boolean, hasData: Boolean, saving: Boolean) {
-        val backgroundGatheringIndicator = inputView?.mainKeyboardFrame?.backgroundGatheringIndicator ?: return
-        backgroundGatheringIndicator.isVisible = enabled
-        if (!enabled) return
-        backgroundGatheringIndicator.setImageResource(if (hasData) R.drawable.btn_keyboard_key_action_normal_lxx_base else R.drawable.ring)
-        setBackgroundGatheringIndicatorPosition()
-        if (!saving) return
-        backgroundGatheringIndicator.imageTintList = ColorStateList.valueOf(-0xff6000)
-        backgroundGatheringIndicator.postDelayed(
-            { backgroundGatheringIndicator.imageTintList = ColorStateList.valueOf(-0x600000) },
-            1500
-        )
-    }
-
-    private fun setBackgroundGatheringIndicatorPosition() {
-        val backgroundGatheringIndicator = inputView?.mainKeyboardFrame?.backgroundGatheringIndicator ?: return
-        if (!backgroundGatheringIndicator.isVisible) return
-        val margin = backgroundGatheringIndicator.layoutParams as? MarginLayoutParams ?: return
-            val kb = keyboard
-            if (kb != null) margin.topMargin = kb.mOccupiedHeight - 16.dpToPx(backgroundGatheringIndicator.resources)
-            backgroundGatheringIndicator.layoutParams = backgroundGatheringIndicator.layoutParams
     }
 
     fun isShowingKeyboardId(vararg keyboardElements: KeyboardElement): Boolean {
@@ -624,16 +582,6 @@ class KeyboardSwitcher private constructor() {
             mainKeyboardView?.cancelDoubleTapShiftKeyTimer()
         }
 
-        override fun setOneHandedModeEnabled(enabled: Boolean) {
-            this@KeyboardSwitcher.setOneHandedModeEnabled(enabled, false)
-        }
-
-        override fun switchOneHandedMode() {
-            val wrapperView = inputView?.wrapperView ?: return
-            wrapperView.switchOneHandedModeSide()
-            Settings.getInstance().writeOneHandedModeGravity(wrapperView.oneHandedGravity)
-        }
-
         override fun setFloatingKeyboardEnabled(enabled: Boolean) {
             val inputView = inputView ?: return
             if (enabled != Settings.getValues().mIsFloatingKeyboard)
@@ -641,7 +589,6 @@ class KeyboardSwitcher private constructor() {
                 setFloatingKeyboardEnabled(themeContext, enabled)
             if (enabled) FloatingKeyboardUtils.setFloating(inputView.root)
             else FloatingKeyboardUtils.disableFloating(inputView.root)
-            setBackgroundGatheringIndicatorPosition()
         }
 
         override fun popDoubleTapShiftKeyTimer(): Boolean {

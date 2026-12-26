@@ -8,7 +8,7 @@ import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.BuildConfig
-import helium314.keyboard.latin.SuggestedWords
+import helium314.keyboard.latin.suggestions.SuggestedWords
 import helium314.keyboard.latin.common.InputPointers
 import helium314.keyboard.latin.common.StringUtils
 import helium314.keyboard.latin.settings.Settings
@@ -103,8 +103,8 @@ object TypingRecorder {
     }
 
     /** the best suggestions with their scores */
-    fun candidatesOf(suggestions: SuggestedWords) = List(minOf(suggestions.size(), 2 * MAX_CANDIDATES)) {
-        suggestions.getWord(it) to suggestions.getInfo(it).mScore
+    fun candidatesOf(suggestions: SuggestedWords) = List(minOf(suggestions.size, 2 * MAX_CANDIDATES)) {
+        suggestions.getWord(it) to suggestions.getInfo(it).score
     }
 
     fun onWordCommitted(

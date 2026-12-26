@@ -6,7 +6,7 @@ import helium314.keyboard.latin.SingleDictionaryFacilitator
 import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.dictionary.DictionaryCollection
 import helium314.keyboard.latin.dictionary.DictionaryFactory
-import helium314.keyboard.latin.utils.DictionaryInfoUtils
+import helium314.keyboard.latin.dictionary.DictionaryInfoUtils
 import java.io.File
 import java.util.Locale
 
@@ -23,7 +23,7 @@ object EmojiDictionaries {
         }
         if (dictionaries.isEmpty()) return null
         return SingleDictionaryFacilitator(
-            DictionaryCollection(Dictionary.TYPE_EMOJI, current, dictionaries, FloatArray(dictionaries.size) { 1f }), CAPACITY
+            DictionaryCollection(Dictionary.TYPE_EMOJI, current, dictionaries, FloatArray(dictionaries.size) { 1f })
         )
     }
 
@@ -36,6 +36,4 @@ object EmojiDictionaries {
         if (DictionaryInfoUtils.getAssetsDictionaryList(context)?.contains(name) != true) return null
         return DictionaryInfoUtils.extractAssetsDictionary(name, locale, context)
     }
-
-    private const val CAPACITY = 54
 }
