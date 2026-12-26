@@ -27,4 +27,5 @@
         <item quantity="one">Search %d clip</item>
         <item quantity="other">Search %d clips</item>
     </plurals>
+    <string name="cadmus_just_now">just now</string>
 </resources>

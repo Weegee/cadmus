@@ -223,6 +223,7 @@ class ClipFieldActivity : ComponentActivity() {
         }
 
         fun ageOf(context: Context, clip: ClipboardHistoryEntry): String = if (clip.isPinned) context.getString(R.string.cadmus_pinned)
+            else if (System.currentTimeMillis() - clip.timeStamp < DateUtils.MINUTE_IN_MILLIS) context.getString(R.string.cadmus_just_now)
             else DateUtils.getRelativeTimeSpanString(clip.timeStamp, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
     }
 }

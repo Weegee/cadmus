@@ -27,4 +27,5 @@
         <item quantity="one">In %d Eintrag suchen</item>
         <item quantity="other">In %d Einträgen suchen</item>
     </plurals>
+    <string name="cadmus_just_now">gerade eben</string>
 </resources>
