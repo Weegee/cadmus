@@ -19,4 +19,6 @@ Eine schlanke Android-Tastatur für Deutsch und Englisch, die lernt, wie du tipp
 
 Cadmus ist ein Fork von [HeliBoard](https://github.com/HeliBorg/HeliBoard) 4.2, das auf OpenBoard und dem Android Open Source Project aufbaut. Der größte Teil des Codes stammt von dort. Probleme mit Cadmus bitte hier melden, nicht bei HeliBoard.
 
+Die Namen der Emojis stammen aus den [Wörterbüchern](https://codeberg.org/Helium314/aosp-dictionaries) von Helium314: Unicode CLDR (Unicode License v3) und Signal (AGPL-3.0).
+
 Lizenz: GPL-3.0, siehe [LICENSE](LICENSE). Teile stehen unter [Apache 2.0](LICENSE-Apache-2.0) und [CC BY-SA 4.0](LICENSE-CC-BY-SA-4.0).
