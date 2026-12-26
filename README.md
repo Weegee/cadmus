@@ -19,7 +19,7 @@ Check the signature with `apksigner verify --print-certs`; the SHA-256 of the ce
 
 ## Credits
 
-Cadmus is a fork of [HeliBoard](https://github.com/HeliBorg/HeliBoard) 4.2, which builds on OpenBoard and the Android Open Source Project. Most of the code is theirs. Please report problems of Cadmus here, not to HeliBoard.
+Cadmus is a fork of [HeliBoard](https://github.com/HeliBorg/HeliBoard) 4.3-beta2, which builds on OpenBoard and the Android Open Source Project. Most of the code is theirs. Please report problems of Cadmus here, not to HeliBoard.
 
 The emoji names come from the [dictionaries](https://codeberg.org/Helium314/aosp-dictionaries) of Helium314: Unicode CLDR (Unicode License v3) and Signal (AGPL-3.0).
 

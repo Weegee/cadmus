@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0
+
+- Based on HeliBoard 4.3-beta2 now: it starts faster and learns new words more carefully.
+- The held delete key removes whole words after about a second. Shift and delete removes the character after the cursor. Both can be switched off under Advanced.
+- New settings under Advanced: the cursor speed on the space bar, and an own long press delay for period and comma.
+- Words with digits and words from your personal dictionary are never corrected.
+- Fixed: held delete could duplicate text, and a selection made backwards was not deleted.
+- Fixed: pasting replaced the word at the cursor, and picking a suggestion could swallow the space before it.
+- Fixed: the cursor stopped inside emojis and could crash the keyboard at the start of a text.
+- Fixed: a crash before the first unlock after a restart, and a toolbar that stayed locked after unlocking.
+
 ## 0.2.0
 
 - Cadmus needs Android 12 or later now.
