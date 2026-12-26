@@ -4,14 +4,16 @@ package helium314.keyboard.keyboard.clipboard
 
 import android.annotation.SuppressLint
 import android.graphics.Typeface
-import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import helium314.keyboard.cadmus.ClipFieldActivity
+import helium314.keyboard.cadmus.ClipSearch
 import helium314.keyboard.latin.ClipboardHistoryEntry
 import helium314.keyboard.latin.ClipboardHistoryManager
 import helium314.keyboard.latin.R
@@ -29,7 +31,6 @@ class ClipboardAdapter(
     var itemBackgroundId = 0
     var itemTypeFace: Typeface? = null
     var itemTextColor = 0
-    var itemTextSize = 0f
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val view = LayoutInflater.from(parent.context)
@@ -52,6 +53,8 @@ class ClipboardAdapter(
         private val pinnedIconView: ImageView
         private val contentTextView: TextView
         private val contentImageView: ImageView
+        private val ageView: TextView
+        private val editButton: ImageButton
 
         init {
             view.apply {
@@ -69,9 +72,20 @@ class ClipboardAdapter(
             contentTextView = view.findViewById<TextView>(R.id.clipboard_entry_text_content).apply {
                 typeface = itemTypeFace
                 setTextColor(itemTextColor)
-                setTextSize(TypedValue.COMPLEX_UNIT_PX, itemTextSize)
             }
             contentImageView = view.findViewById(R.id.clipboard_entry_image_content)
+            ageView = view.findViewById<TextView>(R.id.clipboard_entry_age).apply {
+                typeface = itemTypeFace
+                setTextColor(itemTextColor)
+            }
+            editButton = view.findViewById<ImageButton>(R.id.clipboard_entry_edit).apply {
+                setColorFilter(itemTextColor)
+                setOnClickListener { keyEventListener.onEdit(view.tag as Long) }
+            }
+            view.findViewById<ImageButton>(R.id.clipboard_entry_delete).apply {
+                setColorFilter(itemTextColor)
+                setOnClickListener { keyEventListener.onDelete(view.tag as Long) }
+            }
             clipboardLayoutParams.setItemProperties(view)
             val colors = Settings.getValues().mColors
             colors.setColor(pinnedIconView, ColorType.CLIPBOARD_PIN)
@@ -85,6 +99,8 @@ class ClipboardAdapter(
             } else {
                 contentTextView.text = historyEntry.text?.take(1000) // truncate displayed text for performance reasons
             }
+            ageView.text = ClipFieldActivity.ageOf(itemView.context, historyEntry)
+            editButton.visibility = if (ClipSearch.canEdit(historyEntry)) View.VISIBLE else View.GONE
             pinnedIconView.visibility = if (historyEntry.isPinned) View.VISIBLE else View.GONE
             contentImageView.visibility = if (historyEntry.filename != null) View.VISIBLE else View.GONE
             contentTextView.visibility = if (contentTextView.text.isNullOrEmpty()) View.GONE else View.VISIBLE

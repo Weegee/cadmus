@@ -150,8 +150,6 @@ class ClipboardDao private constructor(private val db: Database) {
 
     fun getAt(index: Int) = cache[index]
 
-    fun get(id: Long) = cache.first { it.id == id }
-
     fun getAll(): List<ClipboardHistoryEntry> = cache
 
     fun count() = cache.size
@@ -176,9 +174,35 @@ class ClipboardDao private constructor(private val db: Database) {
         db.writableDatabase.update(TABLE, cv, "$COLUMN_ID = ${entry.id}", null)
     }
 
-    // RecyclerView initiates this, so we don't call listener (or we'll get an IndexOutOfRangeException from RecyclerView)
-    fun deleteClipAt(index: Int) {
-        delete(listOf(cache[index]))
+    /** takes the clip out of the list only, [finishRemoval] deletes it for good and [restore] brings it back */
+    fun remove(id: Long): ClipboardHistoryEntry? = synchronized(this) {
+        val index = cache.indexOfFirst { it.id == id }
+        if (index < 0) return@synchronized null
+        val entry = cache.removeAt(index)
+        listener?.onClipsRemoved(index, 1)
+        entry
+    }
+
+    fun restore(entry: ClipboardHistoryEntry) = synchronized(this) {
+        if (cache.any { it.id == entry.id }) return@synchronized
+        cache.add(entry)
+        cache.sort()
+        listener?.onClipInserted(cache.indexOf(entry))
+    }
+
+    fun finishRemoval(entry: ClipboardHistoryEntry) = delete(listOf(entry))
+
+    /** a clip that has the new text already is replaced by the edited one */
+    fun updateText(id: Long, text: String) = synchronized(this) {
+        val entry = cache.firstOrNull { it.id == id } ?: return@synchronized
+        if (entry.text == text || text.isEmpty() || text.length > MAX_TEXT_LENGTH) return@synchronized
+        cache.filter { it.id != id && it.filename == null && it.text == text }.forEach { twin -> remove(twin.id)?.let { finishRemoval(it) } }
+        entry.text = text
+        val index = cache.indexOf(entry)
+        listener?.onClipMoved(index, index)
+        val cv = ContentValues(1)
+        cv.put(COLUMN_TEXT, text)
+        db.writableDatabase.update(TABLE, cv, "$COLUMN_ID = $id", null)
     }
 
     private fun delete(entries: List<ClipboardHistoryEntry>) = synchronized(this) {

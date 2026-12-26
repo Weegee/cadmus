@@ -8,4 +8,7 @@ interface OnKeyEventListener {
 
     fun onKeyUp(clipId: Long)
 
+    fun onEdit(clipId: Long)
+
+    fun onDelete(clipId: Long)
 }

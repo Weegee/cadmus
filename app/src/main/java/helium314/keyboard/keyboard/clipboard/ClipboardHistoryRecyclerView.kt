@@ -31,8 +31,7 @@ class ClipboardHistoryRecyclerView @JvmOverloads constructor(
         override fun getSwipeThreshold(viewHolder: ViewHolder): Float =
             if (width == 0) super.getSwipeThreshold(viewHolder) else 0.4f * viewHolder.itemView.width / width
         override fun onSwiped(viewHolder: ViewHolder, dir: Int) {
-            historyManager?.removeEntry(viewHolder.absoluteAdapterPosition)
-            adapter?.notifyItemRemoved(viewHolder.absoluteAdapterPosition)
+            (viewHolder.itemView.tag as? Long)?.let { (adapter as? ClipboardAdapter)?.keyEventListener?.onDelete(it) }
         }
     }).attachToRecyclerView(this)
 

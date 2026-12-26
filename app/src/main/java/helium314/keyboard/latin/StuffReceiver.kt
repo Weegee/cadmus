@@ -14,6 +14,7 @@ import android.provider.UserDictionary.Words
 import androidx.core.content.ContextCompat
 import helium314.keyboard.dictionarypack.DictionaryPackConstants
 import helium314.keyboard.keyboard.KeyboardSwitcher
+import helium314.keyboard.cadmus.ClipFieldActivity
 import helium314.keyboard.keyboard.emoji.EmojiSearchActivity
 import helium314.keyboard.latin.dictionary.ExpandableDictionaryUtils
 import helium314.keyboard.latin.dictionary.UserBinaryDictionary
@@ -56,6 +57,24 @@ class StuffReceiver(latinIME: LatinIME) {
         }
     }
 
+    private val clipFieldReceiver: BroadcastReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != ClipFieldActivity.DONE_ACTION) return
+            intent.getStringExtra(ClipFieldActivity.EDITED_TEXT)?.let {
+                latinIME.clipboardHistoryManager.editEntry(intent.getLongExtra(ClipFieldActivity.EDITED_ID, ClipFieldActivity.NO_CLIP), it)
+            }
+            if (latinIME.isEmojiSearch) return
+            if (intent.getBooleanExtra(ClipFieldActivity.KEYBOARD_CLOSED, false)) {
+                latinIME.requestHideSelf(0)
+                return
+            }
+            val clip = intent.getLongExtra(ClipFieldActivity.CLIP_ID, ClipFieldActivity.NO_CLIP)
+            val pasted = clip != ClipFieldActivity.NO_CLIP && latinIME.clipboardHistoryManager.paste(clip)
+            if (!pasted || !Settings.getValues().mAlphaAfterClipHistoryEntry)
+                latinIME.mHandler.postDelayed({ KeyboardSwitcher.getInstance().setClipboardKeyboard() }, 100)
+        }
+    }
+
     private var appsReceiver: BroadcastReceiver? = null
     private var foldableObserver: FoldableObserver? = null
     private var personalDictObserver: ContentObserver? = null
@@ -69,6 +88,8 @@ class StuffReceiver(latinIME: LatinIME) {
         ContextCompat.registerReceiver(context, dictionaryChangeReceiver, dictFilter, ContextCompat.RECEIVER_EXPORTED)
 
         ContextCompat.registerReceiver(context, emojiSearchReceiver, IntentFilter(EmojiSearchActivity.EMOJI_SEARCH_DONE_ACTION), ContextCompat.RECEIVER_NOT_EXPORTED)
+
+        ContextCompat.registerReceiver(context, clipFieldReceiver, IntentFilter(ClipFieldActivity.DONE_ACTION), ContextCompat.RECEIVER_NOT_EXPORTED)
 
         context.registerReceiver(restartAfterDeviceUnlockReceiver, IntentFilter(Intent.ACTION_USER_UNLOCKED))
 
@@ -85,6 +106,7 @@ class StuffReceiver(latinIME: LatinIME) {
         context.unregisterReceiver(dictionaryChangeReceiver)
         context.unregisterReceiver(restartAfterDeviceUnlockReceiver)
         context.unregisterReceiver(emojiSearchReceiver)
+        context.unregisterReceiver(clipFieldReceiver)
         unregisterAppsReceiver(context)
         unregisterPersonalDictObserver(context)
     }

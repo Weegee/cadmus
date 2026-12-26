@@ -16,6 +16,7 @@ import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
+import androidx.core.content.edit
 import androidx.core.view.inputmethod.InputContentInfoCompat
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
@@ -101,6 +102,7 @@ class ClipboardHistoryManager(
         val clipItem = clipData.getItemAt(0) ?: return
         val description = clipData.description ?: return
         val timeStamp = ClipboardManagerCompat.getClipTimestamp(clipData)
+        if (timeStamp == latinIME.prefs().getLong(PREF_DELETED_CLIP, 0)) return // Android still holds it, but the user does not want to see it
 
         if (description.hasMimeType("text/*")) {
             val content = textOf(clipItem)
@@ -174,9 +176,44 @@ class ClipboardHistoryManager(
 
     fun canRemove(index: Int) = clipboardDao?.isPinned(index) == false
 
-    fun removeEntry(index: Int) {
-        if (canRemove(index))
-            clipboardDao?.deleteClipAt(index)
+    /** the clip that was deleted last, until it can't be brought back any more */
+    var removedEntry: ClipboardHistoryEntry? = null
+        private set
+
+    fun removeWithUndo(id: Long) {
+        finishRemoval()
+        removedEntry = clipboardDao?.remove(id)
+    }
+
+    fun undoRemoval() {
+        removedEntry?.let { clipboardDao?.restore(it) }
+        removedEntry = null
+    }
+
+    fun finishRemoval() {
+        val entry = removedEntry ?: return
+        removedEntry = null
+        clipboardDao?.finishRemoval(entry)
+        val primary = clipboardManager.primaryClip ?: return
+        if (ClipboardManagerCompat.getClipTimestamp(primary) == entry.timeStamp || entry.text != null && getPrimaryClipIfText() == entry.text)
+            latinIME.prefs().edit { putLong(PREF_DELETED_CLIP, ClipboardManagerCompat.getClipTimestamp(primary)) }
+    }
+
+    /** the system clipboard follows if it holds the same text, so pasting gives the edited one */
+    fun editEntry(id: Long, text: String) {
+        val old = clipboardDao?.getAll()?.firstOrNull { it.id == id }?.text ?: return
+        val isPrimary = getPrimaryClipIfText() == old
+        clipboardDao?.updateText(id, text)
+        if (isPrimary && old != text) clipboardManager.setPrimaryClip(ClipData.newPlainText("", text))
+    }
+
+    /** returns whether the clip was there */
+    fun paste(id: Long): Boolean {
+        val clip = clipboardDao?.getAll()?.firstOrNull { it.id == id } ?: return false
+        onPasted(clip.text, clip.timeStamp)
+        if (clip.filename != null) latinIME.mKeyboardActionListener.onContent(clip.getContentInfo(latinIME))
+        else latinIME.mKeyboardActionListener.onTextInput(clip.text)
+        return true
     }
 
     fun sortHistoryEntries() {
@@ -190,8 +227,6 @@ class ClipboardHistoryManager(
     fun getHistorySize() = clipboardDao?.count() ?: 0
 
     fun getHistoryEntry(position: Int) = clipboardDao?.getAt(position)
-
-    fun getHistoryEntryContent(id: Long) = clipboardDao?.get(id)
 
     fun setHistoryChangeListener(listener: ClipboardDao.Listener?) {
         clipboardDao?.listener = listener
@@ -333,6 +368,7 @@ class ClipboardHistoryManager(
 
     companion object {
         private val TAG = "ClipboardHistoryManager"
+        private const val PREF_DELETED_CLIP = "cadmus_deleted_clip"
 
         // avoid showing the current suggestion because it has been dismissed or pasted
         private var dontShowCurrentSuggestion: Boolean = false

@@ -10,9 +10,13 @@ import android.util.TypedValue
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.view.isInvisible
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
+import helium314.keyboard.cadmus.ClipFieldActivity
 import helium314.keyboard.event.HapticEvent
 import helium314.keyboard.keyboard.KeyboardActionListener
 import helium314.keyboard.keyboard.KeyboardElement
@@ -54,6 +58,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
 
     private lateinit var clipboardRecyclerView: ClipboardHistoryRecyclerView
     private lateinit var placeholderView: TextView
+    private val searchBar: View by lazy { findViewById(R.id.clipboard_search) }
     private val toolbarKeys = mutableListOf<ImageButton>()
     private lateinit var clipboardAdapter: ClipboardAdapter
 
@@ -115,7 +120,6 @@ class ClipboardHistoryView @JvmOverloads constructor(
             itemBackgroundId = keyBackgroundId
             itemTypeFace = params.mTypeface
             itemTextColor = params.mTextColor
-            itemTextSize = params.mLabelSize.toFloat()
         }
     }
 
@@ -159,6 +163,8 @@ class ClipboardHistoryView @JvmOverloads constructor(
         setupClipKey(params)
         setupBottomRowKeyboard(editorInfo, keyboardActionListener)
 
+        setupSearchBar(params)
+
         placeholderView.apply {
             KeyboardTypeface.applyToTextView(this)
             setTextColor(params.mTextColor)
@@ -191,7 +197,9 @@ class ClipboardHistoryView @JvmOverloads constructor(
     fun stopClipboardHistory() {
         if (!this::clipboardAdapter.isInitialized) return
         clipboardRecyclerView.adapter = null
+        removeCallbacks(finishRemoval)
         clipboardHistoryManager.setHistoryChangeListener(null)
+        clipboardHistoryManager.finishRemoval()
         clipboardAdapter.clipboardHistoryManager = null
     }
 
@@ -217,11 +225,53 @@ class ClipboardHistoryView @JvmOverloads constructor(
         keyboardActionListener.onPressKey(KeyCode.NOT_SPECIFIED, 0, 1, HapticEvent.KEY_PRESS)
     }
 
+    override fun onEdit(clipId: Long) = ClipFieldActivity.open(context, clipId)
+
+    override fun onDelete(clipId: Long) {
+        clipboardHistoryManager.removeWithUndo(clipId)
+        updateSearchBar()
+        removeCallbacks(finishRemoval)
+        postDelayed(finishRemoval, UNDO_MILLIS)
+    }
+
+    private val finishRemoval = Runnable {
+        clipboardHistoryManager.finishRemoval()
+        updateSearchBar()
+    }
+
+    /** shows how many clips can be searched, or for a moment how to bring back the deleted one */
+    private fun updateSearchBar() {
+        val removed = clipboardHistoryManager.removedEntry != null
+        val count = clipboardHistoryManager.getHistorySize()
+        searchBar.isInvisible = count == 0 && !removed
+        searchBar.isClickable = !removed
+        searchBar.findViewById<View>(R.id.clipboard_search_icon).isVisible = !removed
+        searchBar.findViewById<View>(R.id.clipboard_undo).isVisible = removed
+        searchBar.findViewById<TextView>(R.id.clipboard_search_text).text =
+            if (removed) context.getString(R.string.cadmus_clip_deleted)
+            else resources.getQuantityString(R.plurals.cadmus_search_clips, count, count)
+    }
+
+    private fun setupSearchBar(params: KeyDrawParams) {
+        val colors = Settings.getValues().mColors
+        searchBar.setBackgroundResource(keyBackgroundId)
+        colors.setBackground(searchBar, ColorType.KEY_BACKGROUND)
+        searchBar.findViewById<ImageView>(R.id.clipboard_search_icon).setColorFilter(params.mTextColor)
+        for (id in listOf(R.id.clipboard_search_text, R.id.clipboard_undo)) searchBar.findViewById<TextView>(id).apply {
+            typeface = params.mTypeface
+            setTextColor(params.mTextColor)
+        }
+        searchBar.setOnClickListener { ClipFieldActivity.open(context) }
+        searchBar.findViewById<View>(R.id.clipboard_undo).setOnClickListener {
+            removeCallbacks(finishRemoval)
+            clipboardHistoryManager.undoRemoval()
+            updateSearchBar()
+        }
+        updateSearchBar()
+    }
+
     override fun onKeyUp(clipId: Long) {
-        val clipContent = clipboardHistoryManager.getHistoryEntryContent(clipId)
-        clipboardHistoryManager.onPasted(clipContent?.text, clipContent?.timeStamp)
-        if (clipContent?.filename != null) keyboardActionListener.onContent(clipContent.getContentInfo(context))
-        else keyboardActionListener.onTextInput(clipContent?.text)
+        clipboardHistoryManager.paste(clipId)
         keyboardActionListener.onReleaseKey(KeyCode.NOT_SPECIFIED, false)
         if (Settings.getValues().mAlphaAfterClipHistoryEntry)
             keyboardActionListener.onCodeInput(KeyCode.ALPHA, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
@@ -229,11 +279,13 @@ class ClipboardHistoryView @JvmOverloads constructor(
 
     override fun onClipInserted(position: Int) {
         clipboardAdapter.notifyItemInserted(position)
+        updateSearchBar()
         clipboardRecyclerView.smoothScrollToPosition(position)
     }
 
     override fun onClipsRemoved(position: Int, count: Int) {
         clipboardAdapter.notifyItemRangeRemoved(position, count)
+        updateSearchBar()
     }
 
     override fun onClipMoved(oldPosition: Int, newPosition: Int) {
@@ -252,5 +304,9 @@ class ClipboardHistoryView @JvmOverloads constructor(
             clipboardHistoryManager.sortHistoryEntries()
             clipboardAdapter.notifyDataSetChanged()
         }
+    }
+
+    companion object {
+        private const val UNDO_MILLIS = 6000L
     }
 }
