@@ -116,6 +116,10 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_SPACE_HORIZONTAL_SWIPE = "horizontal_space_swipe";
     public static final String PREF_SPACE_VERTICAL_SWIPE = "vertical_space_swipe";
     public static final String PREF_DELETE_SWIPE = "delete_swipe_type";
+    public static final String PREF_DELETE_HOLD_WORDS = "delete_hold_words";
+    public static final String PREF_SHIFT_DELETE_FORWARD = "shift_delete_forward";
+    public static final String PREF_CURSOR_SPEED = "cursor_speed";
+    public static final String PREF_PUNCTUATION_LONGPRESS_TIMEOUT = "punctuation_longpress_timeout";
     public static final String PREF_AUTOSPACE_AFTER_PUNCTUATION = "autospace_after_punctuation";
     public static final String PREF_AUTOSPACE_AFTER_SUGGESTION = "autospace_after_suggestion";
     public static final String PREF_AUTOSPACE_AFTER_GESTURE_TYPING = "autospace_after_gesture_typing";

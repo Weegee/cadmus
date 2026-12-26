@@ -104,6 +104,9 @@ object Defaults {
     @JvmField
     val PREF_SPACE_VERTICAL_SWIPE = KeyboardActionListener.SwipeAction.MOVE_CURSOR.name
     const val PREF_DELETE_SWIPE = 1
+    const val PREF_DELETE_HOLD_WORDS = true
+    const val PREF_SHIFT_DELETE_FORWARD = true
+    const val PREF_CURSOR_SPEED = 100
     const val PREF_AUTOSPACE_AFTER_PUNCTUATION = true
     const val PREF_AUTOSPACE_AFTER_SUGGESTION = true
     const val PREF_AUTOSPACE_AFTER_GESTURE_TYPING = true

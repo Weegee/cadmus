@@ -59,6 +59,7 @@ fun AdvancedSettingsScreen(
     val items = listOf(
         Settings.PREF_ALWAYS_INCOGNITO_MODE,
         Settings.PREF_KEY_LONGPRESS_TIMEOUT,
+        Settings.PREF_PUNCTUATION_LONGPRESS_TIMEOUT,
         Settings.PREF_SPACE_HORIZONTAL_SWIPE,
         Settings.PREF_SPACE_VERTICAL_SWIPE,
         if (Settings.readHorizontalSpaceSwipe(prefs) == KeyboardActionListener.SwipeAction.SWITCH_LANGUAGE
@@ -68,7 +69,12 @@ fun AdvancedSettingsScreen(
             Settings.PREF_TOUCHPAD_SENSITIVITY else null,
         if (Settings.readVerticalSpaceSwipe(prefs) == KeyboardActionListener.SwipeAction.TOUCHPAD_MODE)
             Settings.PREF_TOUCHPAD_EDGE_SCROLL else null,
+        if (Settings.readHorizontalSpaceSwipe(prefs) == KeyboardActionListener.SwipeAction.MOVE_CURSOR
+            || Settings.readVerticalSpaceSwipe(prefs) == KeyboardActionListener.SwipeAction.MOVE_CURSOR)
+            Settings.PREF_CURSOR_SPEED else null,
         Settings.PREF_DELETE_SWIPE,
+        Settings.PREF_DELETE_HOLD_WORDS,
+        Settings.PREF_SHIFT_DELETE_FORWARD,
         Settings.PREF_SPACE_TO_CHANGE_LANG,
         Settings.PREFS_LONG_PRESS_SYMBOLS_FOR_NUMPAD,
         Settings.PREF_ENABLE_EMOJI_ALT_PHYSICAL_KEY,
@@ -109,6 +115,31 @@ fun createAdvancedSettings(context: Context) = listOf(
             range = 100f..700f,
             description = { stringResource(R.string.abbreviation_unit_milliseconds, it.toString()) }
         )
+    },
+    Setting(context, Settings.PREF_PUNCTUATION_LONGPRESS_TIMEOUT, R.string.punctuation_longpress_timeout) { setting ->
+        SliderPreference(
+            name = setting.title,
+            key = setting.key,
+            default = LocalContext.current.prefs().getInt(Settings.PREF_KEY_LONGPRESS_TIMEOUT, Defaults.PREF_KEY_LONGPRESS_TIMEOUT),
+            range = 100f..1000f,
+            description = { stringResource(R.string.abbreviation_unit_milliseconds, it.toString()) }
+        )
+    },
+    Setting(context, Settings.PREF_CURSOR_SPEED, R.string.cursor_speed) { setting ->
+        SliderPreference(
+            name = setting.title,
+            key = setting.key,
+            default = Defaults.PREF_CURSOR_SPEED,
+            range = 40f..300f,
+            stepSize = 10,
+            description = { "$it %" }
+        )
+    },
+    Setting(context, Settings.PREF_DELETE_HOLD_WORDS, R.string.delete_hold_words, R.string.delete_hold_words_summary) {
+        SwitchPreference(it, Defaults.PREF_DELETE_HOLD_WORDS)
+    },
+    Setting(context, Settings.PREF_SHIFT_DELETE_FORWARD, R.string.shift_delete_forward, R.string.shift_delete_forward_summary) {
+        SwitchPreference(it, Defaults.PREF_SHIFT_DELETE_FORWARD)
     },
     Setting(context, Settings.PREF_SPACE_HORIZONTAL_SWIPE, R.string.show_horizontal_space_swipe) {
         val items = listOf(

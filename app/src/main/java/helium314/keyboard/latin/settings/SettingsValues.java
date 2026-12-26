@@ -108,6 +108,11 @@ public class SettingsValues {
     public final int mGestureTrailFadeoutDuration;
     public final boolean mSlidingKeyInputPreviewEnabled;
     public final int mKeyLongpressTimeout;
+    public final int mPunctuationLongpressTimeout;
+    public final boolean mDeleteHoldWords;
+    public final boolean mShiftDeleteForward;
+    /** speed of the cursor when swiping on the space bar, in percent */
+    public final int mCursorSpeed;
     public final boolean mEnableEmojiAltPhysicalKey;
     public final boolean mIsSplitKeyboardEnabled;
     public final float mSplitKeyboardSpacerRelativeWidth;
@@ -270,6 +275,10 @@ public class SettingsValues {
         mTouchpadSensitivity = prefs.getInt(Settings.PREF_TOUCHPAD_SENSITIVITY,
             Defaults.PREF_TOUCHPAD_SENSITIVITY);
         mTouchpadEdgeScroll = prefs.getBoolean(Settings.PREF_TOUCHPAD_EDGE_SCROLL, Defaults.PREF_TOUCHPAD_EDGE_SCROLL);
+        mPunctuationLongpressTimeout = prefs.getInt(Settings.PREF_PUNCTUATION_LONGPRESS_TIMEOUT, mKeyLongpressTimeout);
+        mDeleteHoldWords = prefs.getBoolean(Settings.PREF_DELETE_HOLD_WORDS, Defaults.PREF_DELETE_HOLD_WORDS);
+        mShiftDeleteForward = prefs.getBoolean(Settings.PREF_SHIFT_DELETE_FORWARD, Defaults.PREF_SHIFT_DELETE_FORWARD);
+        mCursorSpeed = prefs.getInt(Settings.PREF_CURSOR_SPEED, Defaults.PREF_CURSOR_SPEED);
         mDeleteSwipe = prefs.getInt(Settings.PREF_DELETE_SWIPE, Defaults.PREF_DELETE_SWIPE);
         mAutospaceAfterPunctuation = prefs.getBoolean(Settings.PREF_AUTOSPACE_AFTER_PUNCTUATION, Defaults.PREF_AUTOSPACE_AFTER_PUNCTUATION);
         mAutospaceAfterSuggestion = prefs.getBoolean(Settings.PREF_AUTOSPACE_AFTER_SUGGESTION, Defaults.PREF_AUTOSPACE_AFTER_SUGGESTION);

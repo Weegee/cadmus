@@ -82,6 +82,20 @@ class InputLogicTest {
         useHeliBoardDefaults()
     }
 
+    @Test fun `held delete key removes whole words after a while`() {
+        reset()
+        setText("one two three four five six seven")
+        functionalKeyPress(KeyCode.DELETE)
+        repeat(11) { repeatedDelete() }
+        assertEquals("one two three four fi", text) // 12 single characters
+        repeatedDelete()
+        assertEquals("one two three four ", text)
+        repeat(4) { repeatedDelete() }
+        assertEquals("one two three four ", text)
+        repeatedDelete()
+        assertEquals("one two three ", text)
+    }
+
     @Test fun inputCode() {
         input('c')
         assertEquals("c", textBeforeCursor)
@@ -767,6 +781,11 @@ class InputLogicTest {
         if (composer.isComposingWord) // if we're not composing any more cursor is always at the end
             assertEquals(oldIsAtEnd, !composer.isCursorFrontOrMiddleOfComposingWord)
         checkConnectionConsistency()
+    }
+
+    private fun repeatedDelete() {
+        latinIME.onEvent(Event.createSoftwareKeypressEvent(Event.NOT_A_CODE_POINT, KeyCode.DELETE, 0, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, true))
+        handleMessages()
     }
 
     private fun functionalKeyPress(keyCode: Int) {

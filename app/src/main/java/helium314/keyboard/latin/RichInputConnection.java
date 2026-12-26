@@ -636,6 +636,10 @@ public final class RichInputConnection implements PrivateCommandPerformer {
         if (DEBUG_PREVIOUS_TEXT) checkConsistencyForDebug();
     }
 
+    public void deleteTextAfterCursor(int length) {
+        if (isConnected()) mIC.deleteSurroundingText(0, length);
+    }
+
     public void performEditorAction(final int actionId) {
         mIC = mParent.getCurrentInputConnection();
         if (isConnected()) {

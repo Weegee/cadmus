@@ -35,6 +35,7 @@ import helium314.keyboard.keyboard.KeyboardLayoutSet;
 import helium314.keyboard.keyboard.KeyboardSwitcher;
 import helium314.keyboard.keyboard.emoji.RecentEmojis;
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode;
+import helium314.keyboard.compat.CompatBreakIterator;
 import helium314.keyboard.latin.CapsMode;
 import helium314.keyboard.latin.InputStyle;
 import helium314.keyboard.latin.common.CoordinateUtils;
@@ -80,6 +81,13 @@ import java.util.concurrent.TimeUnit;
  * This class manages the input logic.
  */
 public final class InputLogic {
+    /** number of deleted characters after which a held delete key removes whole words */
+    private static final int DELETE_WORDS_AT = 12;
+    /** whole words are deleted only at every n-th repeat */
+    private static final int DELETE_WORDS_INTERVAL = 5;
+    /** some emojis consist of several others and many chars */
+    private static final int MAX_GRAPHEME_LENGTH = 40;
+
     private static final String TAG = InputLogic.class.getSimpleName();
     private static final char INLINE_EMOJI_SEARCH_MARKER = ':';
     private static final int[] EMPTY_CODE_POINTS = new int[0];
@@ -105,6 +113,7 @@ public final class InputLogic {
     private final RecapitalizeStatus mRecapitalizeStatus = new RecapitalizeStatus();
 
     private int mDeleteCount;
+    private boolean mIsDeletingForward;
     private long mLastKeyTime;
     // todo: this is not used, so either remove it or do something with it
 
@@ -639,7 +648,18 @@ public final class InputLogic {
         }
         switch (keyCode) {
             case KeyCode.DELETE:
-                handleBackspaceEvent(event, inputTransaction, false);
+                if (!event.isKeyRepeat())
+                    mIsDeletingForward = sv.mShiftDeleteForward && inputTransaction.getShiftState() == CapsMode.MANUAL;
+                if (mIsDeletingForward) {
+                    deleteForward(inputTransaction);
+                } else if (event.isKeyRepeat() && sv.mDeleteHoldWords && mDeleteCount >= DELETE_WORDS_AT) {
+                    // the key repeats too fast for whole words
+                    if ((mDeleteCount - DELETE_WORDS_AT) % DELETE_WORDS_INTERVAL == 0)
+                        handleBackspaceEvent(event, inputTransaction, true);
+                    else mDeleteCount++;
+                } else {
+                    handleBackspaceEvent(event, inputTransaction, false);
+                }
                 // Backspace is a functional key, but it affects the contents of the editor.
                 inputTransaction.setDidAffectContents();
                 break;
@@ -1176,6 +1196,22 @@ public final class InputLogic {
         inputTransaction.requireShiftUpdate(InputTransaction.SHIFT_UPDATE_NOW);
     }
 
+    /** Deletes the selection, or the character after the cursor. Does not touch the shift state, it would end deleting forward. */
+    private void deleteForward(InputTransaction inputTransaction) {
+        mSpaceState = SpaceState.NONE;
+        if (mWordComposer.isComposingWord()) finishInput();
+        if (mConnection.hasSelection()) {
+            mConnection.replaceSelectionWithNothing();
+        } else {
+            CharSequence text = mConnection.getTextAfterCursor(MAX_GRAPHEME_LENGTH, 0);
+            if (inputTransaction.getSettingsValues().mInputAttributes.isTypeNull() || TextUtils.isEmpty(text))
+                sendDownUpKeyEvent(KeyEvent.KEYCODE_FORWARD_DEL);
+            else
+                mConnection.deleteTextAfterCursor(StringUtilsKt.stepsToCharCount(text, 1, CompatBreakIterator.Companion.getGraphemeInstance()));
+        }
+        inputTransaction.setRequiresUpdateSuggestions();
+    }
+
     /**
      * Handle a press on the backspace key.
      * @param event The event to handle.
@@ -1321,11 +1357,8 @@ public final class InputLogic {
                 // the previous word, and will lose it after next deletion.
                 hasUnlearnedWordBeingDeleted |= unlearnWordBeingDeleted(sv);
                 int codePointBeforeCursorToDeleteAgain = mConnection.getCodePointBeforeCursor();
-                if (codePointBeforeCursorToDeleteAgain != Constants.NOT_A_CODE) {
-                    int lengthToDeleteAgain = deleteWord
-                        ? mConnection.getWordLengthBeforeCursor(sv.mSpacingAndPunctuations)
-                        : mConnection.getGraphemeLengthBeforeCursor();
-                    mConnection.deleteTextBeforeCursor(lengthToDeleteAgain);
+                if (codePointBeforeCursorToDeleteAgain != Constants.NOT_A_CODE && !deleteWord) {
+                    mConnection.deleteTextBeforeCursor(mConnection.getGraphemeLengthBeforeCursor());
                 }
             }
         }

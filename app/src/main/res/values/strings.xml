@@ -932,4 +932,10 @@ New dictionary:
     <string name="spell_check_suggestions">Show spellchecker suggestions</string>
     <!-- Description for toggling suggestions when using the spell checker -->
     <string name="spell_check_suggestions_summary">Show suggestions when selecting a word with red underline. Requires setting app as default spell checker.</string>
+    <string name="punctuation_longpress_timeout">Long press delay for period and comma</string>
+    <string name="cursor_speed">Cursor speed on the space bar</string>
+    <string name="delete_hold_words">Delete whole words when held</string>
+    <string name="delete_hold_words_summary">After about one second, the held delete key removes word by word</string>
+    <string name="shift_delete_forward">Shift and delete removes to the right</string>
+    <string name="shift_delete_forward_summary">With Shift on, the delete key removes the character after the cursor</string>
 </resources>

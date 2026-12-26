@@ -954,6 +954,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         if (code != KeyCode.DELETE && SystemClock.elapsedRealtime() < mStartTime + fastTypingTimeout && sTypingTimeRecorder.isInFastTyping(eventTime))
             return;
         if (code == Constants.CODE_SPACE) {
+            final int pointerStep = Math.max(1, sPointerStep * 100 / sv.mCursorSpeed);
             int dX = x - mStartX;
             int dY = y - mStartY;
 
@@ -961,27 +962,27 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
             mTouchpadHandler.enableTouchpadMove(x, y, sListener);
 
             // Vertical movement
-            int stepsY = dY / sPointerStep;
+            int stepsY = dY / pointerStep;
             if (stepsY != 0 && abs(dX) < abs(dY) && !mInHorizontalSwipe) {
                 if (!mInVerticalSwipe) {
                     sTimerProxy.cancelKeyTimersOf(this);
                     mInVerticalSwipe = true;
                 } else if (oneShotSwipe(sv.mSpaceSwipeVertical)) return;
                 if (sListener.onVerticalSpaceSwipe(stepsY)) {
-                    mStartY += stepsY * sPointerStep;
+                    mStartY += stepsY * pointerStep;
                 }
                 return;
             }
 
             // Horizontal movement
-            int stepsX = dX / sPointerStep;
+            int stepsX = dX / pointerStep;
             if (stepsX != 0 && !mInVerticalSwipe) {
                 if (!mInHorizontalSwipe) {
                     sTimerProxy.cancelKeyTimersOf(this);
                     mInHorizontalSwipe = true;
                 } else if (oneShotSwipe(sv.mSpaceSwipeHorizontal)) return;
                 if (sListener.onHorizontalSpaceSwipe(stepsX)) {
-                    mStartX += stepsX * sPointerStep;
+                    mStartX += stepsX * pointerStep;
                 }
             }
         } else if (code == KeyCode.DELETE) {
@@ -1303,6 +1304,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
                 // We use slightly longer timeout for space, shift-lock, and the numpad long-press.
                 -> longpressTimeout * 3 / 2
             ;
+            case '.', ',' -> Settings.getValues().mPunctuationLongpressTimeout;
             default -> mIsInSlidingKeyInput
                 // We use longer timeout for sliding finger input started from a modifier key.
                 ? longpressTimeout * 3
