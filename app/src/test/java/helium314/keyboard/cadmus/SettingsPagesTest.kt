@@ -71,7 +71,7 @@ class SettingsPagesTest {
         val elsewhere = setOf(
             // about
             SettingsWithoutKey.APP, SettingsWithoutKey.VERSION, SettingsWithoutKey.LICENSE, SettingsWithoutKey.HIDDEN_FEATURES,
-            SettingsWithoutKey.GITHUB, SettingsWithoutKey.GITHUB_WIKI, SettingsWithoutKey.SAVE_LOG, SettingsWithoutKey.DEBUG_SETTINGS,
+            SettingsWithoutKey.GITHUB, SettingsWithoutKey.GITHUB_WIKI, SettingsWithoutKey.SAVE_LOG, SettingsWithoutKey.DEBUG_SETTINGS, TOUR,
             // pages of their own
             SettingsWithoutKey.BACKUP_RESTORE, SettingsWithoutKey.EDIT_PERSONAL_DICTIONARY, EDIT_SNIPPETS,
             // depends on what the user picked for the space bar

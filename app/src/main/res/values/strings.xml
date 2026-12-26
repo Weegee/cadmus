@@ -722,8 +722,6 @@ New dictionary:
     <string name="get_layouts_message">"You can find and share layouts in the %s."</string>
     <!-- Text to be used in get_colors_message and get_layouts_message -->
     <string name="discussion_section_link">"discussion section"</string>
-    <!-- Settings screen title for about -->
-    <string name="settings_screen_about">About</string>
     <!-- version for about screen -->
     <string name="version">Version</string>
     <!-- github repo link for about screen -->

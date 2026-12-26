@@ -18,6 +18,7 @@ import java.util.concurrent.ConcurrentHashMap
 class BlockedWords(private val file: File?) {
     private val scope = backgroundScope(Dispatchers.IO)
     private val words: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    private val changes = HashMap<String, Boolean>() // since the start, the last one per word
     private var isLoaded = false
 
     init {
@@ -32,12 +33,16 @@ class BlockedWords(private val file: File?) {
         return words.sorted()
     }
 
-    fun add(word: String) {
-        if (words.add(word)) scope.launch { save { words.add(word) } }
-    }
+    fun add(word: String) = change(word, true)
 
-    fun remove(word: String) {
-        if (words.remove(word)) scope.launch { save { words.remove(word) } }
+    fun remove(word: String) = change(word, false)
+
+    private fun change(word: String, isBlocked: Boolean) {
+        synchronized(changes) {
+            changes[word] = isBlocked
+            if (isBlocked) words.add(word) else words.remove(word)
+        }
+        scope.launch { save() }
     }
 
     @Synchronized
@@ -45,17 +50,18 @@ class BlockedWords(private val file: File?) {
         if (isLoaded) return
         isLoaded = true
         try {
-            if (file?.isFile == true) words.addAll(file.readLines().filter { it.isNotEmpty() })
+            val saved = if (file?.isFile == true) file.readLines() else return
+            // what was changed in the meantime is newer than the file
+            synchronized(changes) { words.addAll(saved.filter { it.isNotEmpty() && changes[it] != false }) }
         } catch (e: IOException) {
             Log.e(TAG, "can't read ${file?.name}", e)
         }
     }
 
-    // always writes the whole list, so it doesn't matter in which order the changes get here
+    // always writes the whole list as it is now, so it doesn't matter in which order the changes get here
     @Synchronized
-    private fun save(change: () -> Unit) {
+    private fun save() {
         load()
-        change()
         if (file == null) return
         try {
             if (file.isDirectory) file.delete()

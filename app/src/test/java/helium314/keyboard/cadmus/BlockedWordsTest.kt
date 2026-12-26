@@ -53,6 +53,20 @@ class BlockedWordsTest {
         waitFor("saved") { file.readLines() == listOf("alt", "dazu", "neu") }
     }
 
+    @Test fun aWordAllowedAgainBeforeTheFileWasReadStaysAllowed() {
+        file.parentFile!!.mkdirs()
+        repeat(50) {
+            file.writeText("alt\nneu")
+            BlockedWords.forgetAll()
+            val words = BlockedWords.of(Locale.GERMANY, context)
+            words.remove("alt")
+            words.add("kurz")
+            words.remove("kurz")
+            waitFor("saved") { file.readLines() == listOf("neu") }
+            assertEquals(listOf("neu"), words.all())
+        }
+    }
+
     @Test fun everyoneUsesTheSameList() {
         assertSame(BlockedWords.of(Locale.GERMANY, context), BlockedWords.of(Locale.GERMANY, context))
         assertEquals(false, "wort" in BlockedWords.of(Locale.US, context))

@@ -68,13 +68,13 @@ fun AboutScreen(
     )
     SearchSettingsScreen(
         onClickBack = onClickBack,
-        title = stringResource(R.string.settings_screen_about),
+        title = stringResource(R.string.cadmus_page_help),
         settings = items
     )
 }
 
 fun createAboutSettings(context: Context) = listOf(
-    Setting(context, SettingsWithoutKey.APP, R.string.english_ime_name, R.string.app_slogan) {
+    Setting(context, SettingsWithoutKey.APP, R.string.english_ime_name, R.string.cadmus_slogan) {
         Preference(
             name = it.title,
             description = it.description,

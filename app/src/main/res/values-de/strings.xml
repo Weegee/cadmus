@@ -194,7 +194,6 @@
     <string name="theme_name_darker" tools:keep="@string/theme_name_darker">Dunkler</string>
     <string name="day_or_night_image">Bild für den Tag- oder Nachtmodus festlegen?</string>
     <string name="auto_user_color">Farbe automatisch wählen</string>
-    <string name="settings_screen_about">Über</string>
     <string name="down" tools:keep="@string/down">Runter</string>
     <string name="toolbar_keys">Knöpfe</string>
     <string name="license">Open-Source-Lizenz</string>

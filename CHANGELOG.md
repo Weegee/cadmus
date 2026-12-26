@@ -7,6 +7,7 @@
 - One page for your words: own, learned and blocked words and snippets. A deleted word can be brought back.
 - Backup every week by itself into a folder you pick. You choose what is saved and what is restored.
 - A failed restore changes nothing.
+- Fixed: a word you had just allowed again could be blocked again after a restart.
 - "Where you hit" shows which keys you often miss, if you record your typing.
 - Removed: the collection of swipe data for HeliBoard.
 
