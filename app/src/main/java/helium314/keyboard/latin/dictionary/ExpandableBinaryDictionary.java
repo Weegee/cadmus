@@ -188,6 +188,16 @@ abstract public class ExpandableBinaryDictionary extends Dictionary {
         asyncExecuteTaskWithWriteLock(this::closeBinaryDictionary);
     }
 
+    /** Closes right now and without writing, for when the file is about to be replaced. */
+    public void closeWithoutSaving() {
+        mLock.writeLock().lock();
+        try {
+            closeBinaryDictionary();
+        } finally {
+            mLock.writeLock().unlock();
+        }
+    }
+
     protected Map<String, String> getHeaderAttributeMap() {
         HashMap<String, String> attributeMap = new HashMap<>();
         attributeMap.put(DictionaryHeader.DICTIONARY_ID_KEY, mDictName);

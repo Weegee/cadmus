@@ -15,6 +15,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import helium314.keyboard.latin.utils.JniUtils
+import helium314.keyboard.cadmus.BlockedWords
+import helium314.keyboard.latin.dictionary.history.UserHistoryDictUtils
 import helium314.keyboard.dictionarypack.DictionaryPackConstants
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.emoji.SupportedEmojis
@@ -175,8 +178,13 @@ private fun restoreLauncher(onError: (String) -> Unit): ManagedActivityResultLau
             val deviceProtectedFilesDir = DeviceProtectedUtils.getFilesDir(ctx)
             val filesDir2 = File(filesDir.absolutePath + "2")
             val deviceProtectedFilesDir2 = File(deviceProtectedFilesDir.absolutePath + "2")
+            // leftovers of an interrupted restore would keep the current files from being moved out of the way
+            filesDir2.deleteRecursively()
+            deviceProtectedFilesDir2.deleteRecursively()
+            UserHistoryDictUtils.forgetAll()
+            BlockedWords.forgetAll()
             filesDir.renameTo(filesDir2)
-            deviceProtectedFilesDir2.renameTo(deviceProtectedFilesDir2)
+            deviceProtectedFilesDir.renameTo(deviceProtectedFilesDir2)
             try {
                 var anyMatch = false
                 ctx.getActivity()?.contentResolver?.openInputStream(uri)?.use { inputStream ->
@@ -225,12 +233,20 @@ private fun restoreLauncher(onError: (String) -> Unit): ManagedActivityResultLau
                     throw Exception("nothing to restore in the given file")
 
                 Database.copyFromDb(restoredDb, ctx)
+                // the swipe library is not part of a backup, so it has to survive the restore
+                val library = File(filesDir2, JniUtils.JNI_LIB_IMPORT_FILE_NAME)
+                if (library.isFile) {
+                    filesDir.mkdirs()
+                    library.renameTo(File(filesDir, library.name))
+                }
                 filesDir2.deleteRecursively()
                 deviceProtectedFilesDir2.deleteRecursively()
                 if (Looper.myLooper() == null)
                     Looper.prepare()
                 Toast.makeText(ctx, ctx.getString(R.string.backup_restored), Toast.LENGTH_LONG).show()
             } catch (t: Throwable) {
+                UserHistoryDictUtils.forgetAll()
+                BlockedWords.forgetAll()
                 filesDir.deleteRecursively()
                 filesDir2.renameTo(filesDir)
                 deviceProtectedFilesDir.deleteRecursively()

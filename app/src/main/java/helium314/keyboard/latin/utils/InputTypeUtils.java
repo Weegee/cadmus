@@ -33,6 +33,16 @@ public final class InputTypeUtils implements InputType {
         return (inputType & TYPE_MASK_CLASS) == TYPE_CLASS_NUMBER;
     }
 
+    /** Web pages and number fields often handle the delete key themselves and don't notice text being deleted. */
+    public static boolean expectsDeleteKeyWhenEmpty(final int inputType) {
+        final int inputClass = inputType & TYPE_MASK_CLASS;
+        if (inputClass != TYPE_CLASS_TEXT) return true;
+        final int variation = inputType & TYPE_MASK_VARIATION;
+        return variation == InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT
+                || variation == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS
+                || variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD;
+    }
+
     public static boolean isEmailVariation(final int variation) {
         return variation == TYPE_TEXT_VARIATION_EMAIL_ADDRESS || variation == TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS;
     }

@@ -17,6 +17,7 @@ import android.text.SpannableStringBuilder;
 import android.text.TextUtils;
 import android.text.style.CharacterStyle;
 
+import helium314.keyboard.cadmus.WordSelection;
 import helium314.keyboard.keyboard.KeyboardSwitcher;
 import helium314.keyboard.latin.common.ConstantsKt;
 import helium314.keyboard.latin.define.DebugFlags;
@@ -813,7 +814,9 @@ public final class RichInputConnection implements PrivateCommandPerformer {
         TextAtCursor text = getTextAtCursor();
         if (text == null) return;
         TextAtCursor.WordAtCursor wordAtCursor = text.getWordAtCursor(spacingAndPunctuations);
-        mIC.setSelection(mExpectedSelStart - wordAtCursor.getNumberOfCharsBeforeCursor(), mExpectedSelStart + wordAtCursor.getNumberOfCharsAfterCursor());
+        final kotlin.ranges.IntRange word = WordSelection.withDigits(text.getText(), wordAtCursor.getStart(), wordAtCursor.getEnd());
+        final int textStart = mExpectedSelStart - text.getCursorPosition();
+        mIC.setSelection(textStart + word.getFirst(), textStart + word.getLast());
     }
 
     public void copyText(final boolean getSelection) {
@@ -821,6 +824,10 @@ public final class RichInputConnection implements PrivateCommandPerformer {
         if (getSelection) {
             // copy selected text, and if nothing is selected copy the whole text
             text = getSelectedText(InputConnection.GET_TEXT_WITH_STYLES);
+            // Some apps hand over only a part of a long selection, but copy all of it themselves.
+            if (text != null && text.length() < mExpectedSelEnd - mExpectedSelStart
+                    && mIC.performContextMenuAction(android.R.id.copy))
+                return;
         }
         if (text == null || text.length() == 0) {
             // we have no selection, get the whole text

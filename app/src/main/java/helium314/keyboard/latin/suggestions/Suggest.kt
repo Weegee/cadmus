@@ -7,6 +7,7 @@ package helium314.keyboard.latin.suggestions
 
 import android.text.TextUtils
 import com.android.inputmethod.latin.utils.BinaryDictionaryUtils
+import helium314.keyboard.cadmus.CorrectionRules
 import helium314.keyboard.compat.CompatBreakIterator
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.internal.keyboard_parser.getEmojiDefaultVersion
@@ -257,6 +258,8 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             // form to allow auto-correcting to it in this language. For details of how this
             // is determined, see #isAllowedByAutoCorrectionWithSpaceFilter.
             val allowed = isAllowedByAutoCorrectionWithSpaceFilter(firstSuggestion)
+                && (firstSuggestion.isKindOf(SuggestedWordInfo.KIND_WHITELIST)
+                    || CorrectionRules.allows(consideredWord, firstSuggestion.word, firstSuggestion.sourceDict.mLocale))
             if (allowed && typedWordInfo != null && typedWordInfo.score > scoreLimit) {
                 // typed word is valid and has good score
                 // do not auto-correct if typed word is better match than first suggestion

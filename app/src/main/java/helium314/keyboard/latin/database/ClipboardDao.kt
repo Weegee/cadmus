@@ -39,7 +39,7 @@ class ClipboardDao private constructor(private val db: Database) {
         db.readableDatabase.query(
             TABLE,
             arrayOf(COLUMN_ID, COLUMN_TIMESTAMP, COLUMN_PINNED, COLUMN_TEXT, COLUMN_FILE, COLUMN_MIME_TYPE),
-            null,
+            "$COLUMN_TEXT IS NULL OR LENGTH($COLUMN_TEXT) <= $MAX_TEXT_LENGTH",
             null,
             null,
             null,
@@ -60,6 +60,7 @@ class ClipboardDao private constructor(private val db: Database) {
     }
 
     fun addClip(timestamp: Long, pinned: Boolean, text: String) = synchronized(this) {
+        if (text.length > MAX_TEXT_LENGTH) return@synchronized // can still be pasted from the system clipboard
         clearOldClips()
         val existingIndex = cache.indexOfFirst { it.text == text }
         if (existingIndex >= 0 && cache[existingIndex].timeStamp == timestamp)
@@ -249,6 +250,10 @@ class ClipboardDao private constructor(private val db: Database) {
         private const val TAG = "ClipboardDao"
 
         private const val TABLE = "CLIPBOARD"
+
+        // Android can't read a row of more than 2 MB, and a single one would make the whole history unreadable
+        const val MAX_TEXT_LENGTH = 400_000
+
         // it's possible timestamp is not unique, so we use a separate ID
         // ID is generated and returned on insert, see https://sqlite.org/rowidtable.html
         private const val COLUMN_ID = "ID"

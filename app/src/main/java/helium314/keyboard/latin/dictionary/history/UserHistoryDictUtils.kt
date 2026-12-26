@@ -30,6 +30,12 @@ object UserHistoryDictUtils {
         }
     }
 
+    /** Lets go of all learned words in memory, so they are read from the files of a restored backup. */
+    fun forgetAll() = synchronized(sLangUserHistoryDictCache) {
+        sLangUserHistoryDictCache.values.forEach { it.get()?.closeWithoutSaving() }
+        sLangUserHistoryDictCache.clear()
+    }
+
     @JvmStatic
     fun removeAllUserHistoryDictionaries(context: Context) {
         Log.i("UserHistoryDictUtils", "remove user history dictionaries")

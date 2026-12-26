@@ -16,6 +16,7 @@ import android.view.MotionEvent;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import helium314.keyboard.cadmus.KeySwipe;
 import helium314.keyboard.cadmus.TypingRecorder;
 import helium314.keyboard.event.HapticEvent;
 import helium314.keyboard.keyboard.internal.BatchInputArbiter;
@@ -104,6 +105,8 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
     // Parameters for pointer handling.
     private static PointerTrackerParams sParams;
     private static final int sPointerStep = KtxKt.dpToPx(10, Resources.getSystem());
+    // a tap wobbles by less than this
+    private static final int sSwipeStartDistance = KtxKt.dpToPx(16, Resources.getSystem());
     private static GestureStrokeRecognitionParams sGestureStrokeRecognitionParams;
     private static GestureStrokeDrawingParams sGestureStrokeDrawingParams;
 
@@ -962,38 +965,41 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
             mTouchpadHandler.enableTouchpadMove(x, y, sListener);
 
             // Vertical movement
-            int stepsY = dY / pointerStep;
+            int stepsY = KeySwipe.steps(mStartY, y, pointerStep, sSwipeStartDistance, mInVerticalSwipe);
             if (stepsY != 0 && abs(dX) < abs(dY) && !mInHorizontalSwipe) {
+                final int nextStartY = KeySwipe.nextStart(mStartY, y, pointerStep, stepsY, mInVerticalSwipe);
                 if (!mInVerticalSwipe) {
                     sTimerProxy.cancelKeyTimersOf(this);
                     mInVerticalSwipe = true;
                 } else if (oneShotSwipe(sv.mSpaceSwipeVertical)) return;
                 if (sListener.onVerticalSpaceSwipe(stepsY)) {
-                    mStartY += stepsY * pointerStep;
+                    mStartY = nextStartY;
                 }
                 return;
             }
 
             // Horizontal movement
-            int stepsX = dX / pointerStep;
+            int stepsX = KeySwipe.steps(mStartX, x, pointerStep, sSwipeStartDistance, mInHorizontalSwipe);
             if (stepsX != 0 && !mInVerticalSwipe) {
+                final int nextStartX = KeySwipe.nextStart(mStartX, x, pointerStep, stepsX, mInHorizontalSwipe);
                 if (!mInHorizontalSwipe) {
                     sTimerProxy.cancelKeyTimersOf(this);
                     mInHorizontalSwipe = true;
                 } else if (oneShotSwipe(sv.mSpaceSwipeHorizontal)) return;
                 if (sListener.onHorizontalSpaceSwipe(stepsX)) {
-                    mStartX += stepsX * pointerStep;
+                    mStartX = nextStartX;
                 }
             }
         } else if (code == KeyCode.DELETE) {
             // Delete slider
-            int steps = (x - mStartX) / (sPointerStep * sv.mDeleteSwipe); // half speed for word delete
+            final int deleteStep = sPointerStep * sv.mDeleteSwipe; // half speed for word delete
+            int steps = (x - mStartX) / deleteStep;
             if (steps != 0) {
                 if (!mInHorizontalSwipe) {
                     sTimerProxy.cancelKeyTimersOf(this);
                     mInHorizontalSwipe = true;
                 }
-                mStartX += steps * sPointerStep;
+                mStartX += steps * deleteStep;
                 sListener.onMoveDeletePointer(steps);
             }
         }

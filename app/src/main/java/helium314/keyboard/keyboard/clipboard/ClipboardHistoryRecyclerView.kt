@@ -27,6 +27,9 @@ class ClipboardHistoryRecyclerView @JvmOverloads constructor(
                 return 0 // block swipe for pinned items
             return super.getSwipeDirs(recyclerView, viewHolder)
         }
+        // the default is half of the whole list, which clips in the left column can't reach
+        override fun getSwipeThreshold(viewHolder: ViewHolder): Float =
+            if (width == 0) super.getSwipeThreshold(viewHolder) else 0.4f * viewHolder.itemView.width / width
         override fun onSwiped(viewHolder: ViewHolder, dir: Int) {
             historyManager?.removeEntry(viewHolder.absoluteAdapterPosition)
             adapter?.notifyItemRemoved(viewHolder.absoluteAdapterPosition)

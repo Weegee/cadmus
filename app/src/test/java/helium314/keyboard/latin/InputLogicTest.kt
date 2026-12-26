@@ -10,6 +10,8 @@ import helium314.keyboard.ShadowInputMethodManager2
 import helium314.keyboard.ShadowInputMethodService
 import helium314.keyboard.ShadowInputMethodService.Companion.composingEnd
 import helium314.keyboard.ShadowInputMethodService.Companion.composingStart
+import helium314.keyboard.ShadowInputMethodService.Companion.lastContextMenuAction
+import helium314.keyboard.ShadowInputMethodService.Companion.maxSelectedTextLength
 import helium314.keyboard.ShadowInputMethodService.Companion.selectedText
 import helium314.keyboard.ShadowInputMethodService.Companion.selectionEnd
 import helium314.keyboard.ShadowInputMethodService.Companion.selectionStart
@@ -27,6 +29,7 @@ import helium314.keyboard.latin.inputlogic.SpaceState
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.suggestions.SuggestedWords
 import helium314.keyboard.latin.suggestions.SuggestedWordInfo
+import helium314.keyboard.latin.utils.InputTypeUtils
 import helium314.keyboard.latin.utils.ScriptUtils
 import helium314.keyboard.latin.utils.getTimestampFormatter
 import helium314.keyboard.latin.utils.prefs
@@ -44,6 +47,8 @@ import kotlin.streams.asSequence
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 @Config(shadows = [
@@ -711,6 +716,59 @@ class InputLogicTest {
         assertEquals("/48", InputLogic.getInlineEmojiSearchString("2606:127.0.0.1::/48")) // do we want this?
     }
 
+    @Test fun `a smiley does not start the emoji search`() {
+        assertEquals("D", InputLogic.getInlineEmojiSearchString(":D")) // may still become a word
+        assertEquals(null, InputLogic.getInlineEmojiSearchString(":D and"))
+        assertEquals(null, InputLogic.getInlineEmojiSearchString(":) and"))
+        assertEquals(null, InputLogic.getInlineEmojiSearchString(":-) and"))
+        assertEquals("red heart", InputLogic.getInlineEmojiSearchString(":red heart"))
+    }
+
+    @Test fun `a single letter before a period is not corrected`() {
+        setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT)
+        chainInput("i")
+        prepareAutocorrect("I", "i")
+        latinIME.onEvent(Event.createEventForCodePointFromUnknownSource('.'.code))
+        handleMessages()
+        assertEquals("i.", text)
+
+        reset()
+        setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT)
+        chainInput("i")
+        getAutocorrectedWithSpaceAfter("I", "i")
+        assertEquals("I ", text)
+    }
+
+    @Test fun `select word includes digits`() {
+        setText("I ran 1500m today")
+        setCursorPosition(8)
+        // not functionalKeyPress: the shadow does not report the new selection back like an app does
+        latinIME.onEvent(Event.createSoftwareKeypressEvent(Event.NOT_A_CODE_POINT, KeyCode.CLIPBOARD_SELECT_WORD, 0, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false))
+        handleMessages()
+        assertEquals("1500m", text.substring(selectionStart, selectionEnd))
+    }
+
+    @Test fun `copy leaves it to the app when it hands over only a part`() {
+        setText("a long text")
+        setCursorPosition(0, 11)
+        maxSelectedTextLength = 4
+        functionalKeyPress(KeyCode.CLIPBOARD_COPY)
+        assertEquals(android.R.id.copy, lastContextMenuAction)
+
+        maxSelectedTextLength = Int.MAX_VALUE
+        lastContextMenuAction = 0
+        functionalKeyPress(KeyCode.CLIPBOARD_COPY)
+        assertEquals(0, lastContextMenuAction)
+    }
+
+    @Test fun `web and number fields get the delete key when they are empty`() {
+        fun expects(type: Int) = InputTypeUtils.expectsDeleteKeyWhenEmpty(type)
+        assertTrue(expects(InputType.TYPE_CLASS_NUMBER))
+        assertTrue(expects(InputType.TYPE_CLASS_PHONE))
+        assertTrue(expects(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD))
+        assertFalse(expects(InputType.TYPE_CLASS_TEXT))
+    }
+
     @Test fun moveCursorHorizontally() {
         chainInput("hello")
         assertEquals(5, cursor)
@@ -886,12 +944,16 @@ class InputLogicTest {
 
     // only works when autocorrect is on, separator after word is required
     private fun getAutocorrectedWithSpaceAfter(suggestion: String, typedWord: String) {
+        prepareAutocorrect(suggestion, typedWord)
+        input(' ')
+        checkConnectionConsistency()
+    }
+
+    private fun prepareAutocorrect(suggestion: String, typedWord: String) {
         val info = SuggestedWordInfo(suggestion, "", 0, 0, dict, 0, 0)
         val typedInfo = SuggestedWordInfo(typedWord, "", 0, 0, dict, 0, 0)
         val sw = SuggestedWords(ArrayList(listOf(typedInfo, info)), null, typedInfo, false, true, false, InputStyle.NONE, 0)
         latinIME.mInputLogic.setSuggestedWords(sw) // this prepares for autocorrect
-        input(' ')
-        checkConnectionConsistency()
     }
 
     private fun glideTypingInput(word: String) {

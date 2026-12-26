@@ -1098,7 +1098,9 @@ public final class InputLogic {
         }
         // isComposingWord() may have changed since we stored wasComposing
         if (mWordComposer.isComposingWord()) {
-            if (settingsValues.mAutoCorrectEnabled && ! isInlineEmojiSearchAction()) {
+            // a single letter before a period is an abbreviation: i.e. must not become I.e.
+            final boolean isAbbreviation = codePoint == Constants.CODE_PERIOD && mWordComposer.isSingleLetter();
+            if (settingsValues.mAutoCorrectEnabled && ! isInlineEmojiSearchAction() && ! isAbbreviation) {
                 final String separator = shouldAvoidSendingCode ? LastComposedWord.NOT_A_SEPARATOR
                         : StringUtils.newSingleCodePointString(codePoint);
                 commitCurrentAutoCorrection(settingsValues, separator, handler);
@@ -1341,8 +1343,9 @@ public final class InputLogic {
                 //  To make this more interesting, web browsers, and apps that are basically
                 // browsers under the hood, in many cases don't understand "deleteSurroundingText".
                 // So we try to send a backspace keypress instead.
-                if ((sv.mInputAttributes.mInputType & InputType.TYPE_MASK_VARIATION)
-                        == InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT)
+                // The same goes for one-time codes with one field per digit: an empty field only goes back
+                // to the one before when it sees the key.
+                if (InputTypeUtils.expectsDeleteKeyWhenEmpty(sv.mInputAttributes.mInputType))
                     sendDownUpKeyEvent(KeyEvent.KEYCODE_DEL);
                 else mConnection.deleteTextBeforeCursor(1);
                 return;
@@ -2687,11 +2690,23 @@ public final class InputLogic {
             return null;
         }
 
+        if (isSmiley(text, markerIndex)) {
+            return null;
+        }
+
         if (text.indexOf('\n', markerIndex + 2) >= 0) {
             return null;
         }
 
         return text.substring(markerIndex + 1);
+    }
+
+    /** A colon with a sign or a single letter, like :) or :D, once something else follows. */
+    private static boolean isSmiley(String text, int markerIndex) {
+        var end = markerIndex + 1;
+        while (end < text.length() && ! Character.isWhitespace(text.charAt(end))) ++end;
+        if (end == text.length()) return false; // may still become a search
+        return end == markerIndex + 2 || text.substring(markerIndex + 1, end).codePoints().noneMatch(Character::isLetterOrDigit);
     }
 
     // public for testing

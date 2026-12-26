@@ -5,6 +5,7 @@
  */
 package helium314.keyboard.latin
 
+import helium314.keyboard.cadmus.BlockedWords
 import helium314.keyboard.latin.utils.backgroundScope
 import android.content.Context
 import android.provider.UserDictionary
@@ -40,7 +41,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
-import java.io.IOException
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
@@ -767,59 +767,14 @@ private class DictionaryGroup(
 
     // --------------- Blacklist -------------------
 
-    private val scope = backgroundScope(Dispatchers.IO)
-
     // words cannot be (permanently) removed from some dictionaries, so we use a blacklist for "removing" words
-    private val blacklistFile = if (context?.filesDir == null) null
-    else {
-        val file = File(context.filesDir.absolutePath + File.separator + "blacklists" + File.separator + locale.toLanguageTag() + ".txt")
-        if (file.isDirectory) file.delete() // this apparently was an issue in some versions
-        if (file.parentFile?.exists() == true || file.parentFile?.mkdirs() == true) file
-        else null
-    }
+    private val blockedWords = BlockedWords.of(locale, context)
 
-    private val blacklist = hashSetOf<String>().apply {
-        if (blacklistFile?.isFile != true) return@apply
-        scope.launch {
-            synchronized(this) {
-                try {
-                    addAll(blacklistFile.readLines())
-                } catch (e: IOException) {
-                    Log.e(TAG, "Exception while trying to read blacklist from ${blacklistFile.name}", e)
-                }
-            }
-        }
-    }
+    fun isBlacklisted(word: String) = word in blockedWords
 
-    fun isBlacklisted(word: String) = blacklist.contains(word)
+    fun addToBlacklist(word: String) = blockedWords.add(word)
 
-    fun addToBlacklist(word: String) {
-        if (!blacklist.add(word) || blacklistFile == null) return
-        scope.launch {
-            synchronized(this) {
-                try {
-                    if (blacklistFile.isDirectory) blacklistFile.delete()
-                    blacklistFile.appendText("$word\n")
-                } catch (e: IOException) {
-                    Log.e(TAG, "Exception while trying to add word \"$word\" to blacklist ${blacklistFile.name}", e)
-                }
-            }
-        }
-    }
-
-    fun removeFromBlacklist(word: String) {
-        if (!blacklist.remove(word) || blacklistFile == null) return
-        scope.launch {
-            synchronized(this) {
-                try {
-                    val newLines = blacklistFile.readLines().filterNot { it == word }
-                    blacklistFile.writeText(newLines.joinToString("\n"))
-                } catch (e: IOException) {
-                    Log.e(TAG, "Exception while trying to remove word \"$word\" to blacklist ${blacklistFile.name}", e)
-                }
-            }
-        }
-    }
+    fun removeFromBlacklist(word: String) = blockedWords.remove(word)
 
     // --------------- Dictionary handling -------------------
 

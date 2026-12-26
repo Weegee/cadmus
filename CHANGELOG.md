@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.2
+
+- Fixed: a quick tap on the space bar could move the cursor instead of typing a space. A swipe now needs a clear movement, at every cursor speed.
+- Fixed: swiping on the delete key deleted about twice as many words as the finger passed.
+- Fixed: a word you removed from the suggestions could come back after a restart.
+- Fixed: restoring a backup that failed deleted your own layouts, a restore removed the swipe library, and learned words from the backup were lost again.
+- Fixed: clips in the left column were hard to swipe away.
+- Fixed: a very long copied text could make the clipboard history unusable. Texts over 400,000 characters stay out of it now, but can still be pasted.
+- Fixed: "Select word" left out digits, for example in "1500m".
+- Fixed: copying a long selection could cut it off in some apps.
+- Fixed: delete did not go back to the previous box when typing a one-time code.
+- Words with a hyphen keep it, and German compounds like "Hausboot" are no longer corrected to two words. "i.e." stays lower case.
+- The emoji search always starts empty, and a smiley like :D no longer keeps it open.
+
 ## 0.3.1
 
 - Fixed: the emoji page stayed split after the split keyboard was switched off.

@@ -133,6 +133,9 @@ class ShadowInputMethodService {
         var composingStart = -1
         var composingEnd = -1
         var currentInputType = InputType.TYPE_CLASS_TEXT
+        /** some apps hand over only a part of a long selection */
+        var maxSelectedTextLength = Int.MAX_VALUE
+        var lastContextMenuAction = 0
 
         // convenience for access
         val textBeforeCursor get() = text.substring(0, selectionStart)
@@ -151,6 +154,8 @@ class ShadowInputMethodService {
             selectionEnd = 0
             composingStart = -1
             composingEnd = -1
+            maxSelectedTextLength = Int.MAX_VALUE
+            lastContextMenuAction = 0
             currentInputType = InputType.TYPE_CLASS_TEXT
         }
     }
@@ -174,7 +179,7 @@ class ShadowInputMethodService {
         override fun getTextAfterCursor(p0: Int, p1: Int): CharSequence = textAfterCursor.take(p0)
         // pretty clear
         override fun getSelectedText(p0: Int): CharSequence? = if (selectionStart == selectionEnd) null
-        else text.substring(selectionStart, selectionEnd)
+        else text.substring(selectionStart, selectionEnd).take(maxSelectedTextLength)
         // inserts text at cursor (right?), and sets it as composing text
         // this REPLACES currently composing text (even if at a different position)
         // moves the cursor: positive means relative to composing text start, negative means relative to start
@@ -318,7 +323,10 @@ class ShadowInputMethodService {
         override fun deleteSurroundingTextInCodePoints(p0: Int, p1: Int): Boolean = TODO("Not yet implemented")
         override fun commitCompletion(p0: CompletionInfo?): Boolean = TODO("Not yet implemented")
         override fun performEditorAction(p0: Int): Boolean = TODO("Not yet implemented")
-        override fun performContextMenuAction(p0: Int): Boolean = TODO("Not yet implemented")
+        override fun performContextMenuAction(p0: Int): Boolean {
+            lastContextMenuAction = p0
+            return true
+        }
         override fun clearMetaKeyStates(p0: Int): Boolean = TODO("Not yet implemented")
         override fun reportFullscreenMode(p0: Boolean): Boolean = TODO("Not yet implemented")
         override fun performPrivateCommand(p0: String?, p1: Bundle?): Boolean = TODO("Not yet implemented")
