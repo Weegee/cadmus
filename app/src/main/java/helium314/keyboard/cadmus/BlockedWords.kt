@@ -20,6 +20,8 @@ class BlockedWords(private val file: File?) {
     private val words: MutableSet<String> = ConcurrentHashMap.newKeySet()
     private val changes = HashMap<String, Boolean>() // since the start, the last one per word
     private var isLoaded = false
+    private var isUnsaved = false
+    private var isClosed = false
 
     init {
         scope.launch { load() }
@@ -40,6 +42,7 @@ class BlockedWords(private val file: File?) {
     private fun change(word: String, isBlocked: Boolean) {
         synchronized(changes) {
             changes[word] = isBlocked
+            isUnsaved = true
             if (isBlocked) words.add(word) else words.remove(word)
         }
         scope.launch { save() }
@@ -61,15 +64,30 @@ class BlockedWords(private val file: File?) {
     // always writes the whole list as it is now, so it doesn't matter in which order the changes get here
     @Synchronized
     private fun save() {
+        if (file == null || isClosed) return
         load()
-        if (file == null) return
+        val lines = synchronized(changes) {
+            if (!isUnsaved) return
+            isUnsaved = false
+            words.sorted()
+        }
         try {
             if (file.isDirectory) file.delete()
             file.parentFile?.mkdirs()
-            file.writeText(words.sorted().joinToString("") { "$it\n" })
+            // a half-written file would lose the whole list
+            val new = File(file.path + ".new")
+            new.writeText(lines.joinToString("") { "$it\n" })
+            if (!new.renameTo(file)) throw IOException("can't rename ${new.name}")
         } catch (e: IOException) {
             Log.e(TAG, "can't write ${file.name}", e)
         }
+    }
+
+    /** Afterwards nothing is written any more, the file may be replaced. */
+    @Synchronized
+    private fun close() {
+        save()
+        isClosed = true
     }
 
     companion object {
@@ -83,7 +101,10 @@ class BlockedWords(private val file: File?) {
             return byPath.getOrPut(file.path) { BlockedWords(file) }
         }
 
-        /** Needed when a backup has replaced the files. */
-        fun forgetAll() = byPath.clear()
+        /** Needed before and after a backup replaces the files. */
+        fun forgetAll() {
+            byPath.values.forEach { it.close() }
+            byPath.clear()
+        }
     }
 }

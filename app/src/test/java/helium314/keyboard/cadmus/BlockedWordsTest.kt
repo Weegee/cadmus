@@ -20,8 +20,8 @@ class BlockedWordsTest {
     private val file = File(context.filesDir, "blacklists/de-DE.txt")
 
     @BeforeTest fun reset() {
-        file.delete()
         BlockedWords.forgetAll()
+        file.delete()
     }
 
     private fun waitFor(what: String, condition: () -> Boolean) {
@@ -56,14 +56,28 @@ class BlockedWordsTest {
     @Test fun aWordAllowedAgainBeforeTheFileWasReadStaysAllowed() {
         file.parentFile!!.mkdirs()
         repeat(50) {
-            file.writeText("alt\nneu")
             BlockedWords.forgetAll()
+            file.writeText("alt\nneu")
             val words = BlockedWords.of(Locale.GERMANY, context)
             words.remove("alt")
             words.add("kurz")
             words.remove("kurz")
             waitFor("saved") { file.readLines() == listOf("neu") }
             assertEquals(listOf("neu"), words.all())
+        }
+    }
+
+    @Test fun aRestoredFileIsNotOverwritten() {
+        file.parentFile!!.mkdirs()
+        repeat(50) {
+            val words = BlockedWords.of(Locale.GERMANY, context)
+            words.add("alt")
+            BlockedWords.forgetAll()
+            assertTrue("alt" in file.readLines()) // nothing is lost, for a restore without the blocked words
+            file.writeText("neu")
+            words.add("spät")
+            Thread.sleep(2)
+            assertEquals("neu", file.readText())
         }
     }
 
