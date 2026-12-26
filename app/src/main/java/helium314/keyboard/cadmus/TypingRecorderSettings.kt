@@ -25,7 +25,6 @@ import helium314.keyboard.settings.preferences.Preference
 import helium314.keyboard.settings.preferences.SwitchPreference
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 
 const val EXPORT_TYPING = "cadmus_export_typing"
 const val DELETE_TYPING = "cadmus_delete_typing"
@@ -51,7 +50,7 @@ fun createTypingRecorderSettings(context: Context) = listOf(
             onClick = {
                 launcher.launch(IntentUtils.getResolvableTypeIntent(ctx, "application/json")
                     .setAction(Intent.ACTION_CREATE_DOCUMENT)
-                    .putExtra(Intent.EXTRA_TITLE, "cadmus-typing-${LocalDate.now()}.jsonl"))
+                    .putExtra(Intent.EXTRA_TITLE, "cadmus-typing-${TypingRecorder.today()}.jsonl"))
             }
         )
     },

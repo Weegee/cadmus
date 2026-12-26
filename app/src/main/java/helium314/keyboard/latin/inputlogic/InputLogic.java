@@ -2503,7 +2503,7 @@ public final class InputLogic {
         TypingRecorder.INSTANCE.onWordCommitted(mLatinIME, settingsValues, mWordComposer.getTypedWord(), chosenWord, commitType,
                 mWordComposer.getInputPointers(), mWordComposer.isBatchMode(), mWordComposer.isResumed(),
                 String.valueOf(getDictionaryFacilitatorLocale()), ngramContext.getNthPrevWord(1),
-                TypingRecorder.INSTANCE.wordsOf(mSuggestedWords));
+                TypingRecorder.INSTANCE.candidatesOf(mSuggestedWords));
         mLastComposedWord = mWordComposer.commitWord(commitType, chosenWord, separatorString, ngramContext);
         if (DebugFlags.DEBUG_ENABLED) {
             long runTimeMillis = SystemClock.elapsedRealtime() - startTimeMillis;

@@ -641,7 +641,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         final int x = (int)me.getX(index);
         final int y = (int)me.getY(index);
         if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_POINTER_DOWN)
-            TypingRecorder.INSTANCE.onTouchDown(mPointerId, x, y, eventTime, (int)me.getTouchMajor(index));
+            TypingRecorder.INSTANCE.onTouchDown(mPointerId, me, index);
         else if (action != MotionEvent.ACTION_CANCEL)
             TypingRecorder.INSTANCE.onTouchUp(mPointerId, x, y, eventTime);
         switch (action) {

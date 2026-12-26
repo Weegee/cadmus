@@ -113,6 +113,10 @@ android {
     }
 
     namespace = "helium314.keyboard.latin"
+    androidResources {
+        localeFilters += listOf("en", "de")
+    }
+
     lint {
         abortOnError = true
     }

@@ -52,7 +52,7 @@ class TypingRecorderTest {
     /** a tap on each key; the code 0 stands for a long press */
     private fun tap(vararg codes: Int) = codes.forEachIndexed { i, code ->
         clock += 100
-        TypingRecorder.onTouchDown(0, 10 * i, 100 + i, clock, 7)
+        TypingRecorder.onTouchDown(0, 10 * i, 100 + i, clock, listOf(7, 5, 30, 1000))
         TypingRecorder.onTouchUp(0, 10 * i + 1, 102 + i, clock + 60)
         if (code != 0) TypingRecorder.onKey(0, code)
     }
@@ -63,7 +63,7 @@ class TypingRecorderTest {
         val pointers = InputPointers(48)
         if (swipe) repeat(3) { pointers.addPointer(10 * it, 100 + it, 0, 500 + 20 * it) }
         TypingRecorder.onWordCommitted(ime, Settings.getValues(), typed, chosen, 1, pointers, swipe, resumed, "de-DE",
-            "mein", listOf(chosen, "halle", "halle", "a@b"))
+            "mein", listOf(chosen to 90, "halle" to 40, "halle" to 40, "a@b" to 3))
     }
 
     private fun lines(): List<JSONObject> {
@@ -83,10 +83,10 @@ class TypingRecorderTest {
         assertEquals("hslo", lines[1].getString("t"))
         assertEquals("hallo", lines[1].getString("c"))
         assertEquals("mein", lines[1].getString("b"))
-        assertEquals("[\"halle\"]", lines[1].getJSONArray("a").toString())
+        assertEquals("[[\"hallo\",90],[\"halle\",40]]", lines[1].getJSONArray("a").toString())
         val touches = lines[1].getJSONArray("p")
-        assertEquals("[104,0,100,1,102,-1,60,7]", touches[0].toString())
-        assertEquals("[115,10,101,11,103,100,60,7]", touches[1].toString())
+        assertEquals("[104,0,100,1,102,-1,60,7,5,30,1000]", touches[0].toString())
+        assertEquals("[115,10,101,11,103,100,60,7,5,30,1000]", touches[1].toString())
         assertEquals(listOf('h'.code, 's'.code, 'x'.code, KeyCode.DELETE, 'l'.code, 'o'.code, ' '.code),
             (0 until touches.length()).map { touches.getJSONArray(it).getInt(0) })
         assertEquals(5, lines[2].getJSONArray("p").length())

@@ -4,9 +4,9 @@
 
 | Line | Fields |
 | --- | --- |
-| Layout, once a day and after each change | `day`, `layout`: `w`, `h`, `keys` as code, x, y, width, height |
-| Word | `t` typed, `c` chosen, `k` how it was finished (`LastComposedWord.COMMIT_TYPE_*`), `l` language, `b` word before, `a` up to four other suggestions |
-| tapped | `p`: per touch code, x, y, x and y where the finger left, ms since the touch before (-1 for the first), ms held, size of the finger. With deleted letters and the space bar at the end; code 0 is a character from a long press. Missing if the touches do not explain the word |
+| Layout, once a day and after each change | `day`, `v` version of the app, `layout`: `w`, `h`, `keys` as code, x, y, width, height |
+| Word | `t` typed, `c` chosen, `k` how it was finished (`LastComposedWord.COMMIT_TYPE_*`), `l` language, `b` word before, `a` the five best suggestions with their scores |
+| tapped | `p`: per touch code, x, y, x and y where the finger left, ms since the touch before (-1 for the first), ms held, long and short side of the finger in pixels, its angle in degrees, pressure times 1000. With deleted letters and the space bar at the end; code 0 is a character from a long press. Missing if the touches do not explain the word |
 | swiped | `s`: x, y and ms since the start |
 | corrected later | `o`: the word before the correction |
 | Swipe deleted at once | `n` the wrong word, `s` |
@@ -18,4 +18,4 @@ Never recorded: password, number, phone and date fields, incognito mode, fields 
 
 ## Why these fields
 
-Research of 2026-12-26. Gboard learned the offset per key from the 800 newest taps in unchanged words, with a small gain (German: 1.1 % fewer changed words). So the touch, the intended key and what became of the word matter most. For the size of the finger and the pauses nobody has published a gain; they are kept to measure it here. Pressure is left out: many phones report a constant.
+Research of 2026-12-26. Gboard learned the offset per key from the 800 newest taps in unchanged words, with a small gain (German: 1.1 % fewer changed words). So the touch, the intended key and what became of the word matter most. For the shape of the finger, pressure and the pauses nobody has published a gain; they are kept to measure it here. The scores show when a correction was a close call, so that it can learn when not to correct. Not kept: motion sensors, as their cost for the battery is not measured yet.
