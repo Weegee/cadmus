@@ -192,11 +192,10 @@ class WordIteratorTest {
         checkTextRange("..", ".", spUrl, 2, 2)
         checkTextRange("...", "", spUrl, 3, 3)
 
-        val spCyrl = SpacingAndPunctuations(ApplicationProvider.getApplicationContext<App>().resources,
-            false, Locale.forLanguageTag("ru"))
-        checkTextRange("", "э́є", spCyrl,0, 3)
-        checkTextRange("э́", "є", spCyrl, 0, 3)
-        checkTextRange("э", "́", spCyrl, 0, 2)
+        // letters with a separate accent, as some apps send them
+        checkTextRange("", "e\u0301a", sp,0, 3)
+        checkTextRange("e\u0301", "a", sp, 0, 3)
+        checkTextRange("e", "\u0301", sp, 0, 2)
 
         // todo: these are bad cases of url detection
         //  also: sometimesWordConnectors are for URL and should be named accordingly
