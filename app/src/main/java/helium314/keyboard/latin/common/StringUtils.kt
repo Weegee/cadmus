@@ -173,10 +173,11 @@ val CharSequence.lastGraphemeLength: Int get() {
 }
 
 fun CharSequence.getLastWordLength(sp: SpacingAndPunctuations): Int {
-    if (length <= 1) return length
+    val end = trimEnd(' ').length // spaces after the word belong to it, otherwise they need a step of their own
+    if (end <= 1) return length
     val iterator = WordBreakIterator.getForSpacingAndPunctuations(sp)
-    iterator.text = this
-    return length - iterator.preceding(length)
+    iterator.text = subSequence(0, end)
+    return length - iterator.preceding(end)
 }
 
 /** translates a move of [steps] in [text] as defined by [iterator] to character count */

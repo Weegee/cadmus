@@ -9,6 +9,7 @@ import android.content.res.Resources
 import android.view.inputmethod.InputMethodSubtype
 import android.widget.Toast
 import androidx.core.app.LocaleManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import helium314.keyboard.compat.locale
 import helium314.keyboard.keyboard.KeyboardSwitcher
@@ -254,7 +255,7 @@ object SubtypeSettings {
                 val message = "no resource subtype for $settingsSubtype"
                 Log.w(TAG, message)
                 if (DebugFlags.DEBUG_ENABLED)
-                    Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                    showDebugToast(context, message)
                 else // don't remove in debug mode
                     removeEnabledSubtype(prefs, settingsSubtype)
                 continue
@@ -265,7 +266,7 @@ object SubtypeSettings {
                 val message = "subtype $settingsSubtype could not be loaded"
                 Log.w(TAG, message)
                 if (DebugFlags.DEBUG_ENABLED)
-                    Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                    showDebugToast(context, message)
                 else // don't remove in debug mode
                     removeEnabledSubtype(prefs, settingsSubtype)
                 continue
@@ -274,6 +275,10 @@ object SubtypeSettings {
             enabledSubtypes.add(subtype)
         }
     }
+
+    // subtypes are loaded in a background thread when the app starts, where showing a toast crashes
+    private fun showDebugToast(context: Context, message: String) =
+        ContextCompat.getMainExecutor(context).execute { Toast.makeText(context, message, Toast.LENGTH_LONG).show() }
 
     /** @return whether pref was changed */
     private fun removeEnabledSubtype(prefs: SharedPreferences, subtype: SettingsSubtype): Boolean {
