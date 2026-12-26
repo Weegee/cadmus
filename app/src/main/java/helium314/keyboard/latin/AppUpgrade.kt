@@ -81,14 +81,20 @@ fun transferOldPinnedClips(context: Context) {
 }
 
 private object AppUpgrade {
+    private const val HELIBOARD_BASE_VERSION = 4201
+    private const val CADMUS_VERSION_LIMIT = 1000
+
     fun onUpgrade(context: Context) {
         val prefs = context.prefs()
-        val oldVersion = prefs.getInt(Settings.PREF_VERSION_CODE, 0)
-        if (oldVersion == 0) {
+        val storedVersion = prefs.getInt(Settings.PREF_VERSION_CODE, 0)
+        if (storedVersion == 0) {
             // fresh install -> no need to upgrade, as this does things like keeping old defaults which is on wanted on actual upgrade
             prefs.edit { putInt(Settings.PREF_VERSION_CODE, BuildConfig.VERSION_CODE) }
             return
         }
+        // Cadmus counts its versions from 100, but its settings have the format of HeliBoard 4.2 (4201) from the start.
+        // Without this line every update would run all of HeliBoard's conversions for old settings.
+        val oldVersion = if (storedVersion < CADMUS_VERSION_LIMIT) HELIBOARD_BASE_VERSION else storedVersion
         // clear extracted dictionaries, in case updated version contains newer ones
         DictionaryInfoUtils.getCacheDirectories(context).forEach {
             for (file in it.listFiles()!!) {
