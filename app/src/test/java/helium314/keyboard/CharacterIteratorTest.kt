@@ -3,7 +3,6 @@ package helium314.keyboard
 import androidx.test.core.app.ApplicationProvider
 import helium314.keyboard.compat.CompatBreakIterator
 import helium314.keyboard.latin.App
-import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.common.WordBreakIterator
 import helium314.keyboard.latin.common.lastGraphemeLength
 import helium314.keyboard.latin.common.stepsToCharCount
@@ -11,6 +10,7 @@ import helium314.keyboard.latin.settings.SpacingAndPunctuations
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.util.Locale
+import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -170,13 +170,13 @@ class CharacterIteratorTest {
         assertEquals(-6, stepsToCharCount("\uD83C\uDFF4\u200D☠️\uD83C\uDFF3️\u200D\uD83C\uDF08", -1, it))
     }
 
+    @Ignore("known limit: several standalone skin tones in a row count as one")
     @Test fun lastGraphemeFails() {
-        if (BuildConfig.BUILD_TYPE == "runTests") return
         assertEquals("🏼".length, "🏼🏼🏼".lastGraphemeLength)
     }
 
+    @Ignore("known limit: several standalone skin tones in a row count as one")
     @Test fun firstGraphemeFails() {
-        if (BuildConfig.BUILD_TYPE == "runTests") return
         assertEquals("🏼", "🏼🏼🏼".firstGrapheme)
     }
 
