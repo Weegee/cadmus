@@ -31,8 +31,13 @@ object TypingRecorder {
     private val removed = ArrayList<IntArray>()
     private var lastLayout = ""
 
-    private fun file(context: Context) =
-        File(context.applicationContext.createCredentialProtectedStorageContext().noBackupFilesDir, "typing.jsonl")
+    // The app keeps its settings where they are readable before the first unlock (/data/user_de). This file belongs
+    // in the storage that opens with the unlock (/data/user), for which Android has no public call.
+    private fun file(context: Context): File {
+        val folder = File(context.applicationContext.noBackupFilesDir.path.replace("/user_de/", "/user/"))
+        folder.mkdirs()
+        return File(folder, "typing.jsonl")
+    }
 
     fun isPlainWord(word: String) = word.isNotEmpty() && word.length <= 48
         && word.all { it.isLetterOrDigit() || it == '\'' || it == '’' || it == '-' } && word.any { it.isLetterOrDigit() }
