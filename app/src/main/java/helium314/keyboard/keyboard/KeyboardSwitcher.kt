@@ -5,6 +5,7 @@
  */
 package helium314.keyboard.keyboard
 
+import androidx.core.view.ViewCompat
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
@@ -68,6 +69,7 @@ class KeyboardSwitcher private constructor() {
         view.keyboardActionListener = latinIME.mKeyboardActionListener
         latinIME.prefs().registerOnSharedPreferenceChangeListener(view)
         clipboardHistory = view
+        ViewCompat.requestApplyInsets(view) // came too late for the insets, would lie below the navigation bar
         return view
     }
     private var clipboardHistory: ClipboardHistoryView? = null
@@ -77,6 +79,7 @@ class KeyboardSwitcher private constructor() {
         view.setHardwareAcceleratedDrawingEnabled(isHardwareAcceleratedDrawingEnabled)
         view.setKeyboardActionListener(latinIME.mKeyboardActionListener)
         emojiPalettes = view
+        ViewCompat.requestApplyInsets(view)
         return view
     }
     private var emojiPalettes: EmojiPalettesView? = null
