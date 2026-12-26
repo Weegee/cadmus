@@ -72,7 +72,7 @@ fun createAdvancedSettings(context: Context) = listOf(
     Setting(context, Settings.PREF_DELETE_HOLD_WORDS, R.string.delete_hold_words, R.string.delete_hold_words_summary) {
         SwitchPreference(it, Defaults.PREF_DELETE_HOLD_WORDS)
     },
-    Setting(context, Settings.PREF_SHIFT_DELETE_FORWARD, R.string.shift_delete_forward, R.string.shift_delete_forward_summary) {
+    Setting(context, Settings.PREF_SHIFT_DELETE_FORWARD, R.string.shift_delete_forward) {
         SwitchPreference(it, Defaults.PREF_SHIFT_DELETE_FORWARD)
     },
     Setting(context, Settings.PREF_FLICK_UP_CAPITAL, R.string.flick_up_capital, R.string.flick_up_capital_summary) {
@@ -133,8 +133,7 @@ fun createAdvancedSettings(context: Context) = listOf(
         ListPreference(it, items, Defaults.PREF_DELETE_SWIPE, description = stringResource(R.string.delete_swipe_summary))
     },
     Setting(context, Settings.PREF_SPACE_TO_CHANGE_LANG,
-        R.string.prefs_long_press_keyboard_to_change_lang,
-        R.string.prefs_long_press_keyboard_to_change_lang_summary)
+        R.string.prefs_long_press_keyboard_to_change_lang)
     {
         SwitchPreference(it, Defaults.PREF_SPACE_TO_CHANGE_LANG)
     },
@@ -147,19 +146,19 @@ fun createAdvancedSettings(context: Context) = listOf(
         SwitchPreference(it, Defaults.PREF_ENABLE_EMOJI_ALT_PHYSICAL_KEY)
     },
     Setting(context, Settings.PREF_ABC_AFTER_SYMBOL_SPACE,
-        R.string.switch_keyboard_after, R.string.after_symbol_and_space)
+        R.string.after_symbol_and_space)
     {
         SwitchPreference(it, Defaults.PREF_ABC_AFTER_SYMBOL_SPACE)
     },
     Setting(context, Settings.PREF_ABC_AFTER_NUMPAD_SPACE,
-        R.string.switch_keyboard_after, R.string.after_numpad_and_space)
+        R.string.after_numpad_and_space)
     {
         SwitchPreference(it, Defaults.PREF_ABC_AFTER_NUMPAD_SPACE)
     },
-    Setting(context, Settings.PREF_ABC_AFTER_EMOJI, R.string.switch_keyboard_after, R.string.after_emoji) {
+    Setting(context, Settings.PREF_ABC_AFTER_EMOJI, R.string.after_emoji) {
         SwitchPreference(it, Defaults.PREF_ABC_AFTER_EMOJI)
     },
-    Setting(context, Settings.PREF_ABC_AFTER_CLIP, R.string.switch_keyboard_after, R.string.after_clip) {
+    Setting(context, Settings.PREF_ABC_AFTER_CLIP, R.string.after_clip) {
         SwitchPreference(it, Defaults.PREF_ABC_AFTER_EMOJI)
     },
     Setting(context, Settings.PREF_CUSTOM_CURRENCY_KEY, R.string.customize_currencies) { setting ->

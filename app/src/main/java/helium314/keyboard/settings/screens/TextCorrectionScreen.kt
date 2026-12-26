@@ -38,7 +38,7 @@ fun createCorrectionSettings(context: Context) = createTypingRecorderSettings(co
         ) { NextScreenIcon() }
     },
     Setting(context, Settings.PREF_BLOCK_POTENTIALLY_OFFENSIVE,
-        R.string.prefs_block_potentially_offensive_title, R.string.prefs_block_potentially_offensive_summary
+        R.string.prefs_block_potentially_offensive_title
     ) {
         SwitchPreference(it, Defaults.PREF_BLOCK_POTENTIALLY_OFFENSIVE)
     },
@@ -69,12 +69,11 @@ fun createCorrectionSettings(context: Context) = createTypingRecorderSettings(co
             default = Defaults.PREF_AUTO_CORRECT_CONFIDENCE,
             range = 0f..1f,
             description = {
-                val text = when (it) {
+                when (it) {
                     in 0f..0.40f -> stringResource(R.string.auto_correction_threshold_mode_modest)
                     in 0f..0.80f -> stringResource(R.string.auto_correction_threshold_mode_aggressive)
                     else -> stringResource(R.string.auto_correction_threshold_mode_very_aggressive)
                 }
-                "${(it * 1000).toInt().toFloat() / 1000} ($text)"
             }
         )
     },
@@ -82,12 +81,12 @@ fun createCorrectionSettings(context: Context) = createTypingRecorderSettings(co
         SwitchPreference(it, Defaults.PREF_BACKSPACE_REVERTS_AUTOCORRECT)
     },
     Setting(context, Settings.PREF_AUTO_CAP,
-        R.string.auto_cap, R.string.auto_cap_summary
+        R.string.auto_cap
     ) {
         SwitchPreference(it, Defaults.PREF_AUTO_CAP)
     },
     Setting(context, Settings.PREF_KEY_USE_DOUBLE_SPACE_PERIOD,
-        R.string.use_double_space_period, R.string.use_double_space_period_summary
+        R.string.use_double_space_period
     ) {
         SwitchPreference(it, Defaults.PREF_KEY_USE_DOUBLE_SPACE_PERIOD)
     },
@@ -105,11 +104,11 @@ fun createCorrectionSettings(context: Context) = createTypingRecorderSettings(co
     Setting(context, Settings.PREF_AUTOSPACE_BEFORE_GESTURE_TYPING, R.string.autospace_before_gesture_typing) {
         SwitchPreference(it, Defaults.PREF_AUTOSPACE_BEFORE_GESTURE_TYPING)
     },
-    Setting(context, Settings.PREF_SHIFT_REMOVES_AUTOSPACE, R.string.shift_removes_autospace, R.string.shift_removes_autospace_summary) {
+    Setting(context, Settings.PREF_SHIFT_REMOVES_AUTOSPACE, R.string.shift_removes_autospace) {
         SwitchPreference(it, Defaults.PREF_SHIFT_REMOVES_AUTOSPACE)
     },
     Setting(context, Settings.PREF_SHOW_SUGGESTIONS,
-        R.string.prefs_show_suggestions, R.string.prefs_show_suggestions_summary
+        R.string.prefs_show_suggestions
     ) {
         SwitchPreference(it, Defaults.PREF_SHOW_SUGGESTIONS)
     },
@@ -146,7 +145,7 @@ fun createCorrectionSettings(context: Context) = createTypingRecorderSettings(co
 
     },
     Setting(context, Settings.PREF_BIGRAM_PREDICTIONS,
-        R.string.bigram_prediction, R.string.bigram_prediction_summary
+        R.string.bigram_prediction
     ) {
         SwitchPreference(it, Defaults.PREF_BIGRAM_PREDICTIONS) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
     },
@@ -165,7 +164,7 @@ fun createCorrectionSettings(context: Context) = createTypingRecorderSettings(co
         SwitchPreference(it, Defaults.PREF_CENTER_SUGGESTION_TEXT_TO_ENTER)
     },
     Setting(context, Settings.PREF_SUGGEST_CLIPBOARD_CONTENT,
-        R.string.suggest_clipboard_content, R.string.suggest_clipboard_content_summary
+        R.string.suggest_clipboard_content
     ) {
         SwitchPreference(it, Defaults.PREF_SUGGEST_CLIPBOARD_CONTENT)
     },
@@ -178,7 +177,7 @@ fun createCorrectionSettings(context: Context) = createTypingRecorderSettings(co
         SwitchPreference(setting, Defaults.PREF_USE_APPS)
     },
     Setting(
-        context, Settings.PREF_SUGGEST_EMOJIS, R.string.suggest_emojis, R.string.suggest_emojis_summary
+        context, Settings.PREF_SUGGEST_EMOJIS, R.string.suggest_emojis
     ) {
         SwitchPreferenceWithEmojiDictWarning(it, Defaults.PREF_SUGGEST_EMOJIS)
     },

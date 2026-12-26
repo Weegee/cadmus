@@ -143,6 +143,7 @@ private fun KeyboardWithTaps(map: HitMap, showsTaps: Boolean, modifier: Modifier
     val colors = MaterialTheme.colorScheme
     val textMeasurer = rememberTextMeasurer()
     val style = MaterialTheme.typography.titleLarge.copy(color = colors.onSurface)
+    val smallStyle = MaterialTheme.typography.labelLarge.copy(color = colors.onSurface)
     val description = stringResource(R.string.cadmus_hit_map_picture)
     val icons = mapOf(
         KeyCode.SHIFT to painterResource(R.drawable.sym_keyboard_shift_rounded),
@@ -160,8 +161,8 @@ private fun KeyboardWithTaps(map: HitMap, showsTaps: Boolean, modifier: Modifier
             drawRoundRect(if (isLetter || code == ' '.code) colors.surface else colors.surfaceContainerHighest,
                 Offset(key.left * scale + gap, key.top * scale + gap), Size(key.width() * scale - 2 * gap, key.height() * scale - 2 * gap),
                 CornerRadius(8.dp.toPx()))
-            if (isLetter) {
-                val text = textMeasurer.measure(String(Character.toChars(code)), style)
+            if (isLetter || code == KeyCode.SYMBOL_ALPHA || code == KeyCode.SYMBOL) {
+                val text = textMeasurer.measure(if (isLetter) String(Character.toChars(code)) else "123", if (isLetter) style else smallStyle)
                 drawText(text, topLeft = middle(key) - Offset(text.size.width / 2f, text.size.height / 2f))
             } else icons[code]?.let { icon ->
                 val side = 24.dp.toPx()

@@ -88,9 +88,9 @@
     <string name="cadmus_word_shortcut">shortcut %s</string>
     <string name="cadmus_delete_word">Delete “%s”</string>
     <string name="cadmus_word_deleted">“%s” deleted</string>
-    <string name="cadmus_typed_rarely">typed rarely</string>
-    <string name="cadmus_typed_sometimes">typed sometimes</string>
-    <string name="cadmus_typed_often">typed often</string>
+    <string name="cadmus_typed_rarely">written rarely</string>
+    <string name="cadmus_typed_sometimes">written sometimes</string>
+    <string name="cadmus_typed_often">written often</string>
     <string name="cadmus_backup_weekly">Save every week</string>
     <string name="cadmus_backup_folder">Folder</string>
     <string name="cadmus_backup_folder_summary">%1$s, the newest %2$d stay</string>

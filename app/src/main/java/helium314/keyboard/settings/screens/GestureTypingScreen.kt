@@ -22,12 +22,12 @@ fun createGestureTypingSettings(context: Context) = listOf(
         SwitchPreference(it, Defaults.PREF_GESTURE_PREVIEW_TRAIL)
     },
     Setting(context, Settings.PREF_GESTURE_FLOATING_PREVIEW_TEXT,
-        R.string.gesture_floating_preview_static, R.string.gesture_floating_preview_static_summary)
+        R.string.gesture_floating_preview_static)
     {
         SwitchPreference(it, Defaults.PREF_GESTURE_FLOATING_PREVIEW_TEXT)
     },
     Setting(context, Settings.PREF_GESTURE_FLOATING_PREVIEW_DYNAMIC,
-        R.string.gesture_floating_preview_text, R.string.gesture_floating_preview_dynamic_summary)
+        R.string.gesture_floating_preview_text)
     { def ->
         val ctx = LocalContext.current
         SwitchPreference(def, Defaults.PREF_GESTURE_FLOATING_PREVIEW_DYNAMIC) {

@@ -37,7 +37,7 @@ fun createPreferencesSettings(context: Context) = listOf(
     ) {
         SwitchPreference(it, Defaults.PREF_SHOW_TLD_POPUP_KEYS) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
     },
-    Setting(context, Settings.PREF_SHOW_POPUP_HINTS, R.string.show_popup_hints, R.string.show_popup_hints_summary) {
+    Setting(context, Settings.PREF_SHOW_POPUP_HINTS, R.string.show_popup_hints) {
         SwitchPreference(it, Defaults.PREF_SHOW_POPUP_HINTS) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
     },
     Setting(context, Settings.PREF_POPUP_ON, R.string.popup_on_keypress) {
@@ -64,7 +64,7 @@ fun createPreferencesSettings(context: Context) = listOf(
     Setting(context, Settings.PREF_CLEAN_COPIED_LINKS, R.string.clean_copied_links, R.string.clean_copied_links_summary) {
         SwitchPreference(it, Defaults.PREF_CLEAN_COPIED_LINKS)
     },
-    Setting(context, Settings.PREF_SHOW_NUMBER_ROW, R.string.number_row, R.string.number_row_summary) {
+    Setting(context, Settings.PREF_SHOW_NUMBER_ROW, R.string.number_row) {
         SwitchPreference(it, Defaults.PREF_SHOW_NUMBER_ROW) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
     },
     Setting(context, Settings.PREF_SHOW_NUMBER_ROW_IN_SYMBOLS, R.string.number_row_in_symbols) {

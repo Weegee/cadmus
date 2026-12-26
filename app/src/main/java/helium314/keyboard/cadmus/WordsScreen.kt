@@ -94,7 +94,7 @@ enum class WordsTab(@StringRes val title: Int, @PluralsRes val search: Int, @Str
 private class WordRow(val title: String, val detail: String, val item: Any, val delete: () -> Unit, val undo: () -> Unit)
 
 /** the languages the keyboard writes, with those added to a main language */
-private fun usedLocales(): List<Locale> = SubtypeSettings.getEnabledSubtypes(true)
+fun usedLocales(): List<Locale> = SubtypeSettings.getEnabledSubtypes(true)
     .flatMap { listOf(it.locale()) + getSecondaryLocales(it.extraValue) }.distinct()
 
 @OptIn(ExperimentalMaterial3Api::class)

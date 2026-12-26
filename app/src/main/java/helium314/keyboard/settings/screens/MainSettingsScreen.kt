@@ -12,6 +12,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -21,12 +22,12 @@ import helium314.keyboard.cadmus.SettingsCard
 import helium314.keyboard.cadmus.SettingsPage
 import helium314.keyboard.cadmus.WordsTab
 import helium314.keyboard.cadmus.lastBackupText
+import helium314.keyboard.cadmus.usedLocales
 import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.utils.NextScreenIcon
-import helium314.keyboard.latin.utils.SubtypeSettings
+import helium314.keyboard.compat.locale
 import helium314.keyboard.latin.utils.Theme
-import helium314.keyboard.latin.utils.SubtypeLocaleUtils.displayName
 import helium314.keyboard.latin.utils.previewDark
 import helium314.keyboard.settings.SearchSettingsScreen
 import helium314.keyboard.settings.SettingsDestination
@@ -36,10 +37,10 @@ import helium314.keyboard.settings.preferences.Preference
 /** The start of the settings: one entry per task, and each says what is inside. */
 @Composable
 fun MainSettingsScreen(onClickBack: () -> Unit) {
-    SearchSettingsScreen(onClickBack, stringResource(R.string.ime_settings), emptyList()) {
+    SearchSettingsScreen(onClickBack, stringResource(R.string.english_ime_name), emptyList()) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             SettingsCard(listOf(
-                { Entry(R.string.cadmus_page_languages, SubtypeSettings.getEnabledSubtypes(true).joinToString { it.displayName() },
+                { Entry(R.string.cadmus_page_languages, languages(),
                     R.drawable.ic_settings_languages, SettingsDestination.Languages) },
                 { Entry(SettingsPage.WRITING) },
                 { Entry(SettingsPage.SWIPING) },
@@ -70,6 +71,10 @@ private fun Entry(page: SettingsPage) = Entry(page.title, stringResource(page.su
 @Composable
 private fun Entry(@StringRes title: Int, summary: String, @DrawableRes icon: Int, destination: String) =
     Preference(stringResource(title), { SettingsDestination.navigateTo(destination) }, description = summary, icon = icon) { NextScreenIcon() }
+
+/** those the keyboard writes, without their layouts */
+@Composable
+private fun languages() = usedLocales().map { it.getDisplayLanguage(LocalConfiguration.current.locale()) }.distinct().joinToString()
 
 @Preview
 @Composable

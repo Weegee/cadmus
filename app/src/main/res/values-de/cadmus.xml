@@ -88,9 +88,9 @@
     <string name="cadmus_word_shortcut">Kürzel %s</string>
     <string name="cadmus_delete_word">„%s“ löschen</string>
     <string name="cadmus_word_deleted">„%s“ gelöscht</string>
-    <string name="cadmus_typed_rarely">selten getippt</string>
-    <string name="cadmus_typed_sometimes">manchmal getippt</string>
-    <string name="cadmus_typed_often">oft getippt</string>
+    <string name="cadmus_typed_rarely">selten geschrieben</string>
+    <string name="cadmus_typed_sometimes">manchmal geschrieben</string>
+    <string name="cadmus_typed_often">oft geschrieben</string>
     <string name="cadmus_backup_weekly">Jede Woche sichern</string>
     <string name="cadmus_backup_folder">Ordner</string>
     <string name="cadmus_backup_folder_summary">%1$s, die neuesten %2$d bleiben</string>
@@ -102,7 +102,7 @@
     <string name="cadmus_backup_swipe_library">Wisch-Bibliothek</string>
     <string name="cadmus_backup_private">Kann Privates enthalten</string>
     <string name="cadmus_backup_now">Jetzt sichern</string>
-    <string name="cadmus_backup_restore">Wiederherstellen</string>
+    <string name="cadmus_backup_restore">Zurückspielen</string>
     <string name="cadmus_backup_saved">Sicherung gespeichert</string>
     <string name="cadmus_backup_last">Zuletzt gesichert: %s</string>
     <string name="cadmus_backup_never">Noch nicht gesichert</string>
@@ -110,7 +110,7 @@
     <string name="cadmus_backup_folder_failed">In diesem Ordner lässt sich nichts sichern. Wähle einen anderen.</string>
     <string name="cadmus_backup_search">Einstellungen und Wörter sichern oder wiederherstellen</string>
     <string name="cadmus_not_a_backup">Diese Datei ist keine Sicherung der Tastatur</string>
-    <string name="cadmus_restore_what">Was wiederherstellen?</string>
+    <string name="cadmus_restore_what">Was zurückspielen?</string>
     <string name="cadmus_restore_replaces">Das Ausgewählte ersetzt, was auf diesem Telefon ist. Eigene Wörter kommen nur dazu.</string>
     <plurals name="cadmus_search_words">
         <item quantity="one">%d Wort durchsuchen</item>
