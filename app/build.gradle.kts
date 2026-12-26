@@ -7,7 +7,7 @@ plugins {
 }
 
 val otherDictionaries = file("src/main/assets/dicts").list().orEmpty()
-    .filterNot { it in setOf("main_de.dict", "main_en-GB.dict", "main_en-US.dict") }.sorted()
+    .filterNot { it in setOf("main_de.dict", "main_en-GB.dict", "main_en-US.dict", "emoji_de.dict", "emoji_en.dict") }.sorted()
 
 android {
     compileSdk = 37

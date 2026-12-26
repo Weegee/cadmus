@@ -17,7 +17,10 @@ import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 /** Simple DictionaryFacilitator for a single Dictionary. Has some optional special purpose functionality. */
-class SingleDictionaryFacilitator(private val dict: Dictionary) : DictionaryFacilitator {
+class SingleDictionaryFacilitator @JvmOverloads constructor(
+    private val dict: Dictionary,
+    private val capacity: Int = SuggestedWords.MAX_SUGGESTIONS
+) : DictionaryFacilitator {
     var suggestionLogger: SuggestionLogger? = null
 
     /**
@@ -27,7 +30,7 @@ class SingleDictionaryFacilitator(private val dict: Dictionary) : DictionaryFaci
      * Other suggestion fields of combined matches are taken from the highest-score one.
      */
     fun getSuggestions(words: List<String>): SuggestionResults {
-        val suggestionResults = SuggestionResults(SuggestedWords.MAX_SUGGESTIONS, false, false)
+        val suggestionResults = SuggestionResults(capacity, false, false)
         words.flatMap { word -> getSuggestions(word).distinctBy { it.word } } // Filter out duplicate results per word
             .groupBy { it.word }
             .forEach { (_, results) ->
@@ -60,7 +63,7 @@ class SingleDictionaryFacilitator(private val dict: Dictionary) : DictionaryFaci
         settingsValuesForSuggestion: SettingsValuesForSuggestion, sessionId: Int, inputStyle: Int
     ): SuggestionResults {
         val suggestionResults = SuggestionResults(
-            SuggestedWords.MAX_SUGGESTIONS, ngramContext.isBeginningOfSentenceContext,
+            capacity, ngramContext.isBeginningOfSentenceContext,
             false
         )
         suggestionResults.addAll(
@@ -68,6 +71,8 @@ class SingleDictionaryFacilitator(private val dict: Dictionary) : DictionaryFaci
                 settingsValuesForSuggestion, sessionId, 1f,
                 floatArrayOf(Dictionary.NOT_A_WEIGHT_OF_LANG_MODEL_VS_SPATIAL_MODEL)
             )?.filter { !SupportedEmojis.isUnsupported(it.word) }
+                // the same word from several dictionaries counts once, with its best score
+                ?.sortedByDescending { it.mScore }?.distinctBy { it.word }
         )
         suggestionLogger?.onNewSuggestions(suggestionResults, composedData, ngramContext, keyboard, inputStyle)
 

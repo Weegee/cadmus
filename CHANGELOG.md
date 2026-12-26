@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- The emoji search finds German and English words at the same time, for example "Hund" and "dog". Both dictionaries come with the app.
+
 ## 0.1.1
 
 - The comma is back, left of the space bar.
