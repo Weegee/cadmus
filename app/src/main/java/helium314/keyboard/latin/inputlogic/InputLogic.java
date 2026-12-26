@@ -26,6 +26,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import helium314.keyboard.compat.AppWorkarounds;
+import helium314.keyboard.cadmus.TypingRecorder;
 import helium314.keyboard.event.Event;
 import helium314.keyboard.event.InputTransaction;
 import helium314.keyboard.keyboard.Keyboard;
@@ -1967,6 +1968,7 @@ public final class InputLogic {
             }
         }
         mConnection.deleteTextBeforeCursor(deleteLength);
+        TypingRecorder.INSTANCE.onReverted(mLatinIME, inputTransaction.getSettingsValues(), originallyTypedWord.toString(), committedWordString);
         if (!TextUtils.isEmpty(committedWord)) {
             unlearnWord(committedWordString, inputTransaction.getSettingsValues(), DictionaryFacilitator.UnlearnEvent.REVERT);
         }
@@ -2497,6 +2499,8 @@ public final class InputLogic {
         // what user typed. Note: currently this is done much later in
         // LastComposedWord#didCommitTypedWord by string equality of the remembered
         // strings.
+        TypingRecorder.INSTANCE.onWordCommitted(mLatinIME, settingsValues, mWordComposer.getTypedWord(), chosenWord, commitType,
+                mWordComposer.getInputPointers(), mWordComposer.isBatchMode(), String.valueOf(getDictionaryFacilitatorLocale()));
         mLastComposedWord = mWordComposer.commitWord(commitType, chosenWord, separatorString, ngramContext);
         if (DebugFlags.DEBUG_ENABLED) {
             long runTimeMillis = SystemClock.elapsedRealtime() - startTimeMillis;

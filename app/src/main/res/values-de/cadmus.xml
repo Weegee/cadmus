@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+    <string name="cadmus_category">Lernen</string>
+    <string name="cadmus_record_typing">Mein Tippen zum Lernen aufzeichnen</string>
+    <string name="cadmus_record_typing_summary">Behält deine Berührungen und die fertigen Wörter auf diesem Telefon. Nicht in Passwortfeldern und nicht im Inkognitomodus. Die nächste Version lernt daraus.</string>
+    <string name="cadmus_export_typing">Aufzeichnung als Datei speichern</string>
+    <string name="cadmus_delete_typing">Aufzeichnung löschen</string>
+    <string name="cadmus_deleted_typing">Aufzeichnung gelöscht</string>
+    <plurals name="cadmus_recorded_words">
+        <item quantity="one">%d Wort aufgezeichnet</item>
+        <item quantity="other">%d Wörter aufgezeichnet</item>
+    </plurals>
+    <plurals name="cadmus_delete_typing_question">
+        <item quantity="one">%d aufgezeichnetes Wort wird endgültig gelöscht.</item>
+        <item quantity="other">%d aufgezeichnete Wörter werden endgültig gelöscht.</item>
+    </plurals>
+</resources>

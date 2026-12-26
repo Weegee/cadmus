@@ -1,0 +1,91 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.view.View
+import helium314.keyboard.keyboard.KeyboardSwitcher
+import helium314.keyboard.keyboard.internal.KeyboardElement
+import helium314.keyboard.latin.LatinIME
+import org.junit.Assume.assumeTrue
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** Checks the picked layout; with CADMUS_PICTURES=DIR it also draws the keyboard to PNG files. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(shadows = [ShadowInputMethodManager2::class, ShadowProximityInfo::class])
+class KeyboardPictureTest {
+    private fun start(qualifiers: String): Pair<KeyboardSwitcher, View> {
+        RuntimeEnvironment.setQualifiers(qualifiers)
+        val ime = Robolectric.setupService(LatinIME::class.java)
+        val switcher = KeyboardSwitcher.getInstance()
+        val view = switcher.onCreateInputView(ime, false)
+        switcher.reloadMainKeyboard()
+        return switcher to view
+    }
+
+    private fun draw(view: View, name: String) {
+        val dir = System.getenv("CADMUS_PICTURES")
+        if (dir.isNullOrEmpty()) return
+        val width = view.resources.displayMetrics.widthPixels
+        view.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(view.resources.displayMetrics.heightPixels, View.MeasureSpec.AT_MOST))
+        view.layout(0, 0, view.measuredWidth, view.measuredHeight)
+        val bitmap = Bitmap.createBitmap(view.measuredWidth, view.measuredHeight, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        File(dir).mkdirs()
+        File(dir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    /** labels or icons of the keys left and right of the space bar */
+    private fun besideSpace(switcher: KeyboardSwitcher): List<String?> {
+        val row = switcher.keyboard!!.sortedKeys.filter { !it.isSpacer }
+        val space = row.first { it.code == ' '.code }
+        val line = row.filter { it.y == space.y }.sortedBy { it.x }
+        val at = line.indexOf(space)
+        return listOf(line.getOrNull(at - 1), line.getOrNull(at + 1)).map { it?.label ?: it?.iconName }
+    }
+
+    @Test fun lettersHaveTenColumns() {
+        val (switcher, _) = start(PORTRAIT)
+        val keyboard = switcher.keyboard!!
+        val top = assertNotNull(keyboard.getKey('q'.code))
+        assertEquals(10, keyboard.sortedKeys.count { it.y == top.y && !it.isSpacer })
+        assertNull(keyboard.getKey('ü'.code))
+        assertTrue(keyboard.getKey('u'.code)!!.popupKeys!!.any { it.mCode == 'ü'.code })
+    }
+
+    @Test fun noViewKeyBesideSpaceInSymbols() {
+        val (switcher, _) = start(PORTRAIT)
+        switcher.setSymbolsKeyboard()
+        assertEquals(KeyboardElement.SYMBOLS, switcher.keyboard!!.mId.element)
+        assertEquals(listOf<String?>(",", "."), besideSpace(switcher))
+    }
+
+    @Test fun drawAll() {
+        assumeTrue(!System.getenv("CADMUS_PICTURES").isNullOrEmpty())
+        for ((name, qualifiers) in listOf("light" to PORTRAIT, "dark" to PORTRAIT.replace("notnight", "night"), "landscape" to LANDSCAPE)) {
+            val (switcher, view) = start(qualifiers)
+            draw(view, "letters-$name")
+            switcher.setSymbolsKeyboard(); draw(view, "symbols-$name")
+            switcher.setSymbolsShiftedKeyboard(); draw(view, "more-symbols-$name")
+            switcher.setNumpadKeyboard(); draw(view, "numpad-$name")
+        }
+    }
+
+    private companion object {
+        const val PORTRAIT = "de-w412dp-h915dp-port-notnight-420dpi"
+        const val LANDSCAPE = "de-w915dp-h412dp-land-notnight-420dpi"
+    }
+}

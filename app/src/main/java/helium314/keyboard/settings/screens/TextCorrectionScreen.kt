@@ -27,6 +27,10 @@ import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.ToolbarMode
 import helium314.keyboard.latin.utils.getActivity
+import helium314.keyboard.cadmus.DELETE_TYPING
+import helium314.keyboard.cadmus.EXPORT_TYPING
+import helium314.keyboard.cadmus.TypingRecorder
+import helium314.keyboard.cadmus.createTypingRecorderSettings
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.NextScreenIcon
 import helium314.keyboard.settings.SearchSettingsScreen
@@ -59,6 +63,10 @@ fun TextCorrectionScreen(
     val suggestionsEnabled = suggestionsVisible && prefs.getBoolean(Settings.PREF_SHOW_SUGGESTIONS, Defaults.PREF_SHOW_SUGGESTIONS)
     val gestureEnabled = JniUtils.sHaveGestureLib && prefs.getBoolean(Settings.PREF_GESTURE_INPUT, Defaults.PREF_GESTURE_INPUT)
     val items = listOf(
+        R.string.cadmus_category,
+        TypingRecorder.PREF_RECORD_TYPING,
+        EXPORT_TYPING,
+        DELETE_TYPING,
         SettingsWithoutKey.EDIT_PERSONAL_DICTIONARY,
         R.string.settings_category_correction,
         Settings.PREF_BLOCK_POTENTIALLY_OFFENSIVE,
@@ -104,7 +112,7 @@ fun TextCorrectionScreen(
     )
 }
 
-fun createCorrectionSettings(context: Context) = listOf(
+fun createCorrectionSettings(context: Context) = createTypingRecorderSettings(context) + listOf(
     Setting(context, SettingsWithoutKey.EDIT_PERSONAL_DICTIONARY, R.string.edit_personal_dictionary) {
         Preference(
             name = stringResource(R.string.edit_personal_dictionary),
