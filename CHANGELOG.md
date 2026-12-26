@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Fixed: the emoji page stayed split after the split keyboard was switched off.
+
 ## 0.3.0
 
 - Based on HeliBoard 4.3-beta2 now: it starts faster and learns new words more carefully.

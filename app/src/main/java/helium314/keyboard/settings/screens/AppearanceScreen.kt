@@ -234,7 +234,9 @@ fun createAppearanceSettings(context: Context) = listOf(
                 content = {
                     Column {
                         prefAndName.forEach {
-                            SwitchPreference(name = it.second, key = it.first, default = Defaults.PREF_ENABLE_SPLIT_KEYBOARD)
+                            SwitchPreference(name = it.second, key = it.first, default = Defaults.PREF_ENABLE_SPLIT_KEYBOARD) {
+                                KeyboardSwitcher.getInstance().setThemeNeedsReload() // the emoji page would keep the old columns
+                            }
                         }
                     }
                 }
