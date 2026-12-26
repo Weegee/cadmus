@@ -8,6 +8,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.utils.IntentUtils
 import helium314.keyboard.settings.Setting
+import helium314.keyboard.settings.SettingsActivity
 import helium314.keyboard.settings.dialogs.ConfirmationDialog
 import helium314.keyboard.settings.preferences.Preference
 import helium314.keyboard.settings.preferences.SwitchPreference
@@ -33,6 +35,7 @@ fun createTypingRecorderSettings(context: Context) = listOf(
     Setting(context, TypingRecorder.PREF_RECORD_TYPING, R.string.cadmus_record_typing, R.string.cadmus_record_typing_summary) {
         SwitchPreference(it, TypingRecorder.DEFAULT_RECORD_TYPING)
     },
+    createHitMapSetting(context),
     Setting(context, EXPORT_TYPING, R.string.cadmus_export_typing) { setting ->
         val ctx = LocalContext.current
         val scope = rememberCoroutineScope()
@@ -71,3 +74,6 @@ fun createTypingRecorderSettings(context: Context) = listOf(
         )
     },
 )
+
+@Composable
+fun TypingRecorderSwitch() = SettingsActivity.settingsContainer[TypingRecorder.PREF_RECORD_TYPING]!!.Preference()

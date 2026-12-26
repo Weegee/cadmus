@@ -111,7 +111,7 @@
     <string name="cadmus_backup_search">Einstellungen und Wörter sichern oder wiederherstellen</string>
     <string name="cadmus_not_a_backup">Diese Datei ist keine Sicherung der Tastatur</string>
     <string name="cadmus_restore_what">Was wiederherstellen?</string>
-    <string name="cadmus_restore_replaces">Das Ausgewählte ersetzt, was auf diesem Handy ist. Eigene Wörter kommen nur dazu.</string>
+    <string name="cadmus_restore_replaces">Das Ausgewählte ersetzt, was auf diesem Telefon ist. Eigene Wörter kommen nur dazu.</string>
     <plurals name="cadmus_search_words">
         <item quantity="one">%d Wort durchsuchen</item>
         <item quantity="other">%d Wörter durchsuchen</item>
@@ -119,6 +119,24 @@
     <plurals name="cadmus_search_snippets">
         <item quantity="one">%d Baustein durchsuchen</item>
         <item quantity="other">%d Bausteine durchsuchen</item>
+    </plurals>
+    <string name="cadmus_hit_map">Wo du triffst</string>
+    <string name="cadmus_hit_map_summary">Zeigt, welche Tasten du oft daneben triffst</string>
+    <string name="cadmus_hit_map_empty">Noch zu wenige Tipps aufgezeichnet. Zeichne dein Tippen auf, dann zeigt diese Seite nach ein paar Tagen, welche Tasten du daneben triffst.</string>
+    <string name="cadmus_hit_map_picture">Tastatur mit den Stellen, die du triffst</string>
+    <string name="cadmus_show_taps">Einzelne Tipps zeigen</string>
+    <string name="cadmus_show_taps_summary">Rote landeten auf der falschen Taste</string>
+    <string name="cadmus_misses">Diese Tasten triffst du oft daneben</string>
+    <string name="cadmus_no_misses">Du triffst alle Tasten gut.</string>
+    <string name="cadmus_miss_left">%s triffst du zu weit links</string>
+    <string name="cadmus_miss_right">%s triffst du zu weit rechts</string>
+    <string name="cadmus_miss_up">%s triffst du zu hoch</string>
+    <string name="cadmus_miss_down">%s triffst du zu tief</string>
+    <string name="cadmus_miss_one">%1$d von 100 Tipps landen auf %2$s</string>
+    <string name="cadmus_miss_two">%1$d von 100 Tipps landen auf %2$s oder %3$s</string>
+    <plurals name="cadmus_hit_map_taps">
+        <item quantity="one">Aus deinem neuesten %d Tipp. Nichts davon verlässt das Telefon.</item>
+        <item quantity="other">Aus deinen neuesten %d Tipps. Nichts davon verlässt das Telefon.</item>
     </plurals>
     <!-- named after the toolbar key -->
     <string name="selection_mode" tools:keep="@string/selection_mode">Text markieren</string>

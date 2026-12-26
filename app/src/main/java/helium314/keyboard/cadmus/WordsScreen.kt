@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.calculateBottomPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
@@ -148,19 +147,20 @@ fun WordsScreen(startTab: WordsTab, onClickBack: () -> Unit) {
             SearchField(search, pluralStringResource(tab.search, rows.size, rows.size)) { search = it }
             val found = rows.filter { it.title.contains(search.trim(), true) || tab == WordsTab.SNIPPETS && it.detail.contains(search.trim(), true) }
             if (found.isEmpty()) return@Column Hint(stringResource(R.string.cadmus_no_word_found))
-            WordList(found, { edited = it.item }.takeIf { tab == WordsTab.OWN || tab == WordsTab.SNIPPETS }, ::delete)
+            val canEdit = tab == WordsTab.OWN || tab == WordsTab.SNIPPETS
+            WordList(found, if (canEdit) ({ edited = it.item }) else null) { delete(it) }
         }
     }
 
-    val dismiss = { isAdding = false; edited = null; changes++ }
+    fun dismiss() { isAdding = false; edited = null; changes++ }
     val item = edited
     when {
-        tab == WordsTab.OWN && item is PersonalWord -> EditWordDialog(item, item.locale, dismiss)
-        tab == WordsTab.OWN && isAdding -> EditWordDialog(PersonalWord("", null, null, null), usedLocales().firstOrNull(), dismiss)
-        tab == WordsTab.BLOCKED && isAdding -> BlockWordDialog(dismiss)
+        tab == WordsTab.OWN && item is PersonalWord -> EditWordDialog(item, item.locale, ::dismiss)
+        tab == WordsTab.OWN && isAdding -> EditWordDialog(PersonalWord("", null, null, null), usedLocales().firstOrNull(), ::dismiss)
+        tab == WordsTab.BLOCKED && isAdding -> BlockWordDialog(::dismiss)
         tab == WordsTab.SNIPPETS && (item is String || isAdding) -> {
             val snippets = Snippets.read(ctx.prefs())
-            EditSnippetDialog(item as? String ?: "", snippets, { Snippets.write(ctx.prefs(), it) }, dismiss)
+            EditSnippetDialog(item as? String ?: "", snippets, { Snippets.write(ctx.prefs(), it) }, ::dismiss)
         }
     }
 }

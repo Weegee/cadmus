@@ -14,6 +14,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import helium314.keyboard.cadmus.BackupScreen
+import helium314.keyboard.cadmus.HitMapScreen
 import helium314.keyboard.cadmus.SettingsPage
 import helium314.keyboard.cadmus.SettingsPageScreen
 import helium314.keyboard.cadmus.WordsScreen
@@ -72,6 +73,9 @@ fun SettingsNavHost(
         composable(SettingsDestination.Backup) {
             BackupScreen(onClickBack = ::goBack)
         }
+        composable(SettingsDestination.HitMap) {
+            HitMapScreen(onClickBack = ::goBack)
+        }
         composable(SettingsDestination.About) {
             AboutScreen(onClickBack = ::goBack)
         }
@@ -106,6 +110,7 @@ object SettingsDestination {
     const val About = "about"
     const val Words = "words/"
     const val Backup = "backup"
+    const val HitMap = "hit_map"
     const val Debug = "debug"
     const val Colors = "colors/"
     const val ColorsNight = "colors_night/"

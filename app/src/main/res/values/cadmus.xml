@@ -120,6 +120,24 @@
         <item quantity="one">Search %d snippet</item>
         <item quantity="other">Search %d snippets</item>
     </plurals>
+    <string name="cadmus_hit_map">Where you hit</string>
+    <string name="cadmus_hit_map_summary">Shows which keys you often miss</string>
+    <string name="cadmus_hit_map_empty">Not enough taps recorded yet. Record your typing, and after a few days this page shows which keys you miss.</string>
+    <string name="cadmus_hit_map_picture">Keyboard with the places you hit</string>
+    <string name="cadmus_show_taps">Show single taps</string>
+    <string name="cadmus_show_taps_summary">Red ones landed on the wrong key</string>
+    <string name="cadmus_misses">You often miss these keys</string>
+    <string name="cadmus_no_misses">You hit all keys well.</string>
+    <string name="cadmus_miss_left">You hit %s too far left</string>
+    <string name="cadmus_miss_right">You hit %s too far right</string>
+    <string name="cadmus_miss_up">You hit %s too high</string>
+    <string name="cadmus_miss_down">You hit %s too low</string>
+    <string name="cadmus_miss_one">%1$d of 100 taps land on %2$s</string>
+    <string name="cadmus_miss_two">%1$d of 100 taps land on %2$s or %3$s</string>
+    <plurals name="cadmus_hit_map_taps">
+        <item quantity="one">Made from your newest %d tap. Nothing of it leaves the phone.</item>
+        <item quantity="other">Made from your newest %d taps. Nothing of it leaves the phone.</item>
+    </plurals>
     <!-- named after the toolbar key -->
     <string name="selection_mode" tools:keep="@string/selection_mode">Select text</string>
 </resources>

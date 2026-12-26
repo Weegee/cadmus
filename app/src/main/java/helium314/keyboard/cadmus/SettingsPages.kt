@@ -129,6 +129,7 @@ private fun writingSections(prefs: SharedPreferences): List<SettingsSection> {
                 prefs.getBoolean(Settings.PREF_KEY_USE_PERSONALIZED_DICTS, Defaults.PREF_KEY_USE_PERSONALIZED_DICTS) },
             Settings.PREF_ALWAYS_INCOGNITO_MODE,
             TypingRecorder.PREF_RECORD_TYPING,
+            HIT_MAP,
             EXPORT_TYPING,
             DELETE_TYPING,
         )),

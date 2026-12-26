@@ -21,6 +21,7 @@ import java.io.OutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 
 /**
@@ -35,6 +36,7 @@ object TypingRecorder {
     const val DEFAULT_RECORD_TYPING = false
     private const val TAG = "TypingRecorder"
     private const val MAX_BYTES = 30L * 1024 * 1024
+    private const val NEWEST_BYTES = 4L * 1024 * 1024 // about 10000 words, read in a moment
     private const val MAX_TOUCHES = 96
     private const val MAX_CANDIDATES = 5
     private const val UNKNOWN_CODE = 0
@@ -244,6 +246,21 @@ object TypingRecorder {
     fun countWords(context: Context): Int = try {
         file(context).useLines { lines -> lines.count { it.startsWith("{\"t\"") } }
     } catch (_: Exception) { 0 }
+
+    /** Hands over the newest lines, after the layout they were typed on. Waits for the file, so not for the main thread. */
+    fun <T> readNewest(context: Context, bytes: Long = NEWEST_BYTES, use: (Sequence<String>) -> T): T? = writer.submit(Callable {
+        val file = file(context).takeIf { it.exists() } ?: return@Callable null
+        var toSkip = file.length() - bytes
+        var layout: String? = null
+        file.useLines { lines ->
+            use(lines.flatMap { line ->
+                if (toSkip <= 0) return@flatMap listOfNotNull(layout, line).also { layout = null }
+                toSkip -= line.length + 1
+                if (line.startsWith("{\"day\"")) layout = line
+                emptyList()
+            })
+        }
+    }).get()
 
     fun export(context: Context, out: OutputStream) {
         writer.submit { file(context).takeIf { it.exists() }?.inputStream()?.use { it.copyTo(out) } }.get()
