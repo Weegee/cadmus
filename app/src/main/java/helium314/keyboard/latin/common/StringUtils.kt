@@ -184,14 +184,21 @@ fun stepsToCharCount(text: CharSequence, steps: Int, iterator: CompatBreakIterat
     if (steps == 0) return 0
     iterator.text = text
     if (steps > 0) {
-        repeat(steps) { iterator.next() }
-        return if (iterator.current() == -1) text.length
-        else iterator.current()
+        var position = 0
+        repeat(steps) {
+            if (position >= text.length) return text.length // iterators may throw when asked to go further
+            position = iterator.following(position)
+            if (position == -1) return text.length
+        }
+        return position
     } else {
-        iterator.last()
-        repeat(-steps) { iterator.previous() }
-        return if (iterator.current() == -1) -text.length
-        else iterator.current() - text.length
+        var position = text.length
+        repeat(-steps) {
+            if (position <= 0) return -text.length
+            position = iterator.preceding(position)
+            if (position == -1) return -text.length
+        }
+        return position - text.length
     }
 }
 

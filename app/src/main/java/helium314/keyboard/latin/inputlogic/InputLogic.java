@@ -2542,6 +2542,7 @@ public final class InputLogic {
         // and use KeyEvent.KEYCODE_PASTE otherwise except for apps that are known to ignore it
         String primaryClip = mLatinIME.getClipboardHistoryManager().getPrimaryClipIfText();
         if (primaryClip != null) {
+            finishInput(); // otherwise the text would replace the word at the cursor
             mConnection.commitText(primaryClip, 1);
             return;
         }

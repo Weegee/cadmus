@@ -28,6 +28,7 @@ import android.view.inputmethod.InputMethodSubtype;
 
 import helium314.keyboard.accessibility.AccessibilityUtils;
 import helium314.keyboard.cadmus.TypingRecorder;
+import helium314.keyboard.compat.IsLockedCompatKt;
 import helium314.keyboard.compat.ConfigurationCompatKt;
 import helium314.keyboard.compat.EditorInfoCompatUtils;
 import helium314.keyboard.compat.ImeCompat;
@@ -766,7 +767,10 @@ public class LatinIME extends InputMethodService implements
         boolean isDifferentTextField = !restarting || inputTypeChanged;
 
         // we want to reload the settings before calling updateKeyboardTheme, because updateKeyboardTheme reads SettingsValues.mToolbarMode
-        if (isDifferentTextField || !currentSettingsValues.hasSameOrientation(getResources().getConfiguration())) {
+        // The lock state is part of the settings too: without a reload the toolbar stays hidden and incognito mode on
+        // when the same text field gets the focus again after unlocking.
+        boolean lockStateChanged = currentSettingsValues.mIsLocked != IsLockedCompatKt.isDeviceLocked(this);
+        if (isDifferentTextField || lockStateChanged || !currentSettingsValues.hasSameOrientation(getResources().getConfiguration())) {
             loadSettings();
             if (hasSuggestionStripView())
                 mSuggestionStripView.updateVoiceKey();

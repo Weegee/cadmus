@@ -632,6 +632,19 @@ class SuggestTest {
         suggest.setAutoCorrectionThreshold(Settings.getValues().mAutoCorrectionThreshold)
     }
 
+    @Test fun `word from the personal dictionary is never corrected`() {
+        val typed = SuggestedWordInfo("bot", "", 200000, KIND_FLAG_APPROPRIATE_FOR_AUTO_CORRECTION, TestDict(Locale.ENGLISH, Dictionary.TYPE_USER), 0, 0)
+        val result = shouldBeAutoCorrected(
+            "bot",
+            listOf(suggestion("not", 2500000, Locale.ENGLISH), typed),
+            suggestion("not", 250, Locale.ENGLISH),
+            null,
+            Locale.ENGLISH,
+            confidenceVeryAggressive
+        )
+        assert(!result.last())
+    }
+
     private fun shouldBeAutoCorrected(word: String, // typed word
                               suggestions: List<SuggestedWordInfo>, // suggestions ordered by score, including suggestion for typed word if in dictionary
                               firstSuggestionForEmpty: SuggestedWordInfo?, // first suggestion if typed word would be empty (null if none)
@@ -710,7 +723,7 @@ class ShadowFacilitator {
     }
 }
 
-private class TestDict(locale: Locale) : Dictionary(TYPE_MAIN, locale) {
+private class TestDict(locale: Locale, type: String = TYPE_MAIN) : Dictionary(type, locale) {
     override fun getSuggestions(
         composedData: ComposedData?,
         ngramContext: NgramContext?,

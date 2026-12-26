@@ -250,7 +250,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         if (steps == 0) return false
         val moveSteps: Int
         if (steps < 0) {
-            val text = connection.getTextBeforeCursor(-steps * 4, 0) ?: return false
+            val text = connection.getTextBeforeCursor(-steps * 4 + LONGEST_GRAPHEME, 0) ?: return false
             moveSteps = stepsToCharCount(text, steps, CompatBreakIterator.graphemeInstance)
             if (moveSteps == 0) {
                 // some apps don't return any text via input connection, and the cursor can't be moved
@@ -266,7 +266,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
             }
             gestureMoveBackHaptics()
         } else {
-            val text = connection.getTextAfterCursor(steps * 4, 0) ?: return false
+            val text = connection.getTextAfterCursor(steps * 4 + LONGEST_GRAPHEME, 0) ?: return false
             moveSteps = stepsToCharCount(text, steps, CompatBreakIterator.graphemeInstance)
             if (moveSteps == 0) {
                 // some apps don't return any text via input connection, and the cursor can't be moved
@@ -423,6 +423,9 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
     }
 
     companion object {
+        /** some emojis consist of several others and many chars */
+        private const val LONGEST_GRAPHEME = 40
+
         private enum class MetaPressState {
             UNSET, // default state, not active
             SET, // enabled without onPressKey (e.g. in popup)
