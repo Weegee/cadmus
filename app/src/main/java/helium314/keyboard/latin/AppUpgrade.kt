@@ -34,6 +34,14 @@ private object AppUpgrade {
             }
         }
         upgradeToolbarPrefs(prefs)
+        // HeliBoard 4.2 and Cadmus 0.2.0 knew only on and off for deleting with a swipe
+        if (prefs.contains("delete_swipe")) {
+            val enabled = prefs.getBoolean("delete_swipe", true)
+            prefs.edit {
+                putInt(Settings.PREF_DELETE_SWIPE, if (enabled) 1 else 0)
+                remove("delete_swipe")
+            }
+        }
         LayoutUtilsCustom.onLayoutFileChanged() // just to be sure
         prefs.edit { putInt(Settings.PREF_VERSION_CODE, BuildConfig.VERSION_CODE) }
     }

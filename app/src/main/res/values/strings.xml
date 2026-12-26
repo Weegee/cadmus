@@ -90,10 +90,6 @@
     <string name="settings_system_default">System default</string>
     <!-- The text that represents an unlimited delay -->
     <string name="settings_no_limit">No limit</string>
-    <!-- Option name for enabling or disabling the use of names of people in Contacts for suggestion and correction -->
-    <string name="use_contacts_dict">Look up contact names</string>
-    <!-- Description for option enabling or disabling the use of names of people in Contacts for suggestion and correction -->
-    <string name="use_contacts_dict_summary">Use names from Contacts for suggestions and corrections</string>
     <!-- Option name for enabling or disabling the use of installed app names for suggestion and correction -->
     <string name="use_apps_dict">Look up app names</string>
     <!-- Description for option enabling or disabling the use of installed app names for suggestion and correction -->
@@ -224,6 +220,10 @@
     <string name="delete_swipe">Delete swipe</string>
     <!-- Description for "delete_swipe" option. -->
     <string name="delete_swipe_summary">Perform a swipe from the delete key to select and remove bigger portions of text at once</string>
+    <!-- "delete_swipe" option to delete letters by swiping. -->
+    <string name="delete_swipe_letters">Letters</string>
+    <!-- "delete_swipe" option to delete entire words by swiping. -->
+    <string name="delete_swipe_words">Words</string>
     <!-- Preferences item and dialog title for backup and restore -->
     <string name="backup_restore_title">Backup and restore</string>
     <!-- Message for backup and restore dialog -->

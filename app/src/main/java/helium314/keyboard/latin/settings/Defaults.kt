@@ -103,7 +103,7 @@ object Defaults {
     val PREF_SPACE_HORIZONTAL_SWIPE = KeyboardActionListener.SwipeAction.MOVE_CURSOR.name
     @JvmField
     val PREF_SPACE_VERTICAL_SWIPE = KeyboardActionListener.SwipeAction.MOVE_CURSOR.name
-    const val PREF_DELETE_SWIPE = true
+    const val PREF_DELETE_SWIPE = 1
     const val PREF_AUTOSPACE_AFTER_PUNCTUATION = true
     const val PREF_AUTOSPACE_AFTER_SUGGESTION = true
     const val PREF_AUTOSPACE_AFTER_GESTURE_TYPING = true
@@ -132,7 +132,6 @@ object Defaults {
     const val PREF_GESTURE_SPACE_AWARE = false
     const val PREF_GESTURE_FAST_TYPING_COOLDOWN = 500
     const val PREF_GESTURE_TRAIL_FADEOUT_DURATION = 800
-    const val PREF_USE_CONTACTS = false
     const val PREF_USE_APPS = true
     const val PREFS_LONG_PRESS_SYMBOLS_FOR_NUMPAD = false
     @SuppressLint("RtlHardcoded")

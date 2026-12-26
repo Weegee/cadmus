@@ -2,7 +2,6 @@
 package helium314.keyboard.latin
 
 import android.content.Context
-import android.util.LruCache
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.emoji.SupportedEmojis
@@ -12,7 +11,9 @@ import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.dictionary.DictionaryStats
 import helium314.keyboard.latin.makedict.WordProperty
 import helium314.keyboard.latin.settings.SettingsValuesForSuggestion
-import helium314.keyboard.latin.utils.SuggestionResults
+import helium314.keyboard.latin.suggestions.Suggest
+import helium314.keyboard.latin.suggestions.SuggestedWords
+import helium314.keyboard.latin.suggestions.SuggestionResults
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
@@ -28,18 +29,13 @@ class SingleDictionaryFacilitator @JvmOverloads constructor(
      * Other suggestion fields of combined matches are taken from the highest-score one.
      */
     fun getSuggestions(words: List<String>): SuggestionResults {
-        val suggestionResults = SuggestionResults(capacity, false, false)
+        val suggestionResults = SuggestionResults(SuggestedWords.MAX_SUGGESTIONS, NgramContext.EMPTY_PREV_WORDS_INFO, false)
         words.flatMap { word -> getSuggestions(word).distinctBy { it.word } } // Filter out duplicate results per word
             .groupBy { it.word }
             .forEach { (_, results) ->
-                val info = results.maxBy { it.mScore }
-                val score = (results.sumOf { it.mScore.toLong() - Int.MIN_VALUE } / words.size + Int.MIN_VALUE).toInt()
-                suggestionResults.add(
-                    SuggestedWords.SuggestedWordInfo(
-                        info.word, info.mPrevWordsContext, score, info.mKindAndFlags,
-                        info.mSourceDict, info.mIndexOfTouchPointOfSecondWord, info.mAutoCommitFirstWordConfidence
-                    )
-                )
+                val info = results.maxBy { it.score }
+                val score = (results.sumOf { it.score.toLong() - Int.MIN_VALUE } / words.size + Int.MIN_VALUE).toInt()
+                suggestionResults.add(info.copy(score = score))
             }
         return suggestionResults
     }
@@ -51,26 +47,23 @@ class SingleDictionaryFacilitator @JvmOverloads constructor(
             NgramContext.getEmptyPrevWordsContext(0),
             KeyboardSwitcher.getInstance().keyboard!!, // looks like actual keyboard doesn't matter (composed data doesn't contain coordinates)
             SettingsValuesForSuggestion(false, false),
-            Suggest.SESSION_ID_TYPING, SuggestedWords.INPUT_STYLE_TYPING
+            Suggest.SESSION_ID_TYPING, InputStyle.TYPING
         )
         return suggestionResults
     }
 
     override fun getSuggestionResults(
         composedData: ComposedData, ngramContext: NgramContext, keyboard: Keyboard,
-        settingsValuesForSuggestion: SettingsValuesForSuggestion, sessionId: Int, inputStyle: Int
+        settingsValuesForSuggestion: SettingsValuesForSuggestion, sessionId: Int, inputStyle: InputStyle
     ): SuggestionResults {
-        val suggestionResults = SuggestionResults(
-            capacity, ngramContext.isBeginningOfSentenceContext,
-            false
-        )
+        val suggestionResults = SuggestionResults(SuggestedWords.MAX_SUGGESTIONS, ngramContext, false)
         suggestionResults.addAll(
             dict.getSuggestions(composedData, ngramContext, keyboard.proximityInfo.nativeProximityInfo,
                 settingsValuesForSuggestion, sessionId, 1f,
                 floatArrayOf(Dictionary.NOT_A_WEIGHT_OF_LANG_MODEL_VS_SPATIAL_MODEL)
             )?.filter { !SupportedEmojis.isUnsupported(it.word) }
                 // the same word from several dictionaries counts once, with its best score
-                ?.sortedByDescending { it.mScore }?.distinctBy { it.word }
+                ?.sortedByDescending { it.score }?.distinctBy { it.word }
         )
         return suggestionResults
     }
@@ -78,10 +71,6 @@ class SingleDictionaryFacilitator @JvmOverloads constructor(
     fun getWordProperty(word: String): WordProperty? = dict.getWordProperty(word, false)
 
     // ------------ dummy functionality ----------------
-
-    override fun setValidSpellingWordReadCache(cache: LruCache<String, Boolean>) {}
-
-    override fun setValidSpellingWordWriteCache(cache: LruCache<String, Boolean>) {}
 
     override fun isForLocale(locale: Locale?): Boolean = locale == dict.mLocale
 
@@ -101,11 +90,11 @@ class SingleDictionaryFacilitator @JvmOverloads constructor(
 
     override fun getCurrentLocale(): Locale = mainLocale
 
-    override fun usesSameSettings(locales: List<Locale>, contacts: Boolean, apps: Boolean, personalization: Boolean): Boolean {
+    override fun usesSameSettings(locales: List<Locale>, apps: Boolean, personalization: Boolean): Boolean {
         return locales.singleOrNull() == mainLocale
     }
 
-    override fun resetDictionaries(context: Context, newLocale: Locale, useContactsDict: Boolean, useAppsDict: Boolean,
+    override fun resetDictionaries(context: Context, newLocale: Locale, useAppsDict: Boolean,
                                    usePersonalizedDicts: Boolean, forceReloadMainDictionary: Boolean, dictNamePrefix: String, listener: DictionaryInitializationListener?
     ) { }
 
@@ -135,8 +124,6 @@ class SingleDictionaryFacilitator @JvmOverloads constructor(
     override fun clearUserHistoryDictionary(context: Context) {}
 
     override fun localesAndConfidences(): String? = null
-
-    override fun dumpDictionaryForDebug(dictName: String) {}
 
     override fun getDictionaryStats(context: Context): List<DictionaryStats> = emptyList()
 

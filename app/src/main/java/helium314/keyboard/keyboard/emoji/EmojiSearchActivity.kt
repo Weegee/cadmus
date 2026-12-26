@@ -99,7 +99,6 @@ import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.common.splitOnWhitespace
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.CloseIcon
-import helium314.keyboard.latin.utils.DictionaryInfoUtils
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.ResourceUtils
 import helium314.keyboard.latin.utils.SearchIcon
@@ -407,6 +406,12 @@ class EmojiSearchActivity : ComponentActivity() {
                 dictionaryFacilitator?.closeDictionaries()
                 dictionaryFacilitator = EmojiDictionaries.open(locale, context)
             }
+        }
+
+        @JvmStatic
+        fun createEmojiDictFacilitatorForCurrentSettings(context: Context): SingleDictionaryFacilitator? {
+            val dict = DictionaryFactory.createEmojiDictionaryCollection(context, RichInputMethodManager.getInstance().currentSubtype.locale, Settings.getValues().mSecondaryLocales)
+            return if (dict == null) null else SingleDictionaryFacilitator(dict)
         }
     }
 }
