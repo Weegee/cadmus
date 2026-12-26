@@ -20,6 +20,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLog
 import java.io.ByteArrayOutputStream
 import java.util.Locale
 import kotlin.test.BeforeTest
@@ -33,6 +34,7 @@ class TypingRecorderTest {
     private lateinit var ime: Context
 
     @BeforeTest fun start() {
+        ShadowLog.stream = System.out
         val service = Robolectric.setupService(LatinIME::class.java)
         ime = service
         KeyboardSwitcher.getInstance().onCreateInputView(service, false)
@@ -147,6 +149,8 @@ class TypingRecorderTest {
         commit("hallo")
         record(true, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
         commit("geheim")
+        record(true, InputType.TYPE_CLASS_NUMBER)
+        tap("1234 "); commit("1234")
         record(true)
         commit("name@example.org")
         ime.prefs().edit { putBoolean(Settings.PREF_ALWAYS_INCOGNITO_MODE, true) }

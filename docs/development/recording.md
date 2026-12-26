@@ -14,4 +14,8 @@
 
 `view` names the view if it was not the letters. All positions are pixels of the keyboard.
 
-Never recorded: password fields, incognito mode, fields that forbid learning, words with anything but letters, digits, apostrophe and hyphen. Changing field drops touches that are not part of a finished word.
+Never recorded: password, number, phone and date fields, incognito mode, fields that forbid learning, words with anything but letters, digits, apostrophe and hyphen. Changing field drops touches that are not part of a finished word.
+
+## Why these fields
+
+Research of 2026-12-26. Gboard learned the offset per key from the 800 newest taps in unchanged words, with a small gain (German: 1.1 % fewer changed words). So the touch, the intended key and what became of the word matter most. For the size of the finger and the pauses nobody has published a gain; they are kept to measure it here. Pressure is left out: many phones report a constant.

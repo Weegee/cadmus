@@ -2,6 +2,7 @@
 package helium314.keyboard.cadmus
 
 import android.content.Context
+import android.text.InputType
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
@@ -57,6 +58,8 @@ object TypingRecorder {
 
     private fun isAllowed(settings: SettingsValues?) = settings != null && settings.mRecordTyping
         && !settings.mIncognitoModeEnabled && !settings.mInputAttributes.mIsPasswordField
+        // number, phone and date fields hold codes and card numbers, and cannot say that they forbid learning
+        && settings.mInputAttributes.mInputType and InputType.TYPE_MASK_CLASS == InputType.TYPE_CLASS_TEXT
 
     fun isPlainWord(word: String) = word.isNotEmpty() && word.length <= 48
         && word.all { it.isLetterOrDigit() || it == '\'' || it == '’' || it == '-' } && word.any { it.isLetterOrDigit() }
