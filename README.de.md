@@ -1,0 +1,22 @@
+# Cadmus
+
+Eine schlanke Android-Tastatur für Deutsch und Englisch, die lernt, wie du tippst. Alles bleibt auf deinem Telefon: Die App hat keine Internetberechtigung.
+
+- Zehn breite Spalten, Umlaute durch langes Drücken und durch die Korrektur
+- Farben wie in Android eingestellt (Material You), hell und dunkel
+- Verlauf der Zwischenablage, Ziffernblock, Emoji-Suche, Cursor über die Leertaste
+- Auf Wunsch eine Aufzeichnung deines Tippens, nur auf deinem Telefon, aus der die nächsten Versionen lernen
+
+## Installieren
+
+`https://github.com/Weegee/cadmus` in [Obtainium](https://github.com/ImranR98/Obtainium) hinzufügen oder die APK aus den [Releases](https://github.com/Weegee/cadmus/releases) laden. Nötig ist ein Telefon mit 64-Bit-ARM. Dann Cadmus öffnen und den drei Schritten folgen.
+
+## Stand
+
+0.1.0 zeichnet auf, lernt aber noch nicht. Das Lernen folgt schrittweise und wird an HeliBoard gemessen.
+
+## Herkunft
+
+Cadmus ist ein Fork von [HeliBoard](https://github.com/HeliBorg/HeliBoard) 4.2, das auf OpenBoard und dem Android Open Source Project aufbaut. Der größte Teil des Codes stammt von dort. Probleme mit Cadmus bitte hier melden, nicht bei HeliBoard.
+
+Lizenz: GPL-3.0, siehe [LICENSE](LICENSE). Teile stehen unter [Apache 2.0](LICENSE-Apache-2.0) und [CC BY-SA 4.0](LICENSE-CC-BY-SA-4.0).
