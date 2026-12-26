@@ -115,9 +115,9 @@
     <!-- Description for override app flag to not show suggestions -->
     <string name="prefs_always_show_suggestions_summary">Also where the app does not want suggestions. A few apps then behave oddly</string>
     <!-- Option to not override the above flags for InputType.WEB_EDIT_TEXT -->
-    <string name="prefs_always_show_suggestions_except_web_text">Don’t always show suggestions for web edit fields</string>
+    <string name="prefs_always_show_suggestions_except_web_text">Except on websites</string>
     <!-- Description for prefs_always_show_suggestions_except_web_text -->
-    <string name="prefs_always_show_suggestions_except_web_text_summary">Web edit fields (mostly found in browsers) are a very common cause for issues with the always show suggestions setting</string>
+    <string name="prefs_always_show_suggestions_except_web_text_summary">Text fields of websites often cause trouble with it</string>
     <!-- Option to block potentially offensive words to be shown -->
     <string name="prefs_block_potentially_offensive_title">Block offensive words</string>
     <!-- Option to enable auto correction -->
@@ -258,13 +258,13 @@
     <!-- Preferences item for showing popup keys in long-press popup -->
     <string name="show_popup_keys_title">More accented letters</string>
     <!-- Option for showing only letters defined in the current language file in long-press popup -->
-    <string name="show_popup_keys_normal">Show variants defined in keyboard languages</string>
+    <string name="show_popup_keys_normal">Only those of your languages</string>
     <!-- Option for showing letters common in foreign word (previous default in many language files) -->
-    <string name="show_popup_keys_main">Add very common variants (default)</string>
+    <string name="show_popup_keys_main">Very common ones too (default)</string>
     <!-- Option for showing letters defined in at least two locales -->
-    <string name="show_popup_keys_more">Add common variants</string>
+    <string name="show_popup_keys_more">Common ones too</string>
     <!-- Option for showing letters defined in any locale -->
-    <string name="show_popup_keys_all">Add all available variants</string>
+    <string name="show_popup_keys_all">All</string>
     <!-- Preferences item for enabling URL detection -->
     <string name="url_detection_title">Recognize web addresses</string>
     <!-- Description for "url_detection_title" option. -->
@@ -308,9 +308,9 @@
     <!-- Title of the setting to set the toolbar mode -->
     <string name="toolbar_mode">What is above the keys</string>
     <!-- Option to set the toolbar mode to show an expandable toolbar -->
-    <string name="toolbar_mode_expandable" tools:keep="@string/toolbar_mode_expandable">Toolbar keys and suggestions</string>
+    <string name="toolbar_mode_expandable" tools:keep="@string/toolbar_mode_expandable">Buttons and suggestions</string>
     <!-- Option to set the toolbar mode to show the toolbar keys only -->
-    <string name="toolbar_mode_toolbar_keys" tools:keep="@string/toolbar_mode_toolbar_keys">Toolbar keys only</string>
+    <string name="toolbar_mode_toolbar_keys" tools:keep="@string/toolbar_mode_toolbar_keys">Only buttons</string>
     <!-- Option to set the toolbar mode to show the suggestions strip only -->
     <string name="toolbar_mode_suggestion_strip" tools:keep="@string/toolbar_mode_suggestion_strip">Suggestions only</string>
     <!-- Option to set the toolbar mode to hidden -->
@@ -745,9 +745,9 @@ New dictionary:
     <!-- Settings screen title for toolbar preferences -->
     <string name="settings_screen_toolbar">Toolbar</string>
     <!-- Hidden features title -->
-    <string name="hidden_features_title">Description of hidden features</string>
+    <string name="hidden_features_title">What else Cadmus can do</string>
     <!-- Hidden features summary -->
-    <string name="hidden_features_summary">Show features that may go unnoticed</string>
+    <string name="hidden_features_summary">Handy things that are easy to miss</string>
     <!-- Title of the link to the web page inserted into messages -->
     <string name="hidden_features_text">device protected storage</string>
     <!-- Hidden features text (might get removed in the future) -->

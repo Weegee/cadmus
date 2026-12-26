@@ -14,7 +14,7 @@ Eine schlanke Android-Tastatur für Deutsch und Englisch, die lernt, wie du tipp
 
 ## Stand
 
-0.1.2 zeichnet auf, lernt aber noch nicht. Das Lernen folgt schrittweise und wird an HeliBoard gemessen.
+Im Alltag benutzbar. Cadmus lernt die Wörter, die du tippst; das Lernen aus der Aufzeichnung folgt schrittweise und wird an HeliBoard gemessen.
 
 ## Herkunft
 

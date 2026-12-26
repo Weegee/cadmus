@@ -146,7 +146,7 @@
     <string name="gnu_gpl">GNU General Public License v3.0</string>
     <string name="day_or_night_day">Tag</string>
     <string name="dictionary_file_wrong_script">Fehler: Skript ist nicht kompatibel mit dieser Tastatur</string>
-    <string name="hidden_features_title">Beschreibung ausgeblendeter Funktionen</string>
+    <string name="hidden_features_title">Was Cadmus noch kann</string>
     <string name="popup_keys_language_priority" tools:keep="@string/popup_keys_language_priority">Sprache (Priorität)</string>
     <string name="add_to_personal_dictionary">Gelernte Wörter übernehmen</string>
     <string name="customize_background_image">Hintergrundbild</string>
@@ -170,8 +170,8 @@
     <string name="theme_name_light" tools:keep="@string/theme_name_light">Hell</string>
     <string name="user_dict_add_word_button">Wort hinzufügen</string>
     <string name="select_color_suggestion">Textfarbe Wortvorschlag</string>
-    <string name="show_popup_keys_normal">In den Tastatursprachen definierte Varianten anzeigen</string>
-    <string name="show_popup_keys_more">Gemeinsame Varianten hinzufügen</string>
+    <string name="show_popup_keys_normal">Nur die deiner Sprachen</string>
+    <string name="show_popup_keys_more">Auch häufige</string>
     <string name="theme_name_user" tools:keep="@string/theme_name_user">Benutzerdefiniert</string>
     <string name="replace_dictionary">Wörterbuch ersetzen</string>
     <string name="select_color_background">Tastaturhintergrund</string>
@@ -205,7 +205,7 @@
     <string name="full_left" tools:keep="@string/full_left">Ganz links</string>
     <string name="theme_style">Stil</string>
     <string name="select_word" tools:keep="@string/select_word">Wort auswählen</string>
-    <string name="hidden_features_summary">Funktionen anzeigen, die leicht übersehen werden können</string>
+    <string name="hidden_features_summary">Praktisches, das man leicht übersieht</string>
     <string name="theme_colors_night">Farben im Dunkeln</string>
     <string name="left" tools:keep="@string/left">Links</string>
     <string name="all_colors">Alle Farben anzeigen</string>
@@ -221,7 +221,7 @@
     <string name="url_detection_title">Webadressen erkennen</string>
     <string name="theme_name_violette" tools:keep="@string/theme_name_violette">Violett</string>
     <string name="full_right" tools:keep="@string/full_right">Ganz rechts</string>
-    <string name="show_popup_keys_all">Alle verfügbaren Varianten hinzufügen</string>
+    <string name="show_popup_keys_all">Alle</string>
     <string name="more_autocorrect">In jedem Feld korrigieren</string>
     <string name="split_spacer_scale">Lücke in der Mitte</string>
     <string name="user_dict_settings_add_weight_value">Gewichtung:</string>
@@ -303,7 +303,7 @@
     <string name="after_clip">Buchstaben nach dem Einfügen aus der Zwischenablage</string>
     <string name="after_emoji">Buchstaben nach einem Emoji</string>
     <string name="space_swipe_toggle_numpad_entry">Ziffernblock umschalten</string>
-    <string name="show_popup_keys_main">Sehr häufige Varianten hinzufügen (Standard)</string>
+    <string name="show_popup_keys_main">Auch sehr häufige (Standard)</string>
     <string name="remove_redundant_popups">Keine doppelten Tasten</string>
     <string name="remove_redundant_popups_summary">Langer Druck lässt weg, was schon auf der Tastatur steht</string>
     <string name="gesture_floating_preview_static">Wort beim Wischen zeigen</string>
@@ -357,9 +357,9 @@
     <string name="custom_subtype">Benutzerdefinierter Subtyp</string>
     <string name="show_tld_popup_keys">Endungen wie .de auf dem Punkt</string>
     <string name="show_tld_popup_keys_summary">In Feldern für Web- und E-Mail-Adressen</string>
-    <string name="prefs_always_show_suggestions_except_web_text">Nicht immer Vorschläge für Web-Editierfelder anzeigen</string>
+    <string name="prefs_always_show_suggestions_except_web_text">Außer auf Webseiten</string>
     <string name="layout_number_row_basic" tools:keep="@string/layout_number_row_basic">Zahlenreihe (Basis)</string>
-    <string name="prefs_always_show_suggestions_except_web_text_summary">Web-Eingabefelder (meist in Browsern) sind eine häufige Ursache für Probleme mit der Einstellung „Immer Vorschläge anzeigen“</string>
+    <string name="prefs_always_show_suggestions_except_web_text_summary">Textfelder von Webseiten machen damit oft Probleme</string>
     <string name="after_numpad_and_space">Buchstaben nach Ziffer und Leertaste</string>
     <string name="settings_category_space">Leertaste</string>
     <string name="autospace_after_gesture_typing">Leerzeichen nach einem gewischten Wort</string>
@@ -376,8 +376,8 @@
     <string name="use_apps_dict_summary">Für Vorschläge und Korrekturen</string>
     <string name="prefs_emoji_skin_tone">Hautton</string>
     <string name="prefs_emoji_skin_tone_neutral">Neutral</string>
-    <string name="toolbar_mode_expandable">Symbolleisten-Tasten und Vorschläge</string>
-    <string name="toolbar_mode_toolbar_keys">Nur Symbolleisten-Tasten</string>
+    <string name="toolbar_mode_expandable">Knöpfe und Vorschläge</string>
+    <string name="toolbar_mode_toolbar_keys">Nur Knöpfe</string>
     <string name="popup_order_and_hint_source">Popup-Tasten-Reihenfolge und Vorschlagsquelle</string>
     <string name="toolbar_mode_hidden">Ausgeblendet</string>
     <string name="toolbar_hiding_global">Auch bei Zwischenablage und Emojis ausblenden</string>

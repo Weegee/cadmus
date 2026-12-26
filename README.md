@@ -16,7 +16,7 @@ Check the signature with `apksigner verify --print-certs`; the SHA-256 of the ce
 
 ## State
 
-0.1.2 records, it does not learn yet. Learning comes next, step by step and measured against HeliBoard.
+Usable every day. Cadmus learns the words you type; learning from the recording comes next, step by step and measured against HeliBoard.
 
 ## Credits
 
