@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.view.View
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.internal.KeyboardElement
+import helium314.keyboard.keyboard.internal.LayoutDirective
 import helium314.keyboard.latin.LatinIME
 import org.junit.Assume.assumeTrue
 import org.junit.runner.RunWith
@@ -68,7 +69,7 @@ class KeyboardPictureTest {
 
     @Test fun noViewKeyBesideSpaceInSymbols() {
         val (switcher, _) = start(PORTRAIT)
-        switcher.setSymbolsKeyboard()
+        switcher.toggleLayout(LayoutDirective.Utility.SYMBOLS, 0, null)
         assertEquals(KeyboardElement.SYMBOLS, switcher.keyboard!!.mId.element)
         assertEquals(listOf<String?>(",", "."), besideSpace(switcher))
     }
@@ -78,9 +79,9 @@ class KeyboardPictureTest {
         for ((name, qualifiers) in listOf("light" to PORTRAIT, "dark" to PORTRAIT.replace("notnight", "night"), "landscape" to LANDSCAPE)) {
             val (switcher, view) = start(qualifiers)
             draw(view, "letters-$name")
-            switcher.setSymbolsKeyboard(); draw(view, "symbols-$name")
-            switcher.setSymbolsShiftedKeyboard(); draw(view, "more-symbols-$name")
-            switcher.setNumpadKeyboard(); draw(view, "numpad-$name")
+            switcher.toggleLayout(LayoutDirective.Utility.SYMBOLS, 0, null); draw(view, "symbols-$name")
+            switcher.toggleLayout(LayoutDirective.Utility.SYMBOLS_SHIFTED, 0, null); draw(view, "more-symbols-$name")
+            switcher.toggleLayout(LayoutDirective.Utility.NUMPAD, 0, null); draw(view, "numpad-$name")
         }
     }
 
