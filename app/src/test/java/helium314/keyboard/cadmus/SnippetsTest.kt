@@ -2,7 +2,7 @@
 package helium314.keyboard.cadmus
 
 import helium314.keyboard.latin.dictionary.Dictionary
-import helium314.keyboard.latin.suggestions.InputStyle
+import helium314.keyboard.latin.InputStyle
 import helium314.keyboard.latin.suggestions.SuggestedWordInfo
 import helium314.keyboard.latin.suggestions.SuggestedWords
 import helium314.keyboard.latin.utils.TextAtCursor
@@ -49,7 +49,7 @@ class SnippetsTest {
     }
 
     @Test fun `comes first without a typed word`() {
-        val result = Snippets.addTo(SuggestedWords.getEmptyInstance(), find("2x")!!)
+        val result = Snippets.addTo(SuggestedWords.emptyInstance, find("2x")!!)
         assertEquals(0, Snippets.indexIn(result))
     }
 }

@@ -8,6 +8,7 @@ import android.view.inputmethod.InputMethodSubtype
 import androidx.core.util.forEach
 import androidx.core.view.inputmethod.EditorInfoCompat
 import androidx.core.view.inputmethod.InputContentInfoCompat
+import helium314.keyboard.cadmus.SelectionMode
 import helium314.keyboard.compat.CompatBreakIterator
 import helium314.keyboard.event.Event
 import helium314.keyboard.event.HapticEvent
@@ -62,18 +63,25 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
                 settings.toggleAlwaysIncognitoMode()
                 return
             }
+            KeyCode.SELECTION_MODE -> return SelectionMode.toggle()
         }
         if (Settings.getValues().mIsLocked && KeyCode.isIsBlockedWhenLocked(primaryCode))
             return
         val mkv = keyboardSwitcher.mainKeyboardView
 
-        val event = Event.createSoftwareKeypressEvent(primaryCode, metaState,
+        val event = Event.createSoftwareKeypressEvent(primaryCode, metaState or SelectionMode.metaState(primaryCode, isShiftedByHand()),
             mkv?.getKeyX(x) ?: Constants.NOT_A_COORDINATE, mkv?.getKeyY(y) ?: Constants.NOT_A_COORDINATE, isKeyRepeat)
         latinIME.onEvent(event)
         metaAfterCodeInput(primaryCode)
+        SelectionMode.afterCode(primaryCode)
     }
 
-    override fun onTextInput(text: String?) = latinIME.onTextInput(text)
+    private fun isShiftedByHand() = keyboardSwitcher.keyboard?.mId?.element == KeyboardElement.ALPHABET_MANUAL_SHIFTED
+
+    override fun onTextInput(text: String?) {
+        SelectionMode.end()
+        latinIME.onTextInput(text)
+    }
 
     override fun onContent(content: InputContentInfoCompat) {
         val editorInfo = latinIME.currentInputEditorInfo
@@ -85,7 +93,10 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         }
     }
 
-    override fun onStartBatchInput() = latinIME.onStartBatchInput()
+    override fun onStartBatchInput() {
+        SelectionMode.end()
+        latinIME.onStartBatchInput()
+    }
 
     override fun onUpdateBatchInput(batchPointers: InputPointers?) = latinIME.onUpdateBatchInput(batchPointers)
 
@@ -248,6 +259,14 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
 
     private fun onMoveCursorHorizontally(steps: Int): Boolean {
         if (steps == 0) return false
+        if (SelectionMode.isOn) {
+            repeat(abs(steps)) {
+                onCodeInput(if (steps < 0) KeyCode.ARROW_LEFT else KeyCode.ARROW_RIGHT,
+                    Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
+            }
+            if (steps < 0) gestureMoveBackHaptics() else gestureMoveForwardHaptics()
+            return true
+        }
         val moveSteps: Int
         if (steps < 0) {
             val text = connection.getTextBeforeCursor(-steps * 4 + LONGEST_GRAPHEME, 0) ?: return false

@@ -27,6 +27,7 @@ import android.view.inputmethod.InlineSuggestionsResponse;
 import android.view.inputmethod.InputMethodSubtype;
 
 import helium314.keyboard.accessibility.AccessibilityUtils;
+import helium314.keyboard.cadmus.SelectionMode;
 import helium314.keyboard.cadmus.TypingRecorder;
 import helium314.keyboard.compat.IsLockedCompatKt;
 import helium314.keyboard.compat.ConfigurationCompatKt;
@@ -735,6 +736,7 @@ public class LatinIME extends InputMethodService implements
 
     private void onStartInputInternal(EditorInfo editorInfo, boolean restarting) {
         if (!restarting) TypingRecorder.INSTANCE.onNewField();
+        if (!restarting) SelectionMode.end();
         super.onStartInput(editorInfo, restarting);
 
         RichInputMethodSubtype subtypeForApp = editorInfo == null

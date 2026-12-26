@@ -8,7 +8,7 @@
   ],
   [
     { "label": "left", "width": 0.2 },
-    { "label": "select_word", "type": "function", "width": 0.2, "popup": { "main": { "label": "select_all" } } },
+    { "label": "selection_mode", "type": "function", "width": 0.2, "popup": { "main": { "label": "select_word" }, "relevant": [ { "label": "select_all" } ] } },
     { "label": "right", "width": 0.2 }
   ],
   [

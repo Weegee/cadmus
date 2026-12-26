@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="cadmus_category">Learning</string>
     <string name="cadmus_record_typing">Record my typing for learning</string>
     <string name="cadmus_record_typing_summary">Keeps your touches, swipes, corrections and the finished words on this phone. Not in password fields and not in incognito mode. A later version learns from them.</string>
@@ -39,4 +39,6 @@
     <string name="cadmus_snippet_text">Text</string>
     <string name="cadmus_shortcut_has_space">A shortcut has no spaces</string>
     <string name="cadmus_shortcut_exists">This shortcut is already in use</string>
+    <!-- named after the toolbar key -->
+    <string name="selection_mode" tools:keep="@string/selection_mode">Select text</string>
 </resources>

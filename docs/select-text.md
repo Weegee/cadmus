@@ -1,0 +1,8 @@
+# Select text with the keyboard
+
+**Once:** tap Shift, then the cursor keys in the toolbar. Each tap selects one more character. Hold the key to go on.
+
+**Longer:** switch on **Toolbar > Toolbar keys > Select text**. Tap that key, then use any cursor key or swipe on the space bar.
+Copying, deleting or typing ends it, and so does another tap on the key.
+
+The cursor pad has the same key in its middle. Hold it to select a word or everything.
