@@ -185,7 +185,7 @@ private class TourView(
         canvas.save()
         canvas.clipOutPath(holes)
         canvas.drawColor(0x99000000.toInt())
-        line.strokeWidth = 9 * density
+        line.strokeWidth = (if (steps[at] == Tour.Step.SWIPE) 9 else 5) * density
         canvas.drawPath(trail, line)
         canvas.restore()
         line.strokeWidth = 3 * density
@@ -200,8 +200,8 @@ private class TourView(
             keys.distinct()
         }
         Tour.Step.CURSOR -> listOfNotNull(boundsOf(Constants.CODE_SPACE)?.also { key ->
-            arrow(key.left - 8 * density, key.centerY(), -1f, 0f)
-            arrow(key.right + 8 * density, key.centerY(), 1f, 0f)
+            arrow(key.left - 16 * density, key.centerY(), -1f, 0f)
+            arrow(key.right + 16 * density, key.centerY(), 1f, 0f)
         })
         Tour.Step.HOLD -> listOfNotNull(boundsOf(KeyCode.DELETE),
             inputView.findViewById<View>(R.id.suggestions_strip)?.takeIf { it.isShown && it.width > 0 }?.let { boundsOf(it) })
