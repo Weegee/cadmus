@@ -14,7 +14,8 @@ import kotlin.test.assertNull
 class SnippetsTest {
     private val snippets = mapOf("mfg" to "Mit freundlichen Grüßen\nKim", "adr2" to "Musterweg 2", "2x" to "zweimal")
 
-    private fun find(before: String, after: String = "") = Snippets.find(snippets, TextAtCursor(before, after))
+    private fun find(before: String, after: String = "", composing: String = "") =
+        Snippets.find(snippets, TextAtCursor(before, after), composing)
 
     @Test fun `finds the shortcut before the cursor`() {
         assertEquals("Mit freundlichen Grüßen\nKim", find("mfg")?.word)
@@ -34,6 +35,14 @@ class SnippetsTest {
         assertNull(find("mfg", "x"))
         assertNull(find("mfg "))
         assertNull(find(""))
+    }
+
+    @Test fun `the word being typed counts when the text field is behind`() {
+        assertEquals("mfg", find("Bis bald mf", composing = "mfg")?.wordToReplace)
+        assertEquals("mfg", Snippets.find(snippets, null, "mfg")?.wordToReplace)
+        assertNull(find("mfg", composing = "mfgs"))
+        assertNull(find("1mf", composing = "mfg"))
+        assertEquals("adr2", find("adr2", composing = "adr")?.wordToReplace)
     }
 
     private fun info(word: String, kind: Int) =

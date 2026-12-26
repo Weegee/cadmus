@@ -24,14 +24,19 @@ object Snippets {
     fun write(prefs: SharedPreferences, snippets: Map<String, String>) =
         prefs.edit { putString(Settings.PREF_SNIPPETS, Json.encodeToString(snippets.toSortedMap(String.CASE_INSENSITIVE_ORDER).toMap())) }
 
-    /** the text for the shortcut right before the cursor, null if there is none */
+    /**
+     * The text for the shortcut right before the cursor, null if there is none. [composing] is the word being typed: with fast
+     * keys the text field is still behind it.
+     */
     @JvmStatic
-    fun find(snippets: Map<String, String>, textAtCursor: TextAtCursor?): SuggestedWordInfo? {
-        if (snippets.isEmpty() || textAtCursor == null) return null
-        val text = textAtCursor.text
-        val cursor = textAtCursor.cursorPosition
+    fun find(snippets: Map<String, String>, textAtCursor: TextAtCursor?, composing: String): SuggestedWordInfo? {
+        if (snippets.isEmpty()) return null
+        val text = textAtCursor?.text ?: ""
+        val cursor = textAtCursor?.cursorPosition ?: 0
         if (cursor > text.length || cursor < text.length && text[cursor].isLetterOrDigit()) return null
-        val typed = text.substring(0, cursor).takeLastWhile { !it.isWhitespace() }
+        val before = text.substring(0, cursor).takeLastWhile { !it.isWhitespace() }
+        val typed = if (composing.startsWith(before)) composing.ifEmpty { before } else before
+        if (typed.isEmpty()) return null
         val snippet = snippets[typed] ?: snippets.entries.firstOrNull { it.key.equals(typed, true) }?.value ?: return null
         return SuggestedWordInfo(snippet, "", SuggestedWordInfo.MAX_SCORE, SuggestedWordInfo.KIND_SHORTCUT,
             Dictionary.DICTIONARY_SNIPPETS, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE, null)

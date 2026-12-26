@@ -1710,7 +1710,7 @@ public final class InputLogic {
         }
 
         TextAtCursor textAtCursor = mConnection.getTextAtCursor(); // get it now, because in callback we time out (thread issue with InputConnection?)
-        SuggestedWordInfo snippet = isInlineEmojiSearchAction() ? null : Snippets.find(settingsValues.mSnippets, textAtCursor);
+        SuggestedWordInfo snippet = isInlineEmojiSearchAction() ? null : Snippets.find(settingsValues.mSnippets, textAtCursor, mWordComposer.getTypedWord());
         if (!mWordComposer.isComposingWord() && !settingsValues.mBigramPredictionEnabled) {
             if (snippet == null) mSuggestionStripViewAccessor.setNeutralSuggestionStrip();
             else mSuggestionStripViewAccessor.setSuggestions(Snippets.addTo(SuggestedWords.getEmptyInstance(), snippet));
