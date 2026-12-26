@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.res.TypedArray
 import android.graphics.Paint
 import androidx.core.graphics.PaintCompat
+import helium314.keyboard.cadmus.Emoticons
 import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.KeyboardElement
 import helium314.keyboard.keyboard.KeyboardLayoutSet
@@ -112,7 +113,7 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
 
     private fun computeCategoryPageCount(category: Category): Int {
         val keyboard = layoutSet.getKeyboard(category.element)
-        return (keyboard.sortedKeys.size - 1) / computeMaxKeyCountPerPage() + 1
+        return (keyboard.sortedKeys.size - 1) / computeMaxKeyCountPerPage(category) + 1
     }
 
     // Returns a keyboard from the recycler view's adapter position.
@@ -144,12 +145,17 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
             }
 
             val keyboard = layoutSet.getKeyboard(category.element)
-            val keyCountPerPage = computeMaxKeyCountPerPage()
-            val sortedKeysPages = sortKeysGrouped(keyboard.sortedKeys, keyCountPerPage)
+            val isEmoticons = category == Category.EMOTICONS
+            val keyCountPerPage = computeMaxKeyCountPerPage(category)
+            val keys = sortKeys(keyboard.sortedKeys).let { keys ->
+                if (isEmoticons) Emoticons.inOrder(context, keys) { it.outputText } else keys
+            }
+            val sortedKeysPages = groupKeys(keys, keyCountPerPage)
             for (pageId in sortedKeysPages.indices) {
-                val tempKeyboard = DynamicGridKeyboard.ofKeyCount(prefs,
-                    layoutSet.getKeyboard(KeyboardElement.EMOJI_RECENTS),
-                    keyCountPerPage, category == Category.RECENTS, currentWidth)
+                val template = layoutSet.getKeyboard(KeyboardElement.EMOJI_RECENTS)
+                val tempKeyboard = if (isEmoticons)
+                    DynamicGridKeyboard.ofColumns(prefs, template, keyCountPerPage, currentWidth, Emoticons.COLUMNS)
+                else DynamicGridKeyboard.ofKeyCount(prefs, template, keyCountPerPage, category == Category.RECENTS, currentWidth)
                 for (emojiKey in sortedKeysPages[pageId]) {
                     if (emojiKey == null) {
                         break
@@ -162,7 +168,17 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
         }
     }
 
-    private fun computeMaxKeyCountPerPage(): Int {
+    /** the next look at the emoticons shows them in the order of their current counts */
+    fun reloadEmoticons() {
+        synchronized(categoryKeyboardMap) {
+            repeat(getCategoryPageCount(Category.EMOTICONS)) {
+                categoryKeyboardMap.remove(getCategoryKeyboardMapKey(Category.EMOTICONS, it))
+            }
+        }
+    }
+
+    private fun computeMaxKeyCountPerPage(category: Category): Int {
+        if (category == Category.EMOTICONS) return MAX_LINE_COUNT_PER_PAGE * Emoticons.COLUMNS
         val tempKeyboard = DynamicGridKeyboard.ofKeyCount(prefs,
             layoutSet.getKeyboard(KeyboardElement.EMOJI_RECENTS),
             0, true, ResourceUtils.getKeyboardWidth(context, Settings.getValues())
@@ -193,8 +209,9 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
         private fun getCategoryKeyboardMapKey(category: Category, id: Int) =
             ((category.ordinal.toLong()) shl Integer.SIZE) or id.toLong()
 
-        private fun sortKeysGrouped(inKeys: MutableList<Key>, maxPageCount: Int): Array<Array<Key?>> {
-            val keys = inKeys.sortedWith(compareBy({ it.hitBox.top }, { it.hitBox.left }, { it.code }))
+        private fun sortKeys(keys: List<Key>) = keys.sortedWith(compareBy({ it.hitBox.top }, { it.hitBox.left }, { it.code }))
+
+        private fun groupKeys(keys: List<Key>, maxPageCount: Int): Array<Array<Key?>> {
             val pageCount = (keys.size - 1) / maxPageCount + 1
             val grouped = Array<Array<Key?>>(pageCount) { arrayOfNulls(maxPageCount) }
             for (i in keys.indices) {

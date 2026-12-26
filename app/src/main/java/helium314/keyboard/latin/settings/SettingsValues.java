@@ -17,6 +17,7 @@ import android.view.inputmethod.InputMethodSubtype;
 import androidx.annotation.NonNull;
 import androidx.core.util.TypedValueCompat;
 
+import helium314.keyboard.cadmus.Snippets;
 import helium314.keyboard.cadmus.TypingRecorder;
 import helium314.keyboard.compat.ConfigurationCompatKt;
 import helium314.keyboard.compat.IsLockedCompatKt;
@@ -38,6 +39,7 @@ import helium314.keyboard.latin.utils.ToolbarMode;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * When you call the constructor of this class, you may want to change the current system locale by
@@ -136,6 +138,7 @@ public class SettingsValues {
     public final ToolbarMode mToolbarMode;
     /** toolbar above the suggestions, both always visible; upright only, sideways there is no room for it */
     public final boolean mToolbarTwoRows;
+    public final Map<String, String> mSnippets;
     public final boolean mToolbarSwipeDownToHide;
     public final boolean mToolbarHidingGlobal;
     public final boolean mAutoShowToolbar;
@@ -330,6 +333,7 @@ public class SettingsValues {
         mBottomPaddingScale = mIsFloatingKeyboard ? 0f : Settings.readBottomPaddingScale(prefs, isLandscape, isFolded);
         mSidePaddingScale = Settings.readSidePaddingScale(prefs, isLandscape, mIsSplitKeyboardEnabled, isFolded);
         mLongPressSymbolsForNumpad = prefs.getBoolean(Settings.PREFS_LONG_PRESS_SYMBOLS_FOR_NUMPAD, Defaults.PREFS_LONG_PRESS_SYMBOLS_FOR_NUMPAD);
+        mSnippets = Snippets.read(prefs);
         mToolbarTwoRows = mToolbarMode == ToolbarMode.EXPANDABLE && !isLandscape
                 && prefs.getBoolean(Settings.PREF_TOOLBAR_TWO_ROWS, Defaults.PREF_TOOLBAR_TWO_ROWS);
         mAutoShowToolbar = mToolbarMode == ToolbarMode.EXPANDABLE && prefs.getBoolean(Settings.PREF_AUTO_SHOW_TOOLBAR, Defaults.PREF_AUTO_SHOW_TOOLBAR);

@@ -30,4 +30,13 @@
     <string name="cadmus_just_now">just now</string>
     <string name="cadmus_two_rows">Toolbar above the suggestions</string>
     <string name="cadmus_two_rows_summary">Both are always visible and the keyboard is one row taller. Sideways they share one row.</string>
+    <string name="cadmus_snippets">Snippets</string>
+    <string name="cadmus_snippets_summary">Type a shortcut and get the whole text as a suggestion</string>
+    <string name="cadmus_no_snippets">No snippets yet. With the shortcut kr, typing kr suggests “Kind regards, Kim”. A tap inserts it.</string>
+    <string name="cadmus_add_snippet">Add snippet</string>
+    <string name="cadmus_edit_snippet">Edit snippet</string>
+    <string name="cadmus_shortcut">Shortcut</string>
+    <string name="cadmus_snippet_text">Text</string>
+    <string name="cadmus_shortcut_has_space">A shortcut has no spaces</string>
+    <string name="cadmus_shortcut_exists">This shortcut is already in use</string>
 </resources>

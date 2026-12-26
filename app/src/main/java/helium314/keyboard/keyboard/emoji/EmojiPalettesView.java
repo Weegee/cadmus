@@ -28,6 +28,7 @@ import androidx.viewpager2.widget.ViewPager2;
 
 import helium314.keyboard.cadmus.EmojiDictionaries;
 import helium314.keyboard.event.HapticEvent;
+import helium314.keyboard.cadmus.Emoticons;
 import helium314.keyboard.keyboard.Key;
 import helium314.keyboard.keyboard.Keyboard;
 import helium314.keyboard.keyboard.KeyboardActionListener;
@@ -375,6 +376,10 @@ public final class EmojiPalettesView extends LinearLayout
             // We do not want to log recent keys while being in incognito
             return;
         }
+        if (mEmojiCategory.getCurrentCategory() == EmojiCategory.Category.EMOTICONS) {
+            if (key.getOutputText() != null) Emoticons.used(getContext(), key.getOutputText());
+            return;
+        }
         if (mEmojiCategory.isInRecentTab()) {
             getRecentsKeyboard().addPendingKey(key);
             return;
@@ -420,6 +425,8 @@ public final class EmojiPalettesView extends LinearLayout
     public void stopEmojiPalettes() {
         if (!initialized) return;
         getRecentsKeyboard().flushPendingRecentKeys();
+        mEmojiCategory.reloadEmoticons();
+        mPager.getAdapter().notifyItemChanged(mEmojiCategory.getTabIdFromCategoryId(EmojiCategory.Category.EMOTICONS));
     }
 
     private DynamicGridKeyboard getRecentsKeyboard() {

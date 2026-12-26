@@ -36,6 +36,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import helium314.keyboard.cadmus.Snippets;
 import helium314.keyboard.accessibility.AccessibilityUtils;
 import helium314.keyboard.keyboard.KeyboardTypeface;
 import helium314.keyboard.latin.InputStyle;
@@ -55,6 +56,7 @@ final class SuggestionStripLayoutHelper {
     private static final int DEFAULT_MAX_MORE_SUGGESTIONS_ROW = 2;
     private static final int PUNCTUATIONS_IN_STRIP = 5;
     private static final float MIN_TEXT_XSCALE = 0.70f;
+    private static final float TYPED_WEIGHT_BESIDE_SNIPPET = 0.3f;
 
     public final int mPadding;
     public final int mDividerWidth;
@@ -322,6 +324,11 @@ final class SuggestionStripLayoutHelper {
             return layoutPunctuationsAndReturnStartIndexOfMoreSuggestions(punc, stripView);
         }
 
+        final int snippetIndex = Snippets.indexIn(suggestedWords);
+        if (snippetIndex == 0 || snippetIndex == 1) {
+            return layoutSnippetAndReturnStartIndexOfMoreSuggestions(context, suggestedWords, snippetIndex, stripView);
+        }
+
         final int wordCountToShow = suggestedWords.getWordCountToShow();
         final int startIndexOfMoreSuggestions = setupWordViewsAndReturnStartIndexOfMoreSuggestions(
                 suggestedWords, mSuggestionsCountInStrip);
@@ -367,6 +374,26 @@ final class SuggestionStripLayoutHelper {
             }
         }
         return startIndexOfMoreSuggestions;
+    }
+
+    /** What was typed gets a small place, the text behind it all the rest. */
+    private int layoutSnippetAndReturnStartIndexOfMoreSuggestions(Context context, SuggestedWords suggestedWords,
+            int snippetIndex, ViewGroup stripView) {
+        mMoreSuggestionsAvailable = false;
+        final int width = stripView.getWidth() - mPadding * (snippetIndex + 1) - mDividerWidth * snippetIndex;
+        for (int i = 0; i <= snippetIndex; i++) {
+            final float weight = snippetIndex == 0 ? 1f : i == snippetIndex ? 1f - TYPED_WEIGHT_BESIDE_SNIPPET : TYPED_WEIGHT_BESIDE_SNIPPET;
+            final TextView wordView = mWordViews.get(i);
+            wordView.setTag(i);
+            wordView.setText(suggestedWords.getLabel(i).replace('\n', ' '));
+            wordView.setTextColor(i == snippetIndex ? mColorAutoCorrect : mColorTypedWord);
+            KeyboardTypeface.applyToTextView(wordView);
+            layoutWord(context, i, (int) (width * weight));
+            if (i != 0) addDivider(stripView, mDividerViews.get(i));
+            stripView.addView(wordView);
+            setLayoutWeight(wordView, weight, ViewGroup.LayoutParams.MATCH_PARENT);
+        }
+        return snippetIndex + 1;
     }
 
     /**

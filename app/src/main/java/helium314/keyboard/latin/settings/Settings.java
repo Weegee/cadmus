@@ -204,7 +204,9 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     // Emoji
     public static final String PREF_EMOJI_MAX_SDK = "emoji_max_sdk";
     public static final String PREF_RECENT_EMOJIS = "recent_emojis";
+    public static final String PREF_SNIPPETS = "snippets";
     public static final String PREF_EMOJI_COUNTS = "emoji_counts";
+    public static final String PREF_EMOTICON_COUNTS = "emoticon_counts";
     public static final String PREF_FREQUENT_EMOJIS_FIRST = "frequent_emojis_first";
     public static final String PREF_EMOJI_SEARCH_STAYS_OPEN = "emoji_search_stays_open";
     public static final String PREF_LAST_SHOWN_EMOJI_CATEGORY_ID = "last_shown_emoji_category_id";
@@ -228,7 +230,7 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     // preferences that are not used in SettingsValues and thus should not trigger reload when changed
     private static boolean reloadOnChanged(String key) {
         return switch (key) {
-            case PREF_LAST_SHOWN_EMOJI_CATEGORY_PAGE_ID, PREF_LAST_SHOWN_EMOJI_CATEGORY_ID, PREF_RECENT_EMOJIS, PREF_EMOJI_COUNTS,
+            case PREF_LAST_SHOWN_EMOJI_CATEGORY_PAGE_ID, PREF_LAST_SHOWN_EMOJI_CATEGORY_ID, PREF_RECENT_EMOJIS, PREF_EMOJI_COUNTS, PREF_EMOTICON_COUNTS,
                  PREF_DONT_SHOW_MISSING_DICTIONARY_DIALOG, PREF_SELECTED_SUBTYPE -> false;
             default -> !key.startsWith(PREF_SAVED_APP_SUBTYPE_PREFIX) && !key.startsWith("floating_pos");
         };

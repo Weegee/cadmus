@@ -30,4 +30,13 @@
     <string name="cadmus_just_now">gerade eben</string>
     <string name="cadmus_two_rows">Symbolleiste über den Vorschlägen</string>
     <string name="cadmus_two_rows_summary">Beide sind immer zu sehen, die Tastatur wird eine Zeile höher. Im Querformat teilen sie sich eine Zeile.</string>
+    <string name="cadmus_snippets">Textbausteine</string>
+    <string name="cadmus_snippets_summary">Kürzel tippen und den ganzen Text als Vorschlag bekommen</string>
+    <string name="cadmus_no_snippets">Noch keine Textbausteine. Mit dem Kürzel mfg schlägt die Tastatur beim Tippen von mfg „Mit freundlichen Grüßen“ vor. Ein Tipp fügt es ein.</string>
+    <string name="cadmus_add_snippet">Baustein hinzufügen</string>
+    <string name="cadmus_edit_snippet">Baustein bearbeiten</string>
+    <string name="cadmus_shortcut">Kürzel</string>
+    <string name="cadmus_snippet_text">Text</string>
+    <string name="cadmus_shortcut_has_space">Ein Kürzel hat keine Leerzeichen</string>
+    <string name="cadmus_shortcut_exists">Dieses Kürzel gibt es schon</string>
 </resources>

@@ -28,6 +28,7 @@ import helium314.keyboard.cadmus.EmojiDictionaries;
 import helium314.keyboard.compat.AppWorkarounds;
 import helium314.keyboard.cadmus.JoinWords;
 import helium314.keyboard.cadmus.TapThenSwipe;
+import helium314.keyboard.cadmus.Snippets;
 import helium314.keyboard.cadmus.TypingRecorder;
 import helium314.keyboard.event.Event;
 import helium314.keyboard.event.InputTransaction;
@@ -1708,13 +1709,15 @@ public final class InputLogic {
             return;
         }
 
+        TextAtCursor textAtCursor = mConnection.getTextAtCursor(); // get it now, because in callback we time out (thread issue with InputConnection?)
+        SuggestedWordInfo snippet = isInlineEmojiSearchAction() ? null : Snippets.find(settingsValues.mSnippets, textAtCursor);
         if (!mWordComposer.isComposingWord() && !settingsValues.mBigramPredictionEnabled) {
-            mSuggestionStripViewAccessor.setNeutralSuggestionStrip();
+            if (snippet == null) mSuggestionStripViewAccessor.setNeutralSuggestionStrip();
+            else mSuggestionStripViewAccessor.setSuggestions(Snippets.addTo(SuggestedWords.getEmptyInstance(), snippet));
             return;
         }
 
         AsyncResultHolder<SuggestedWords> holder = new AsyncResultHolder<>("Suggest");
-        TextAtCursor textAtCursor = mConnection.getTextAtCursor(); // get it now, because in callback we time out (thread issue with InputConnection?)
         String typedWordString = mWordComposer.getTypedWord(); // get it now, because in edge cases it might have changed by the time we execute the callback
         mInputLogicHandler.getSuggestedWords(() -> getSuggestedWords(
             inputStyle, textAtCursor, SuggestedWords.NOT_A_SEQUENCE_NUMBER,
@@ -1734,9 +1737,10 @@ public final class InputLogic {
             }
         ));
         // This line may cause the current thread to wait.
-        final SuggestedWords suggestedWords = holder.get(null,
+        SuggestedWords suggestedWords = holder.get(null,
                 Constants.GET_SUGGESTED_WORDS_TIMEOUT);
         if (suggestedWords != null) {
+            if (snippet != null) suggestedWords = Snippets.addTo(suggestedWords, snippet);
             // Prefer clipboard suggestions (if available and setting is enabled) over beginning of sentence predictions.
             if (!(suggestedWords.getInputStyle() == InputStyle.BEGINNING_OF_SENTENCE_PREDICTION
                     && mLatinIME.tryShowClipboardSuggestion())) {
@@ -2410,7 +2414,8 @@ public final class InputLogic {
             startTimeMillis = SystemClock.elapsedRealtime();
         }
         // Add the word to the user history dictionary
-        performAdditionToUserHistoryDictionary(settingsValues, chosenWord, ngramContext);
+        boolean isSnippet = Snippets.isSnippet(chosenWordInfo); // it is no word to learn
+        if (!isSnippet) performAdditionToUserHistoryDictionary(settingsValues, chosenWord, ngramContext);
         if (DebugFlags.DEBUG_ENABLED) {
             long runTimeMillis = SystemClock.elapsedRealtime() - startTimeMillis;
             Log.d(TAG, "commitChosenWord() : " + runTimeMillis + " ms to run "
@@ -2421,7 +2426,7 @@ public final class InputLogic {
         // what user typed. Note: currently this is done much later in
         // LastComposedWord#didCommitTypedWord by string equality of the remembered
         // strings.
-        if (mWordComposer.hasTappedStart()) TypingRecorder.INSTANCE.onNewField();
+        if (isSnippet || mWordComposer.hasTappedStart()) TypingRecorder.INSTANCE.onNewField();
         else TypingRecorder.INSTANCE.onWordCommitted(mLatinIME, settingsValues, mWordComposer.getTypedWord(), chosenWord, commitType,
                 mWordComposer.getInputPointers(), mWordComposer.isBatchMode(), mWordComposer.isResumed(),
                 String.valueOf(getDictionaryFacilitatorLocale()), ngramContext.getNthPrevWord(1),

@@ -22,7 +22,9 @@ import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.ToolbarMode
 import helium314.keyboard.latin.utils.getActivity
 import helium314.keyboard.cadmus.DELETE_TYPING
+import helium314.keyboard.cadmus.EDIT_SNIPPETS
 import helium314.keyboard.cadmus.EXPORT_TYPING
+import helium314.keyboard.cadmus.createSnippetsSetting
 import helium314.keyboard.cadmus.TypingRecorder
 import helium314.keyboard.cadmus.createTypingRecorderSettings
 import helium314.keyboard.latin.utils.prefs
@@ -62,6 +64,7 @@ fun TextCorrectionScreen(
         EXPORT_TYPING,
         DELETE_TYPING,
         SettingsWithoutKey.EDIT_PERSONAL_DICTIONARY,
+        EDIT_SNIPPETS,
         R.string.settings_category_correction,
         Settings.PREF_BLOCK_POTENTIALLY_OFFENSIVE,
         Settings.PREF_AUTO_CORRECTION,
@@ -106,7 +109,7 @@ fun TextCorrectionScreen(
     )
 }
 
-fun createCorrectionSettings(context: Context) = createTypingRecorderSettings(context) + listOf(
+fun createCorrectionSettings(context: Context) = createTypingRecorderSettings(context) + createSnippetsSetting(context) + listOf(
     Setting(context, SettingsWithoutKey.EDIT_PERSONAL_DICTIONARY, R.string.edit_personal_dictionary) {
         Preference(
             name = stringResource(R.string.edit_personal_dictionary),

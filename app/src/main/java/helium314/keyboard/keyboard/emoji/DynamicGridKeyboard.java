@@ -46,6 +46,7 @@ final class DynamicGridKeyboard extends Keyboard {
     private final int mMaxKeyCount;
     private final boolean mFixedRowCount;
     private final boolean mIsRecents;
+    private final boolean mWideKeys;
     private final ArrayDeque<GridKey> mGridKeys = new ArrayDeque<>();
     private final ArrayDeque<Key> mPendingKeys = new ArrayDeque<>();
 
@@ -57,6 +58,12 @@ final class DynamicGridKeyboard extends Keyboard {
         return new DynamicGridKeyboard(prefs, templateKeyboard, maxKeyCount, isRecents, width, false);
     }
 
+    /** wide keys with a background that fill the width in the given number of columns, not split */
+    public static DynamicGridKeyboard ofColumns(SharedPreferences prefs, Keyboard templateKeyboard,
+            int maxKeyCount, int width, int columns) {
+        return new DynamicGridKeyboard(prefs, templateKeyboard, maxKeyCount, false, width, false, columns);
+    }
+
     public static DynamicGridKeyboard ofRowCount(SharedPreferences prefs, Keyboard templateKeyboard,
             int maxRowCount, boolean isRecents, int width) {
         return new DynamicGridKeyboard(prefs, templateKeyboard, maxRowCount, isRecents, width, true);
@@ -64,6 +71,11 @@ final class DynamicGridKeyboard extends Keyboard {
 
     private DynamicGridKeyboard(SharedPreferences prefs, Keyboard templateKeyboard,
             int maxCount, boolean isRecents, int width, boolean fixedRowCount) {
+        this(prefs, templateKeyboard, maxCount, isRecents, width, fixedRowCount, 0);
+    }
+
+    private DynamicGridKeyboard(SharedPreferences prefs, Keyboard templateKeyboard,
+            int maxCount, boolean isRecents, int width, boolean fixedRowCount, int columns) {
         super(templateKeyboard);
         // todo: would be better to keep them final and not require width, but how to properly set width of the template keyboard?
         //  an alternative would be to always create the templateKeyboard with full width
@@ -76,10 +88,11 @@ final class DynamicGridKeyboard extends Keyboard {
         final int horizontalGap = Math.abs(key1.getX() - key0.getX()) - key0.getWidth();
         final float widthScale = determineWidthScale(key0.getWidth() + horizontalGap);
         mHorizontalGap = (int) (horizontalGap * widthScale);
-        mHorizontalStep = (int) ((key0.getWidth() + horizontalGap) * widthScale);
+        mWideKeys = columns > 0;
+        mHorizontalStep = mWideKeys ? mBaseWidth / columns : (int) ((key0.getWidth() + horizontalGap) * widthScale);
         mVerticalStep = (int) ((key0.getHeight() + mVerticalGap) / Math.sqrt(Settings.getValues().mKeyboardHeightScale));
-        mColumnsNum = mBaseWidth / mHorizontalStep;
-        if (spacerWidth > 0)
+        mColumnsNum = mWideKeys ? columns : mBaseWidth / mHorizontalStep;
+        if (spacerWidth > 0 && !mWideKeys)
             setSpacerColumns(spacerWidth);
         mMaxKeyCount = fixedRowCount? maxCount * getOccupiedColumnCount() : maxCount;
         mFixedRowCount = fixedRowCount;
@@ -224,7 +237,8 @@ final class DynamicGridKeyboard extends Keyboard {
             GridKey key = new GridKey(usedKey,
                     mIsRecents ? REMOVE_RECENT_POPUP_KEYS : usedKey.getPopupKeys(),
                     dropHintLabel ? null : usedKey.getHintLabel(),
-                    mIsRecents ? Key.BACKGROUND_TYPE_EMPTY : usedKey.getBackgroundType());
+                    mWideKeys ? Key.BACKGROUND_TYPE_NORMAL
+                            : mIsRecents ? Key.BACKGROUND_TYPE_EMPTY : usedKey.getBackgroundType());
             while (mGridKeys.remove(key)) {
                 // Remove duplicate keys.
             }

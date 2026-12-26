@@ -2,6 +2,7 @@
 package helium314.keyboard.keyboard.internal.keyboard_parser
 
 import android.content.Context
+import helium314.keyboard.cadmus.Emoticons
 import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.Key.KeyParams
 import helium314.keyboard.keyboard.KeyboardElement
@@ -44,10 +45,12 @@ class EmojiParser(private val params: KeyboardParams, private val context: Conte
         var currentX = params.mLeftPadding.toFloat()
         val currentY = params.mTopPadding.toFloat() // no need to ever change, assignment to rows into rows is done in DynamicGridKeyboard
 
-        val (keyWidth, keyHeight) = getEmojiKeyDimensions(params, context)
+        val isEmoticons = params.mId.element == KeyboardElement.EMOJI_EMOTICONS
+        val (emojiWidth, keyHeight) = getEmojiKeyDimensions(params, context)
+        val keyWidth = if (isEmoticons) params.mBaseWidth.toFloat() / Emoticons.COLUMNS else emojiWidth
 
         emojis.forEach { emoji ->
-            val keyParams = parseEmojiKeyNew(emoji) ?: return@forEach
+            val keyParams = parseEmojiKeyNew(emoji, isEmoticons) ?: return@forEach
             keyParams.xPos = currentX
             keyParams.yPos = currentY
             keyParams.mAbsoluteWidth = keyWidth
@@ -58,14 +61,14 @@ class EmojiParser(private val params: KeyboardParams, private val context: Conte
         return arrayListOf(row)
     }
 
-    private fun parseEmojiKeyNew(emoji: String): KeyParams? {
+    private fun parseEmojiKeyNew(emoji: String, shrinkToFit: Boolean): KeyParams? {
         if (SupportedEmojis.isUnsupported(emoji)) return null
         return KeyParams(
             emoji,
             emoji.getCode(),
             if (emojiPopupSpecs[emoji] != null) EMOJI_HINT_LABEL else null,
             emojiPopupSpecs[emoji],
-            Key.LABEL_FLAGS_FONT_NORMAL,
+            Key.LABEL_FLAGS_FONT_NORMAL or (if (shrinkToFit) Key.LABEL_FLAGS_AUTO_SCALE else 0),
             params
         )
     }
