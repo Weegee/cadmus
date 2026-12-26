@@ -1710,7 +1710,7 @@ public final class InputLogic {
         }
 
         TextAtCursor textAtCursor = mConnection.getTextAtCursor(); // get it now, because in callback we time out (thread issue with InputConnection?)
-        SuggestedWordInfo snippet = isInlineEmojiSearchAction() ? null : Snippets.find(settingsValues.mSnippets, textAtCursor, mWordComposer.getTypedWord());
+        SuggestedWordInfo snippet = isInlineEmojiSearchAction() ? null : Snippets.find(settingsValues.mSnippets, textAtCursor);
         if (!mWordComposer.isComposingWord() && !settingsValues.mBigramPredictionEnabled) {
             if (snippet == null) mSuggestionStripViewAccessor.setNeutralSuggestionStrip();
             else mSuggestionStripViewAccessor.setSuggestions(Snippets.addTo(SuggestedWords.getEmptyInstance(), snippet));
@@ -1840,6 +1840,7 @@ public final class InputLogic {
                 }
             }
         }
+        SuggestedWordInfo snippet = Snippets.find(Settings.getValues().mSnippets, word.getText());
         int[] codePoints = StringUtils.toCodePointArray(typedWordString);
         mWordComposer.setComposingWord(codePoints, getCoordinatesForCurrentKeyboard(codePoints));
         mWordComposer.setCursorPositionWithinWord(typedWordString.codePointCount(0, numberOfCharsInWordBeforeCursor));
@@ -1850,7 +1851,8 @@ public final class InputLogic {
             // if shouldIncludeResumedWordInSuggestions is true, 0 otherwise. In this case, we
             // have no useful suggestions, so we will try to compute some for it instead.
             mInputLogicHandler.getSuggestedWords(() -> getSuggestedWords(InputStyle.TYPING, word.getText(),
-                SuggestedWords.NOT_A_SEQUENCE_NUMBER, this::doShowSuggestionsAndClearAutoCorrectionIndicator));
+                SuggestedWords.NOT_A_SEQUENCE_NUMBER,
+                words -> doShowSuggestionsAndClearAutoCorrectionIndicator(snippet == null ? words : Snippets.addTo(words, snippet))));
         } else {
             // We found suggestion spans in the word. We'll create the SuggestedWords out of
             // them, and make willAutoCorrect false. We make typedWordValid false, because the
@@ -1860,7 +1862,7 @@ public final class InputLogic {
                     null /* rawSuggestions */, typedWordInfo, false /* typedWordValid */,
                     false /* willAutoCorrect */, false /* isObsoleteSuggestions */,
                     InputStyle.RECORRECTION, SuggestedWords.NOT_A_SEQUENCE_NUMBER);
-            doShowSuggestionsAndClearAutoCorrectionIndicator(suggestedWords);
+            doShowSuggestionsAndClearAutoCorrectionIndicator(snippet == null ? suggestedWords : Snippets.addTo(suggestedWords, snippet));
         }
     }
 
