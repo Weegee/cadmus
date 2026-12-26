@@ -27,6 +27,8 @@ class App : Application() {
         val ctx: Context = this
         DebugFlags.init(this) // needed by several other inits, so do it first
 
+        Settings.init(this) // the languages need it, so it can't run beside them
+
         // must be finished before anything else is started, and a failure must not leave the app waiting forever
         runBlocking(Dispatchers.Default) {
             // other inits can be in parallel, except what depends on SubtypeSettings
@@ -36,7 +38,6 @@ class App : Application() {
                 checkVersionUpgrade(ctx)
             }
             launch { FoldableUtils.init(ctx) }
-            launch { Settings.init(ctx) }
             // upgrade toolbar on every debug apk start because we may work on adding a new toolbar key
             launch { if (BuildConfig.DEBUG) upgradeToolbarPrefs(prefs()) }
             launch { Defaults.initDynamicDefaults(ctx) }
