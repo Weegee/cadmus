@@ -6,11 +6,11 @@ import android.content.SharedPreferences
 import androidx.core.content.edit
 import androidx.test.core.app.ApplicationProvider
 import helium314.keyboard.latin.AudioAndHapticFeedbackManager
+import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.latin.utils.LayoutType
 import helium314.keyboard.latin.utils.ToolbarMode
-import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.settings.SettingsActivity
 import helium314.keyboard.settings.SettingsWithoutKey
 import helium314.keyboard.settings.initPreview
@@ -40,16 +40,14 @@ class SettingsPagesTest {
 
     /** many settings only show when another one is on or off */
     private fun inAllStates(check: (List<String>) -> Unit) {
-        val prefs = context.prefs()
-        val switches = Settings::class.java.fields.filter { it.type == String::class.java && it.name.startsWith("PREF") }.map { it.get(null) as String }
+        val prefs = context.getSharedPreferences("pages", Context.MODE_PRIVATE) // other tests use the real ones
+        val switches = Defaults::class.java.declaredFields.filter { it.type == Boolean::class.java && it.name.startsWith("PREF_") }
+            .mapNotNull { field -> runCatching { Settings::class.java.getField(field.name).get(null) as String }.getOrNull() }
         ToolbarMode.entries.forEach { mode ->
             listOf(true, false).forEach { on ->
                 prefs.edit(commit = true) {
                     clear()
-                    switches.filter { prefs.all[it] == null }.forEach { putBoolean(it, on) }
-                    // these are no switches
-                    listOf(Settings.PREF_SPACE_HORIZONTAL_SWIPE, Settings.PREF_SPACE_VERTICAL_SWIPE, Settings.PREF_EMOJI_MAX_SDK,
-                        Settings.PREF_EMOJI_FONT_SCALE, Settings.PREF_TOOLBAR_MODE).forEach { remove(it) }
+                    switches.forEach { putBoolean(it, on) }
                     putString(Settings.PREF_TOOLBAR_MODE, mode.name)
                     if (on) putFloat(Settings.PREF_EMOJI_FONT_SCALE, 1.5f)
                     if (on) putInt(Settings.PREF_EMOJI_MAX_SDK, 30)
