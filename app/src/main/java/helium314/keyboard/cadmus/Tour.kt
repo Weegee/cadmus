@@ -12,6 +12,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.content.res.ColorStateList
+import android.graphics.Color
 import android.text.InputType
 import android.view.Gravity
 import android.view.View
@@ -24,6 +25,7 @@ import androidx.annotation.StringRes
 import androidx.core.content.edit
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
+import androidx.core.graphics.ColorUtils
 import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.KeyboardActionListener.SwipeAction
 import helium314.keyboard.keyboard.MainKeyboardView
@@ -126,8 +128,8 @@ private class TourView(
     private val counter = text(14f)
     private val title = text(18f).apply { typeface = Typeface.DEFAULT_BOLD }
     private val body = text(16f)
-    private val skip = button(R.string.cadmus_tour_skip, 0, accent) { onDone() }
-    private val next = button(R.string.cadmus_tour_next, accent, colors.get(ColorType.ACTION_KEY_ICON)) {
+    private val skip = button(R.string.cadmus_tour_skip, 0, readableOn(colors.get(ColorType.MAIN_BACKGROUND), accent, textColor)) { onDone() }
+    private val next = button(R.string.cadmus_tour_next, accent, readableOn(accent, colors.get(ColorType.ACTION_KEY_ICON))) {
         if (at == steps.lastIndex) onDone() else show(at + 1)
     }
     private val card = LinearLayout(context).apply {
@@ -255,3 +257,11 @@ private class TourView(
         setOnClickListener { onClick() }
     }
 }
+
+/** The first of the [colors] that can be read as text on the [background], else black or white. Themes have icons that can't. */
+internal fun readableOn(background: Int, vararg colors: Int): Int {
+    fun contrast(color: Int) = ColorUtils.calculateContrast(color or OPAQUE, background or OPAQUE)
+    return colors.firstOrNull { contrast(it) >= 4.5 } ?: listOf(Color.BLACK, Color.WHITE).maxBy { contrast(it) }
+}
+
+private const val OPAQUE = 0xFF000000.toInt()
