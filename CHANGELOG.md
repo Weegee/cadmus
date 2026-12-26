@@ -4,6 +4,7 @@
 
 - The comma is back, left of the space bar.
 - The recording for learning now also keeps swipes, deleted letters, later corrections and rejected words. When it is full, the older half goes. Number and phone fields are never recorded. [Format](docs/development/recording.md)
+- New icon: a keyboard, light and dark.
 - New defaults: German and English together in QWERTZ, strong correction, 200 ms for long press, cursor keys, undo and number pad in the toolbar, clipboard always at hand. Settings you changed stay as they are.
 - Fixed: an update from 0.1.0 no longer converts your settings as if they came from a very old version.
 - Fixed: a crash when the language was switched while no text field was open.
