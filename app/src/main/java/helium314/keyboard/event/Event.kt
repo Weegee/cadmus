@@ -67,9 +67,6 @@ class Event private constructor(
     val isFunctionalKeyEvent: Boolean
         get() = NOT_A_CODE_POINT == codePoint || metaState != 0 // This logic may need to be refined in the future
 
-    // Returns whether this event is for a dead character. @see {@link #FLAG_DEAD}
-    val isDead: Boolean get() = 0 != FLAG_DEAD and flags
-
     val isKeyRepeat: Boolean get() = 0 != FLAG_REPEAT and flags
 
     val isConsumed: Boolean get() = 0 != FLAG_CONSUMED and flags
@@ -130,8 +127,6 @@ class Event private constructor(
         const val NOT_A_KEY_CODE = 0
 
         private const val FLAG_NONE = 0
-        // This event is a dead character, usually input by a dead key. Examples include dead-acute or dead-abovering.
-        private const val FLAG_DEAD = 0x1
         // This event is coming from a key repeat, software or hardware.
         private const val FLAG_REPEAT = 0x2
         // This event has already been consumed.

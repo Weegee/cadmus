@@ -179,7 +179,6 @@ object SubtypeLocaleUtils {
         return mainLayoutName // should never happen...
     }
 
-    @JvmStatic
     // Special language code to represent "no language".
     const val NO_LANGUAGE = "zz"
     const val QWERTY = "qwerty"
