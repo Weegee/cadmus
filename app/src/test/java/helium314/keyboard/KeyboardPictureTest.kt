@@ -9,6 +9,9 @@ import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.KeyboardElement
 import helium314.keyboard.keyboard.internal.LayoutDirective
 import helium314.keyboard.latin.LatinIME
+import helium314.keyboard.latin.common.LocaleUtils.constructLocale
+import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.prefs
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.boolean
@@ -41,6 +44,10 @@ class KeyboardPictureTest {
         RuntimeEnvironment.setQualifiers(qualifiers)
         System.getenv("CADMUS_SETTINGS")?.takeIf { it.isNotEmpty() }?.let { restore(File(it).readLines()) }
         val ime = Robolectric.setupService(LatinIME::class.java)
+        SubtypeSettings.reloadEnabledSubtypes(ime)
+        val subtype = if (ime.prefs().contains(Settings.PREF_SELECTED_SUBTYPE)) SubtypeSettings.getSelectedSubtype(ime.prefs())
+            else SubtypeSettings.getResourceSubtypesForLocale("de-DE".constructLocale()).first()
+        ime.switchToSubtype(subtype)
         val switcher = KeyboardSwitcher.getInstance()
         val view = switcher.onCreateInputView(ime, false)
         switcher.reloadMainKeyboard()
@@ -85,6 +92,8 @@ class KeyboardPictureTest {
         val (switcher, _) = start(PORTRAIT)
         val keyboard = switcher.keyboard!!
         val top = assertNotNull(keyboard.getKey('q'.code))
+        assertEquals(listOf("q", "w", "e", "r", "t", "z", "u", "i", "o", "p"),
+            keyboard.sortedKeys.filter { it.y == top.y && !it.isSpacer }.sortedBy { it.x }.map { it.label })
         assertEquals(10, keyboard.sortedKeys.count { it.y == top.y && !it.isSpacer })
         assertNull(keyboard.getKey('ü'.code))
         assertTrue(keyboard.getKey('u'.code)!!.popupKeys!!.any { it.mCode == 'ü'.code })
