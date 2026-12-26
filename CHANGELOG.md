@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The clipboard history is a list now. Each clip shows its age and has buttons to edit and delete it; a deleted clip can be brought back for six seconds.
+- Search the clipboard history, right above the keys.
+- Fixed: a deleted clip could come back after a restart, because Android still held it.
+
 ## 0.4.0
 
 Ten new things. All but the last can be switched off in the settings.
