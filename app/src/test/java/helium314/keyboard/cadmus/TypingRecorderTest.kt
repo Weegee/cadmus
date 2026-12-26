@@ -8,6 +8,7 @@ import androidx.core.content.edit
 import helium314.keyboard.ShadowInputMethodManager2
 import helium314.keyboard.ShadowProximityInfo
 import helium314.keyboard.keyboard.KeyboardSwitcher
+import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.InputAttributes
 import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.checkVersionUpgrade
@@ -45,10 +46,23 @@ class TypingRecorderTest {
         Settings.getInstance().loadSettings(ime, Locale.GERMANY, InputAttributes(field, false, ime.packageName))
     }
 
-    private fun commit(typed: String, chosen: String = typed, swipe: Boolean = false) {
+    private var clock = 1000L
+
+    /** a tap on each key; the code 0 stands for a long press */
+    private fun tap(vararg codes: Int) = codes.forEachIndexed { i, code ->
+        clock += 100
+        TypingRecorder.onTouchDown(0, 10 * i, 100 + i, clock, 7)
+        TypingRecorder.onTouchUp(0, 10 * i + 1, 102 + i, clock + 60)
+        if (code != 0) TypingRecorder.onKey(0, code)
+    }
+
+    private fun tap(text: String) = tap(*text.map { it.code }.toIntArray())
+
+    private fun commit(typed: String, chosen: String = typed, swipe: Boolean = false, resumed: Boolean = false) {
         val pointers = InputPointers(48)
-        typed.forEachIndexed { i, _ -> pointers.addPointer(10 * i, 100 + i, 0, 0) }
-        TypingRecorder.onWordCommitted(ime, Settings.getValues(), typed, chosen, 1, pointers, swipe, "de-DE")
+        if (swipe) repeat(3) { pointers.addPointer(10 * it, 100 + it, 0, 500 + 20 * it) }
+        TypingRecorder.onWordCommitted(ime, Settings.getValues(), typed, chosen, 1, pointers, swipe, resumed, "de-DE",
+            "mein", listOf(chosen, "halle", "halle", "a@b"))
     }
 
     private fun lines(): List<JSONObject> {
@@ -57,21 +71,75 @@ class TypingRecorderTest {
         return out.toString().lines().filter { it.isNotEmpty() }.map { JSONObject(it) }
     }
 
-    @Test fun recordsTouchesAndTheChosenWord() {
+    @Test fun recordsTouchesWithMistakesAndTheChosenWord() {
         record(true)
-        TypingRecorder.onDeleted('x'.code, 5, 6)
+        tap("hsx"); tap(KeyCode.DELETE); tap("lo ")
         commit("hslo", "hallo")
+        tap("2026 ")
         commit("2026")
         val lines = lines()
         assertTrue(lines[0].getJSONObject("layout").getJSONArray("keys").length() > 25)
         assertEquals("hslo", lines[1].getString("t"))
         assertEquals("hallo", lines[1].getString("c"))
-        assertEquals("[0,10,20,30]", lines[1].getJSONArray("x").toString())
-        assertEquals("[[120,5,6]]", lines[1].getJSONArray("d").toString())
-        assertTrue(!lines[2].has("d"))
+        assertEquals("mein", lines[1].getString("b"))
+        assertEquals("[\"halle\"]", lines[1].getJSONArray("a").toString())
+        val touches = lines[1].getJSONArray("p")
+        assertEquals("[104,0,100,1,102,-1,60,7]", touches[0].toString())
+        assertEquals("[115,10,101,11,103,100,60,7]", touches[1].toString())
+        assertEquals(listOf('h'.code, 's'.code, 'x'.code, KeyCode.DELETE, 'l'.code, 'o'.code, ' '.code),
+            (0 until touches.length()).map { touches.getJSONArray(it).getInt(0) })
+        assertEquals(5, lines[2].getJSONArray("p").length())
         assertEquals(2, TypingRecorder.countWords(ime))
         TypingRecorder.delete(ime)
         assertEquals(0, TypingRecorder.countWords(ime))
+    }
+
+    @Test fun touchesThatDoNotExplainTheWordAreLeftOut() {
+        record(true)
+        tap("abc "); commit("hallo") // pasted or from another source
+        tap('f'.code, 0, 'r'.code, ','.code); commit("für") // the umlaut comes from a long press
+        tap("name@"); tap("gut "); commit("gut") // nothing from before the word
+        tap("geheim"); TypingRecorder.onNewField(); tap("ja "); commit("ja")
+        val lines = lines().drop(1)
+        assertTrue(!lines[0].has("p"))
+        assertEquals(3, lines[1].getJSONArray("p").length())
+        assertEquals(4, lines[2].getJSONArray("p").length())
+        assertEquals(3, lines[3].getJSONArray("p").length())
+    }
+
+    @Test fun recordsSwipesAndRejectedOnes() {
+        record(true)
+        tap(0, 'j'.code); commit("hallo", swipe = true)
+        tap("a "); commit("ja")
+        val pointers = InputPointers(48).apply { addPointer(3, 4, 0, 900) }
+        TypingRecorder.onSwipeRejected(ime, Settings.getValues(), "halt", pointers)
+        val lines = lines().drop(1)
+        assertEquals("[[0,10,20],[100,101,102],[0,20,40]]", lines[0].getJSONArray("s").toString())
+        assertEquals(3, lines[1].getJSONArray("p").length()) // its first letter ended the swipe
+        assertEquals("halt", lines[2].getString("n"))
+        assertEquals("[[3],[4],[0]]", lines[2].getJSONArray("s").toString())
+    }
+
+    @Test fun recordsWhatAFinishedWordWasChangedTo() {
+        record(true)
+        TypingRecorder.onWordResumed("halo"); commit("hallo", resumed = true)
+        TypingRecorder.onWordResumed("welt"); commit("welt", resumed = true) // only looked at
+        val lines = lines().drop(1)
+        assertEquals(1, lines.size)
+        assertEquals("halo", lines[0].getString("o"))
+        assertTrue(!lines[0].has("p"))
+    }
+
+    @Test fun keepsTheNewerHalfWhenFull() {
+        record(true)
+        TypingRecorder.maxBytes = 20_000
+        try {
+            repeat(400) { commit("wort$it") }
+            val lines = lines()
+            assertTrue(lines[0].has("layout"))
+            assertEquals("wort399", lines.last().getString("c"))
+            assertTrue(lines.size in 50..399)
+        } finally { TypingRecorder.maxBytes = 30L * 1024 * 1024 }
     }
 
     @Test fun recordsNothingWhenOffOrPrivate() {
@@ -81,7 +149,6 @@ class TypingRecorderTest {
         commit("geheim")
         record(true)
         commit("name@example.org")
-        commit("hallo", swipe = true)
         ime.prefs().edit { putBoolean(Settings.PREF_ALWAYS_INCOGNITO_MODE, true) }
         record(true)
         commit("hallo")

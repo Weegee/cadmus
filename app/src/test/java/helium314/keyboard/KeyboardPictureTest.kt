@@ -108,8 +108,9 @@ class KeyboardPictureTest {
         assertTrue(enabled.all { it.mainLayoutName() == "qwertz" && it.hasExtraValueOf("SecondaryLocales") })
     }
 
-    @Test fun noViewKeyBesideSpaceInSymbols() {
+    @Test fun commaAndPeriodBesideSpace() {
         val (switcher, _) = start(PORTRAIT)
+        assertEquals(listOf<String?>(",", "."), besideSpace(switcher))
         switcher.toggleLayout(LayoutDirective.Utility.SYMBOLS, 0, null)
         assertEquals(KeyboardElement.SYMBOLS, switcher.keyboard!!.mId.element)
         assertEquals(listOf<String?>(",", "."), besideSpace(switcher))

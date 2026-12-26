@@ -8,6 +8,7 @@ package helium314.keyboard.latin;
 
 import androidx.annotation.NonNull;
 
+import helium314.keyboard.cadmus.TypingRecorder;
 import helium314.keyboard.event.CombinerChain;
 import helium314.keyboard.event.Event;
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode;
@@ -189,11 +190,6 @@ public final class WordComposer {
     // specifically for that KeyCode.MULTIPLE_CODE_POINTS Hangul event: try keeping cursor position
     // because typically nothing changes, todo: if really nothing changes maybe there is a better way to do it
     public void applyProcessedEvent(final Event event, final boolean keepCursorPosition) {
-        if (KeyCode.DELETE == event.getKeyCode() && !mIsBatchMode && mCodePointSize > 0 && mCodePointSize <= mInputPointers.getPointerSize()) {
-            final int last = mCodePointSize - 1;
-            helium314.keyboard.cadmus.TypingRecorder.INSTANCE.onDeleted(mTypedWordCache.toString().codePointBefore(mTypedWordCache.length()),
-                    mInputPointers.getXCoordinates()[last], mInputPointers.getYCoordinates()[last]);
-        }
         mCombinerChain.applyProcessedEvent(event);
         final int primaryCode = event.getCodePoint();
         final int keyX = event.getX();
@@ -321,6 +317,7 @@ public final class WordComposer {
             applyProcessedEvent(processedEvent);
         }
         mIsResumed = true;
+        TypingRecorder.INSTANCE.onWordResumed(getTypedWord());
     }
 
     /**
@@ -479,6 +476,7 @@ public final class WordComposer {
         mCursorPositionWithinWord = mCodePointSize;
         mRejectedBatchModeSuggestion = null;
         mIsResumed = true;
+        TypingRecorder.INSTANCE.onWordResumed(getTypedWord());
     }
 
     public boolean isBatchMode() {

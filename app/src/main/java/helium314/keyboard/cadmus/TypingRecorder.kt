@@ -4,7 +4,10 @@ package helium314.keyboard.cadmus
 import android.content.Context
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.KeyboardSwitcher
+import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
+import helium314.keyboard.latin.SuggestedWords
 import helium314.keyboard.latin.common.InputPointers
+import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.SettingsValues
 import helium314.keyboard.latin.utils.Log
 import org.json.JSONArray
@@ -15,21 +18,34 @@ import java.time.LocalDate
 import java.util.concurrent.Executors
 
 /**
- * Records where the user touched the keyboard for each finished word, so the keyboard can learn from it.
+ * Records how the user wrote each finished word, so the keyboard can learn where the fingers land and how mistakes arise.
  *
  * Off by default. The file stays in the storage of this app, outside of any backup, and is encrypted until
  * the phone is unlocked. Never recorded: password fields, incognito mode, fields that forbid learning, and
- * anything beside words and numbers (addresses, links).
+ * anything beside words and numbers (addresses, links). See docs/development/recording.md for the format.
  */
 object TypingRecorder {
     const val PREF_RECORD_TYPING = "cadmus_record_typing"
     const val DEFAULT_RECORD_TYPING = false
     private const val TAG = "TypingRecorder"
     private const val MAX_BYTES = 30L * 1024 * 1024
+    private const val MAX_TOUCHES = 96
+    private const val MAX_CANDIDATES = 4
+    private const val UNKNOWN_CODE = 0
+
+    /** one finger on the keyboard; [code] is what it typed, [UNKNOWN_CODE] for a character from a long press */
+    private class Touch(val pointer: Int, val x: Int, val y: Int, val time: Long, val size: Int) {
+        var code = UNKNOWN_CODE
+        var endX = x
+        var endY = y
+        var held = -1L
+    }
 
     private val writer = Executors.newSingleThreadExecutor()
-    private val removed = ArrayList<IntArray>()
+    private val touches = ArrayDeque<Touch>()
+    private var resumedWord: String? = null
     private var lastLayout = ""
+    internal var maxBytes = MAX_BYTES // smaller in tests
 
     // The app keeps its settings where they are readable before the first unlock (/data/user_de). This file belongs
     // in the storage that opens with the unlock (/data/user), for which Android has no public call.
@@ -39,39 +55,130 @@ object TypingRecorder {
         return File(folder, "typing.jsonl")
     }
 
+    private fun isAllowed(settings: SettingsValues?) = settings != null && settings.mRecordTyping
+        && !settings.mIncognitoModeEnabled && !settings.mInputAttributes.mIsPasswordField
+
     fun isPlainWord(word: String) = word.isNotEmpty() && word.length <= 48
         && word.all { it.isLetterOrDigit() || it == '\'' || it == '’' || it == '-' } && word.any { it.isLetterOrDigit() }
 
-    /** a character of the current word was deleted: what the user touched there was probably a mistake */
-    fun onDeleted(codePoint: Int, x: Int, y: Int) {
-        if (removed.size < 32) removed.add(intArrayOf(codePoint, x, y))
+    /** another text field: nothing from the one before may end up in the next word */
+    fun onNewField() {
+        touches.clear()
+        resumedWord = null
     }
+
+    fun onTouchDown(pointer: Int, x: Int, y: Int, time: Long, size: Int) {
+        if (!isAllowed(Settings.getValues())) return
+        if (touches.size >= MAX_TOUCHES) touches.removeFirst()
+        touches.addLast(Touch(pointer, x, y, time, size))
+    }
+
+    fun onTouchUp(pointer: Int, x: Int, y: Int, time: Long) {
+        val touch = touches.lastOrNull { it.pointer == pointer } ?: return
+        touch.endX = x
+        touch.endY = y
+        touch.held = time - touch.time
+    }
+
+    /** the key a touch turned out to be */
+    fun onKey(pointer: Int, code: Int) {
+        touches.lastOrNull { it.pointer == pointer }?.code = code
+    }
+
+    /** the cursor went back into a finished word, so what follows is a correction of it */
+    fun onWordResumed(word: String) {
+        resumedWord = word
+    }
+
+    fun wordsOf(suggestions: SuggestedWords) = List(minOf(suggestions.size(), 2 * MAX_CANDIDATES)) { suggestions.getWord(it) }
 
     fun onWordCommitted(
         context: Context, settings: SettingsValues, typed: String, chosen: String, commitType: Int,
-        pointers: InputPointers, isSwipe: Boolean, locale: String
+        pointers: InputPointers, isSwipe: Boolean, isResumed: Boolean, locale: String,
+        previousWord: CharSequence?, candidates: List<String>
     ) {
-        val deleted = ArrayList(removed)
-        removed.clear()
-        if (!settings.mRecordTyping || settings.mIncognitoModeEnabled || settings.mInputAttributes.mIsPasswordField || isSwipe) return
-        if (!isPlainWord(typed) || !isPlainWord(chosen)) return
+        val original = if (isResumed) resumedWord else null
+        val typedWith = if (isSwipe || isResumed) null else touchesOf(typed)
+        // the first letter of the next word is what ends a swiped one
+        val next = touches.lastOrNull()?.takeIf { isSwipe && isPartOfWord(it.code) }
+        touches.clear()
+        next?.let { touches.addLast(it) }
+        resumedWord = null
+        if (!isAllowed(settings) || !isPlainWord(typed) || !isPlainWord(chosen)) return
+        if (isResumed && (original == null || original == chosen || !isPlainWord(original))) return // only looked at
         val keyboard = KeyboardSwitcher.getInstance().keyboard ?: return
-        val count = minOf(typed.codePointCount(0, typed.length), pointers.pointerSize)
-        val line = JSONObject()
-            .put("t", typed).put("c", chosen).put("k", commitType).put("l", locale)
-            .put("x", JSONArray(pointers.xCoordinates.take(count))).put("y", JSONArray(pointers.yCoordinates.take(count)))
-        if (deleted.isNotEmpty()) line.put("d", JSONArray(deleted.map { JSONArray(it.toList()) }))
+        val line = JSONObject().put("t", typed).put("c", chosen).put("k", commitType).put("l", locale)
+        if (original != null) line.put("o", original)
+        if (typedWith != null) line.put("p", typedWith)
+        if (isSwipe) line.put("s", path(pointers))
+        if (previousWord != null && isPlainWord(previousWord.toString())) line.put("b", previousWord.toString())
+        val others = candidates.filter { it != chosen && isPlainWord(it) }.distinct().take(MAX_CANDIDATES)
+        if (others.isNotEmpty()) line.put("a", JSONArray(others))
         // digits come from the symbol view, whose keys sit elsewhere
         val isLetters = keyboard.mId.element.isAlphabet
         if (!isLetters) line.put("view", keyboard.mId.element.name)
         write(context, line.toString(), if (isLetters) layout(keyboard) else null)
     }
 
+    /** the word made of a swipe was wrong: the user deleted it at once */
+    fun onSwipeRejected(context: Context, settings: SettingsValues, word: String, pointers: InputPointers) {
+        touches.clear()
+        if (!isAllowed(settings) || !isPlainWord(word)) return
+        val keyboard = KeyboardSwitcher.getInstance().keyboard ?: return
+        write(context, JSONObject().put("n", word).put("s", path(pointers)).toString(), layout(keyboard))
+    }
+
     /** the user took an automatic correction back */
     fun onReverted(context: Context, settings: SettingsValues, typed: String, committed: String) {
-        if (!settings.mRecordTyping || settings.mIncognitoModeEnabled || settings.mInputAttributes.mIsPasswordField) return
-        if (!isPlainWord(typed) || !isPlainWord(committed)) return
+        touches.clear()
+        if (!isAllowed(settings) || !isPlainWord(typed) || !isPlainWord(committed)) return
         write(context, JSONObject().put("r", typed).put("c", committed).toString(), null)
+    }
+
+    /**
+     * The touches that made [typed], with those deleted again and the space bar after it. Null if they do not
+     * explain the word, for example because a part was pasted.
+     * Each one: code, x, y, x and y where the finger left, ms since the touch before, ms held, size of the finger
+     */
+    private fun touchesOf(typed: String): JSONArray? {
+        val last = touches.lastOrNull()?.code ?: return null
+        val isEnded = last > 0 && !isPartOfWord(last) // by the separator this very touch typed
+        val end = if (isEnded) touches.size - 1 else touches.size
+        var start = end
+        while (start > 0 && (touches[start - 1].code <= 0 || isPartOfWord(touches[start - 1].code))) start--
+        if (!explains(touches.subList(start, end), typed)) return null
+        return toJson(touches.subList(start, if (last == ' '.code) end + 1 else end))
+    }
+
+    private fun isPartOfWord(code: Int) = Character.isLetterOrDigit(code) || code == '\''.code || code == '-'.code
+
+    private fun explains(word: List<Touch>, typed: String): Boolean {
+        val written = ArrayList<Int>()
+        for (touch in word) when {
+            touch.code == KeyCode.DELETE -> if (written.isEmpty()) return false else written.removeAt(written.lastIndex)
+            touch.code >= 0 -> written.add(touch.code)
+        }
+        val expected = typed.codePoints().toArray()
+        return written.size == expected.size && written.indices.all {
+            written[it] == UNKNOWN_CODE || Character.toLowerCase(written[it]) == Character.toLowerCase(expected[it])
+        }
+    }
+
+    private fun toJson(word: List<Touch>): JSONArray {
+        var before = -1L
+        return JSONArray(word.map { touch ->
+            val pause = if (before < 0) -1 else minOf(touch.time - before, 9999)
+            before = touch.time
+            JSONArray(listOf(touch.code, touch.x, touch.y, touch.endX, touch.endY, pause, minOf(touch.held, 9999), touch.size))
+        })
+    }
+
+    /** the swipe as x, y and ms since its start */
+    private fun path(pointers: InputPointers): JSONArray {
+        val size = pointers.pointerSize
+        val start = if (size > 0) pointers.times[0] else 0
+        return JSONArray(listOf(JSONArray(pointers.xCoordinates.take(size)), JSONArray(pointers.yCoordinates.take(size)),
+            JSONArray(pointers.times.take(size).map { it - start })))
     }
 
     private fun layout(keyboard: Keyboard): String = JSONObject()
@@ -84,18 +191,36 @@ object TypingRecorder {
         writer.execute {
             try {
                 val file = file(context)
-                if (file.length() > MAX_BYTES) return@execute
+                if (file.length() > maxBytes) dropOlderHalf(file)
                 val text = StringBuilder()
-                if (layout != null && layout != lastLayout) {
-                    // the day, not the time: enough to train on older words and test on newer ones
-                    text.append(JSONObject().put("day", LocalDate.now().toString()).put("layout", JSONObject(layout))).append('\n')
-                    lastLayout = layout
+                // the day, not the time: enough to train on older words and test on newer ones
+                val day = LocalDate.now().toString()
+                if (layout != null && day + layout != lastLayout) {
+                    text.append(JSONObject().put("day", day).put("layout", JSONObject(layout))).append('\n')
+                    lastLayout = day + layout
                 }
                 file.appendText(text.append(line).append('\n').toString())
             } catch (e: Exception) { // storage is locked before the first unlock; typing must go on
                 Log.w(TAG, "word not recorded: ${e.javaClass.simpleName}")
             }
         }
+    }
+
+    /** the newer words tell more about how the user types today */
+    private fun dropOlderHalf(file: File) {
+        val rest = File(file.path + ".new")
+        var toSkip = file.length() / 2
+        var layout: String? = null
+        rest.bufferedWriter().use { out ->
+            file.forEachLine { line ->
+                if (toSkip > 0) {
+                    toSkip -= line.length + 1
+                    if (line.startsWith("{\"day\"")) layout = line
+                    if (toSkip <= 0) layout?.let { out.appendLine(it) }
+                } else out.appendLine(line)
+            }
+        }
+        rest.renameTo(file)
     }
 
     fun countWords(context: Context): Int = try {

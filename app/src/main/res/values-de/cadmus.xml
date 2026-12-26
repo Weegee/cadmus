@@ -3,7 +3,7 @@
 <resources>
     <string name="cadmus_category">Lernen</string>
     <string name="cadmus_record_typing">Mein Tippen zum Lernen aufzeichnen</string>
-    <string name="cadmus_record_typing_summary">Behält deine Berührungen und die fertigen Wörter auf diesem Telefon. Nicht in Passwortfeldern und nicht im Inkognitomodus. Die nächste Version lernt daraus.</string>
+    <string name="cadmus_record_typing_summary">Behält Berührungen, Wischwege, Korrekturen und die fertigen Wörter auf diesem Telefon. Nicht in Passwortfeldern und nicht im Inkognitomodus. Eine spätere Version lernt daraus.</string>
     <string name="cadmus_export_typing">Aufzeichnung als Datei speichern</string>
     <string name="cadmus_delete_typing">Aufzeichnung löschen</string>
     <string name="cadmus_deleted_typing">Aufzeichnung gelöscht</string>

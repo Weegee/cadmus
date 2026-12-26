@@ -1306,6 +1306,7 @@ public final class InputLogic {
                 final String rejectedSuggestion = mWordComposer.getTypedWord();
                 if (GestureDataGatheringKt.useBackgroundGathering)
                     BackgroundGatheringCache.INSTANCE.onRejectedSuggestion(rejectedSuggestion);
+                TypingRecorder.INSTANCE.onSwipeRejected(mLatinIME, inputTransaction.getSettingsValues(), rejectedSuggestion, mWordComposer.getInputPointers());
                 mWordComposer.reset();
                 mWordComposer.setRejectedBatchModeSuggestion(rejectedSuggestion);
                 if (!TextUtils.isEmpty(rejectedSuggestion)) {
@@ -2500,7 +2501,9 @@ public final class InputLogic {
         // LastComposedWord#didCommitTypedWord by string equality of the remembered
         // strings.
         TypingRecorder.INSTANCE.onWordCommitted(mLatinIME, settingsValues, mWordComposer.getTypedWord(), chosenWord, commitType,
-                mWordComposer.getInputPointers(), mWordComposer.isBatchMode(), String.valueOf(getDictionaryFacilitatorLocale()));
+                mWordComposer.getInputPointers(), mWordComposer.isBatchMode(), mWordComposer.isResumed(),
+                String.valueOf(getDictionaryFacilitatorLocale()), ngramContext.getNthPrevWord(1),
+                TypingRecorder.INSTANCE.wordsOf(mSuggestedWords));
         mLastComposedWord = mWordComposer.commitWord(commitType, chosenWord, separatorString, ngramContext);
         if (DebugFlags.DEBUG_ENABLED) {
             long runTimeMillis = SystemClock.elapsedRealtime() - startTimeMillis;

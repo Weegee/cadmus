@@ -3,7 +3,7 @@
 <resources>
     <string name="cadmus_category">Learning</string>
     <string name="cadmus_record_typing">Record my typing for learning</string>
-    <string name="cadmus_record_typing_summary">Keeps your touches and the finished words on this phone. Not in password fields and not in incognito mode. The next version learns from them.</string>
+    <string name="cadmus_record_typing_summary">Keeps your touches, swipes, corrections and the finished words on this phone. Not in password fields and not in incognito mode. A later version learns from them.</string>
     <string name="cadmus_export_typing">Save recording as a file</string>
     <string name="cadmus_delete_typing">Delete recording</string>
     <string name="cadmus_deleted_typing">Recording deleted</string>
