@@ -59,6 +59,8 @@ class SuggestTest {
 
     @BeforeTest fun reset() {
         latinIME.prefs().edit { clear() }
+        // the tests were written for this value, Cadmus starts with the other
+        latinIME.prefs().edit { putBoolean(Settings.PREF_CENTER_SUGGESTION_TEXT_TO_ENTER, false) }
         currentTypingLocale = Locale.ENGLISH
         tapTypingSuggestions = suggestionResults(emptyList())
         glideTypingSuggestions = suggestionResults(emptyList())
@@ -316,6 +318,13 @@ class SuggestTest {
         // first suggestion duplicated because the first element in the list is not shown to the user
         val results2 = getSuggestedWords(false, "suge", CapsMode.OFF)
         assertEquals(listOf("suge", "suge", "surge", "sure", "siege"), results2.suggestedWordInfoList.map { it.word })
+    }
+
+    @Test fun `a correct word stays among the suggestions from the start`() {
+        latinIME.prefs().edit { clear() }
+        tapTypingSuggestions = suggestionResults(listOf(suggestion("sure", 1000), suggestion("surge", 935)))
+        val shown = getSuggestedWords(false, "sure", CapsMode.OFF).suggestedWordInfoList.drop(1).map { it.word }
+        assertEquals("sure", shown.first())
     }
 
     @Test fun `empty typed word gives next word suggestions`() {

@@ -47,6 +47,10 @@ fun GestureTypingScreen(
         if (gestureEnabled)
             Settings.PREF_GESTURE_SPACE_AWARE else null,
         if (gestureEnabled)
+            Settings.PREF_GESTURE_ABOVE_CAPITAL else null,
+        if (gestureEnabled)
+            Settings.PREF_GESTURE_AFTER_TAPS else null,
+        if (gestureEnabled)
             Settings.PREF_GESTURE_FAST_TYPING_COOLDOWN else null,
         if (gestureEnabled &&
             (prefs.getBoolean(Settings.PREF_GESTURE_PREVIEW_TRAIL, Defaults.PREF_GESTURE_PREVIEW_TRAIL) || gestureFloatingPreviewEnabled))
@@ -87,6 +91,12 @@ fun createGestureTypingSettings(context: Context) = listOf(
     },
     Setting(context, Settings.PREF_GESTURE_SPACE_AWARE, R.string.gesture_space_aware, R.string.gesture_space_aware_summary) {
         SwitchPreference(it, Defaults.PREF_GESTURE_SPACE_AWARE)
+    },
+    Setting(context, Settings.PREF_GESTURE_ABOVE_CAPITAL, R.string.gesture_above_capital, R.string.gesture_above_capital_summary) {
+        SwitchPreference(it, Defaults.PREF_GESTURE_ABOVE_CAPITAL)
+    },
+    Setting(context, Settings.PREF_GESTURE_AFTER_TAPS, R.string.gesture_after_taps, R.string.gesture_after_taps_summary) {
+        SwitchPreference(it, Defaults.PREF_GESTURE_AFTER_TAPS)
     },
     Setting(context, Settings.PREF_GESTURE_FAST_TYPING_COOLDOWN, R.string.gesture_fast_typing_cooldown) { def ->
         SliderPreference(

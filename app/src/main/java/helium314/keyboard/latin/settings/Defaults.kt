@@ -55,6 +55,8 @@ object Defaults {
     const val PREF_SUGGEST_EMOJIS = false
     const val PREF_INLINE_EMOJI_SEARCH = false
     const val PREF_SHOW_EMOJI_DESCRIPTIONS = true
+    const val PREF_FREQUENT_EMOJIS_FIRST = true
+    const val PREF_EMOJI_SEARCH_STAYS_OPEN = true
     const val PREF_POPUP_ON = false
     const val PREF_AUTO_CORRECTION = true
     const val PREF_MORE_AUTO_CORRECTION = false
@@ -62,7 +64,7 @@ object Defaults {
     const val PREF_AUTOCORRECT_SHORTCUTS = true
     const val PREF_BACKSPACE_REVERTS_AUTOCORRECT = true
     const val PREF_AUTOCORRECT_CAPITALIZED_SUGGESTION = true
-    const val PREF_CENTER_SUGGESTION_TEXT_TO_ENTER = false
+    const val PREF_CENTER_SUGGESTION_TEXT_TO_ENTER = true
     const val PREF_SHOW_SUGGESTIONS = true
     const val PREF_ALWAYS_SHOW_SUGGESTIONS = true
     const val PREF_ALWAYS_SHOW_SUGGESTIONS_EXCEPT_WEB_TEXT = false
@@ -104,6 +106,10 @@ object Defaults {
     @JvmField
     val PREF_SPACE_VERTICAL_SWIPE = KeyboardActionListener.SwipeAction.MOVE_CURSOR.name
     const val PREF_DELETE_SWIPE = 1
+    const val PREF_FLICK_UP_CAPITAL = true
+    const val PREF_FLICK_UP_JOIN_WORDS = true
+    const val PREF_GESTURE_AFTER_TAPS = true
+    const val PREF_GESTURE_ABOVE_CAPITAL = true
     const val PREF_DELETE_HOLD_WORDS = true
     const val PREF_SHIFT_DELETE_FORWARD = true
     const val PREF_CURSOR_SPEED = 100
@@ -155,6 +161,8 @@ object Defaults {
     const val PREF_ENABLE_CLIPBOARD_HISTORY = true
     const val PREF_CLIPBOARD_HISTORY_RETENTION_TIME = 120 // minutes
     const val PREF_CLIPBOARD_HISTORY_PINNED_FIRST = true
+    const val PREF_CLEAN_COPIED_LINKS = true
+    const val PREF_SUGGEST_CLIP_PARTS = true
     const val PREF_CLIPBOARD_USE_FILES = true
     const val PREF_CLIPBOARD_FILES_SIZE_LIMIT = 20 // megabytes
     const val PREF_ADD_TO_PERSONAL_DICTIONARY = false

@@ -116,6 +116,10 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_SPACE_HORIZONTAL_SWIPE = "horizontal_space_swipe";
     public static final String PREF_SPACE_VERTICAL_SWIPE = "vertical_space_swipe";
     public static final String PREF_DELETE_SWIPE = "delete_swipe_type";
+    public static final String PREF_FLICK_UP_CAPITAL = "flick_up_capital";
+    public static final String PREF_FLICK_UP_JOIN_WORDS = "flick_up_join_words";
+    public static final String PREF_GESTURE_AFTER_TAPS = "gesture_after_taps";
+    public static final String PREF_GESTURE_ABOVE_CAPITAL = "gesture_above_capital";
     public static final String PREF_DELETE_HOLD_WORDS = "delete_hold_words";
     public static final String PREF_SHIFT_DELETE_FORWARD = "shift_delete_forward";
     public static final String PREF_CURSOR_SPEED = "cursor_speed";
@@ -166,6 +170,8 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_ENABLE_CLIPBOARD_HISTORY = "enable_clipboard_history";
     public static final String PREF_CLIPBOARD_HISTORY_RETENTION_TIME = "clipboard_history_retention_time";
     public static final String PREF_CLIPBOARD_HISTORY_PINNED_FIRST = "clipboard_history_pinned_first";
+    public static final String PREF_CLEAN_COPIED_LINKS = "clean_copied_links";
+    public static final String PREF_SUGGEST_CLIP_PARTS = "suggest_clip_parts";
     public static final String PREF_CLIPBOARD_USE_FILES = "clipboard_histor_usey_files";
     public static final String PREF_CLIPBOARD_FILES_SIZE_LIMIT = "clipboard_history_files_size_limit";
 
@@ -197,6 +203,9 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     // Emoji
     public static final String PREF_EMOJI_MAX_SDK = "emoji_max_sdk";
     public static final String PREF_RECENT_EMOJIS = "recent_emojis";
+    public static final String PREF_EMOJI_COUNTS = "emoji_counts";
+    public static final String PREF_FREQUENT_EMOJIS_FIRST = "frequent_emojis_first";
+    public static final String PREF_EMOJI_SEARCH_STAYS_OPEN = "emoji_search_stays_open";
     public static final String PREF_LAST_SHOWN_EMOJI_CATEGORY_ID = "last_shown_emoji_category_id";
     public static final String PREF_LAST_SHOWN_EMOJI_CATEGORY_PAGE_ID = "last_shown_emoji_category_page_id";
 
@@ -218,7 +227,7 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     // preferences that are not used in SettingsValues and thus should not trigger reload when changed
     private static boolean reloadOnChanged(String key) {
         return switch (key) {
-            case PREF_LAST_SHOWN_EMOJI_CATEGORY_PAGE_ID, PREF_LAST_SHOWN_EMOJI_CATEGORY_ID, PREF_RECENT_EMOJIS,
+            case PREF_LAST_SHOWN_EMOJI_CATEGORY_PAGE_ID, PREF_LAST_SHOWN_EMOJI_CATEGORY_ID, PREF_RECENT_EMOJIS, PREF_EMOJI_COUNTS,
                  PREF_DONT_SHOW_MISSING_DICTIONARY_DIALOG, PREF_SELECTED_SUBTYPE -> false;
             default -> !key.startsWith(PREF_SAVED_APP_SUBTYPE_PREFIX) && !key.startsWith("floating_pos");
         };

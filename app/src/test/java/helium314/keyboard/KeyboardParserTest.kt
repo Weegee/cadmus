@@ -587,6 +587,18 @@ f""", // no newline at the end
         }
     }
 
+    @Test fun `a letter with its own key is not on long press too`() {
+        latinIME.prefs().edit { clear() } // as Cadmus starts
+        val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.GERMANY, "qwertz+", true)
+        val (keyboard, _) = buildKeyboard(EditorInfo(), subtype, KeyboardElement.ALPHABET)
+        for ((letter, umlaut) in listOf('a' to "ä", 'o' to "ö", 'u' to "ü")) {
+            val key = keyboard.getKey(letter.code)!!
+            assertTrue(keyboard.getKey(umlaut[0].code) != null)
+            assertTrue(key.popupKeys.orEmpty().none { it.mLabel.equals(umlaut, true) }, umlaut)
+            assertTrue(key.hintLabel?.equals(umlaut, true) != true, "hint $umlaut")
+        }
+    }
+
     private fun buildKeyboard(editorInfo: EditorInfo, subtype: InputMethodSubtype, element: KeyboardElement): Pair<Keyboard, List<List<KeyParams>>> {
         val layoutParams = KeyboardLayoutSet.Params()
         val editorInfoField = KeyboardLayoutSet.Params::class.java.getDeclaredField("editorInfo").apply { isAccessible = true }

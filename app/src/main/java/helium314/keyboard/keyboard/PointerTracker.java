@@ -16,6 +16,7 @@ import android.view.MotionEvent;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import helium314.keyboard.cadmus.FlickUp;
 import helium314.keyboard.cadmus.KeySwipe;
 import helium314.keyboard.cadmus.TypingRecorder;
 import helium314.keyboard.event.HapticEvent;
@@ -131,6 +132,8 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
 
     // The position and time at which first down event occurred.
     private long mDownTime;
+    // the key a flick up may have started on
+    private Key mFlickKey;
     @NonNull
     private final int[] mDownCoordinates = CoordinateUtils.newInstance();
     private long mUpTime;
@@ -749,6 +752,39 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
             mStartY = y;
             mStartTime = SystemClock.elapsedRealtime();
         }
+        mFlickKey = !sInGesture && flickCodeOf(key) != Constants.NOT_A_CODE ? key : null;
+    }
+
+    /** what a flick up on this key does, or NOT_A_CODE */
+    private int flickCodeOf(final Key key) {
+        if (key == null || mKeyboard == null) return Constants.NOT_A_CODE;
+        final SettingsValues sv = Settings.getValues();
+        final int code = key.getCode();
+        if (code == KeyCode.DELETE) return sv.mFlickUpJoinWords ? KeyCode.JOIN_WORDS : Constants.NOT_A_CODE;
+        if (!sv.mFlickUpCapital || !mKeyboard.mId.getElement().isAlphabet()) return Constants.NOT_A_CODE;
+        final int capital = FlickUp.capitalOf(code);
+        return capital != code && Character.isLetter(code) ? capital : Constants.NOT_A_CODE;
+    }
+
+    /** @return whether the finger may be about to flick up, so that nothing else should start */
+    private boolean mayFlickUp(final int x, final int y, final long eventTime) {
+        if (mFlickKey == null) return false;
+        final int dx = x - CoordinateUtils.x(mDownCoordinates);
+        final int dy = y - CoordinateUtils.y(mDownCoordinates);
+        final int rowHeight = mKeyboard.mMostCommonKeyHeight;
+        if (mInHorizontalSwipe || !FlickUp.isUnderWay(dx, dy, eventTime - mDownTime, rowHeight)) return false;
+        if (-dy > rowHeight / 2) sTimerProxy.cancelKeyTimersOf(this);
+        // the way so far still belongs to a swiped word, if it becomes one
+        if (sGestureEnabler.shouldHandleGesture()) onGestureMoveEvent(x, y, eventTime, true, null);
+        mLastX = x;
+        mLastY = y;
+        return true;
+    }
+
+    private boolean isFlickUp(final Key flickKey, final int x, final int y, final long eventTime) {
+        return flickKey != null && !sInGesture && !mIsTrackingForActionDisabled
+                && FlickUp.isDone(x - CoordinateUtils.x(mDownCoordinates), y - CoordinateUtils.y(mDownCoordinates),
+                        eventTime - mDownTime, mKeyboard.mMostCommonKeyHeight);
     }
 
     private void startKeySelectionByDraggingFinger(Key key) {
@@ -1006,6 +1042,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
     }
 
     private void onMoveEventInternal(final int x, final int y, final long eventTime) {
+        if (mayFlickUp(x, y, eventTime)) return;
         final Key oldKey = mCurrentKey;
 
         // todo (later): move key swipe stuff to KeyboardActionListener (and finally extend it)
@@ -1085,6 +1122,8 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         mIsDetectingGesture = false;
         final Key currentKey = mCurrentKey;
         mCurrentKey = null;
+        final Key flickKey = mFlickKey;
+        mFlickKey = null;
         final int currentRepeatingKeyCode = mCurrentRepeatingKeyCode;
         mCurrentRepeatingKeyCode = Constants.NOT_A_CODE;
         // Release the last pressed key.
@@ -1125,6 +1164,12 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
                 sListener.onEndSpaceSwipe();
                 return;
             }
+        }
+
+        if (isFlickUp(flickKey, x, y, eventTime)) {
+            callListenerOnCodeInput(flickKey, flickCodeOf(flickKey), mKeyX, mKeyY, eventTime, false);
+            callListenerOnRelease(flickKey, flickKey.getCode(), false);
+            return;
         }
 
         if (sInGesture) {

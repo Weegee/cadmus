@@ -100,6 +100,10 @@ public class SettingsValues {
     public final boolean mBigramPredictionEnabled;// Use bigrams to predict the next word when there is no input for it yet
     public final boolean mSuggestPunctuation;
     public final boolean mCenterSuggestionTextToEnter;
+    public final boolean mFrequentEmojisFirst;
+    public final boolean mEmojiSearchStaysOpen;
+    public final boolean mCleanCopiedLinks;
+    public final boolean mSuggestClipParts;
     public final boolean mGestureInputEnabled;
     public final boolean mGestureTrailEnabled;
     public final boolean mGestureFloatingPreviewTextEnabled;
@@ -110,6 +114,10 @@ public class SettingsValues {
     public final int mKeyLongpressTimeout;
     public final int mPunctuationLongpressTimeout;
     public final boolean mDeleteHoldWords;
+    public final boolean mFlickUpCapital;
+    public final boolean mFlickUpJoinWords;
+    public final boolean mGestureAboveCapital;
+    public final boolean mGestureAfterTaps;
     public final boolean mShiftDeleteForward;
     /** speed of the cursor when swiping on the space bar, in percent */
     public final int mCursorSpeed;
@@ -193,6 +201,10 @@ public class SettingsValues {
         mSoundOn = prefs.getBoolean(Settings.PREF_SOUND_ON, Defaults.PREF_SOUND_ON);
         mSuggestEmojis = prefs.getBoolean(Settings.PREF_SUGGEST_EMOJIS, Defaults.PREF_SUGGEST_EMOJIS);
         mInlineEmojiSearch = prefs.getBoolean(Settings.PREF_INLINE_EMOJI_SEARCH, Defaults.PREF_INLINE_EMOJI_SEARCH);
+        mFrequentEmojisFirst = prefs.getBoolean(Settings.PREF_FREQUENT_EMOJIS_FIRST, Defaults.PREF_FREQUENT_EMOJIS_FIRST);
+        mEmojiSearchStaysOpen = prefs.getBoolean(Settings.PREF_EMOJI_SEARCH_STAYS_OPEN, Defaults.PREF_EMOJI_SEARCH_STAYS_OPEN);
+        mCleanCopiedLinks = prefs.getBoolean(Settings.PREF_CLEAN_COPIED_LINKS, Defaults.PREF_CLEAN_COPIED_LINKS);
+        mSuggestClipParts = prefs.getBoolean(Settings.PREF_SUGGEST_CLIP_PARTS, Defaults.PREF_SUGGEST_CLIP_PARTS);
         mShowEmojiDescriptions = prefs.getBoolean(Settings.PREF_SHOW_EMOJI_DESCRIPTIONS, Defaults.PREF_SHOW_EMOJI_DESCRIPTIONS);
         mKeyPreviewPopupOn = prefs.getBoolean(Settings.PREF_POPUP_ON, Defaults.PREF_POPUP_ON);
         mSlidingKeyInputPreviewEnabled = prefs.getBoolean(
@@ -276,6 +288,10 @@ public class SettingsValues {
             Defaults.PREF_TOUCHPAD_SENSITIVITY);
         mTouchpadEdgeScroll = prefs.getBoolean(Settings.PREF_TOUCHPAD_EDGE_SCROLL, Defaults.PREF_TOUCHPAD_EDGE_SCROLL);
         mPunctuationLongpressTimeout = prefs.getInt(Settings.PREF_PUNCTUATION_LONGPRESS_TIMEOUT, mKeyLongpressTimeout);
+        mFlickUpCapital = prefs.getBoolean(Settings.PREF_FLICK_UP_CAPITAL, Defaults.PREF_FLICK_UP_CAPITAL);
+        mFlickUpJoinWords = prefs.getBoolean(Settings.PREF_FLICK_UP_JOIN_WORDS, Defaults.PREF_FLICK_UP_JOIN_WORDS);
+        mGestureAfterTaps = prefs.getBoolean(Settings.PREF_GESTURE_AFTER_TAPS, Defaults.PREF_GESTURE_AFTER_TAPS);
+        mGestureAboveCapital = prefs.getBoolean(Settings.PREF_GESTURE_ABOVE_CAPITAL, Defaults.PREF_GESTURE_ABOVE_CAPITAL);
         mDeleteHoldWords = prefs.getBoolean(Settings.PREF_DELETE_HOLD_WORDS, Defaults.PREF_DELETE_HOLD_WORDS);
         mShiftDeleteForward = prefs.getBoolean(Settings.PREF_SHIFT_DELETE_FORWARD, Defaults.PREF_SHIFT_DELETE_FORWARD);
         mCursorSpeed = prefs.getInt(Settings.PREF_CURSOR_SPEED, Defaults.PREF_CURSOR_SPEED);

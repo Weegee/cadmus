@@ -14,9 +14,13 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
+import android.widget.HorizontalScrollView
+import android.widget.LinearLayout
 import androidx.core.view.inputmethod.InputContentInfoCompat
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
+import helium314.keyboard.cadmus.ClipParts
+import helium314.keyboard.cadmus.CleanLinks
 import helium314.keyboard.keyboard.KeyboardTypeface
 import helium314.keyboard.compat.ClipboardManagerCompat
 import helium314.keyboard.event.Event
@@ -61,10 +65,30 @@ class ClipboardHistoryManager(
 
     override fun onPrimaryClipChanged() {
         // Make sure we read clipboard content only if history settings is set
-        if (latinIME.mSettings.current.mClipboardHistoryEnabled) {
+        if (latinIME.mSettings.current.mClipboardHistoryEnabled)
             fetchPrimaryClip()
-            dontShowCurrentSuggestion = false
-        }
+        if (tempPrimaryClip) return // only for a moment, the clip itself stays the same
+        dontShowCurrentSuggestion = false
+        usedParts.clear()
+    }
+
+    private fun textOf(clipItem: ClipData.Item): String {
+        val text = clipItem.coerceToText(latinIME).toString()
+        return if (latinIME.mSettings.current.mCleanCopiedLinks) CleanLinks.clean(text) else text
+    }
+
+    /** what was pasted already does not need to be suggested any more */
+    fun onPasted(text: String?, timeStamp: Long? = null) {
+        val clipData = clipboardManager.primaryClip ?: return
+        val clipItem = clipData.takeIf { it.itemCount > 0 }?.getItemAt(0) ?: return
+        if (timeStamp == ClipboardManagerCompat.getClipTimestamp(clipData) || !text.isNullOrEmpty() && text == textOf(clipItem))
+            dontShowCurrentSuggestion = true
+    }
+
+    /** also finds a clip that the app pasted by itself */
+    private fun isBeforeCursor(clip: String): Boolean {
+        val end = clip.takeLast(MAX_COMPARED_LENGTH)
+        return latinIME.mInputLogic.mConnection.getTextBeforeCursor(end.length, 0)?.toString() == end
     }
 
     // todo for later
@@ -79,9 +103,9 @@ class ClipboardHistoryManager(
         val timeStamp = ClipboardManagerCompat.getClipTimestamp(clipData)
 
         if (description.hasMimeType("text/*")) {
-            val content = clipItem.coerceToText(latinIME)
-            if (TextUtils.isEmpty(content)) return
-            clipboardDao?.addClip(timeStamp, false, content.toString())
+            val content = textOf(clipItem)
+            if (content.isEmpty()) return
+            clipboardDao?.addClip(timeStamp, false, content)
         } else if (maySaveFromUri(clipItem.uri, latinIME)) {
             clipboardDao?.addClipUri(timeStamp, false, clipItem.uri, description, latinIME)
         }
@@ -93,7 +117,7 @@ class ClipboardHistoryManager(
         if (clipData.itemCount == 0) return null
         val clipItem = clipData.getItemAt(0) ?: return null
         return if (clipData.description?.hasMimeType("text/*") == true)
-            clipItem.coerceToText(latinIME).toString().takeIf { it.isNotEmpty() }
+            textOf(clipItem).takeIf { it.isNotEmpty() }
         else null
     }
 
@@ -195,7 +219,11 @@ class ClipboardHistoryManager(
         if (!hasText && !hasImage) return null
         val timeStamp = ClipboardManagerCompat.getClipTimestamp(clipData)
         if (System.currentTimeMillis() - timeStamp > RECENT_TIME_MILLIS) return null
-        val content = clipItem.coerceToText(latinIME)
+        val content = textOf(clipItem)
+        if (hasText && content.isNotEmpty() && isBeforeCursor(content)) {
+            dontShowCurrentSuggestion = true
+            return null
+        }
 
         // create the view
         val binding = ClipboardSuggestionBinding.inflate(LayoutInflater.from(latinIME), parent, false)
@@ -213,11 +241,11 @@ class ClipboardHistoryManager(
         }
         val onClickListener = View.OnClickListener {
             dontShowCurrentSuggestion = true
-            if (hasText) latinIME.onTextInput(content.toString())
+            if (hasText) latinIME.onTextInput(content)
             else latinIME.onEvent(Event.createSoftwareKeypressEvent(KeyCode.CLIPBOARD_PASTE, 0,
                 Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false))
             AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, it, HapticEvent.KEY_PRESS)
-            binding.root.isGone = true
+            clipboardSuggestionView?.isGone = true
         }
         textView.setOnClickListener(onClickListener)
 
@@ -250,8 +278,46 @@ class ClipboardHistoryManager(
         colors.setColor(closeButton, ColorType.REMOVE_SUGGESTION_ICON)
         colors.setBackground(binding.root, ColorType.CLIPBOARD_SUGGESTION_BACKGROUND)
 
-        clipboardSuggestionView = binding.root
+        val allParts = if (hasText && latinIME.mSettings.current.mSuggestClipParts && !isClipSensitive(inputType)) ClipParts.of(content)
+            else emptyList()
+        val parts = allParts - usedParts
+        if (allParts.isNotEmpty() && parts.isEmpty()) return null // all were pasted
+        clipboardSuggestionView = if (parts.isEmpty()) binding.root else withParts(binding, parts, parent)
         return clipboardSuggestionView
+    }
+
+    /** the whole clip, and beside it each part that can be pasted alone; the row scrolls */
+    private fun withParts(binding: ClipboardSuggestionBinding, parts: List<String>, parent: ViewGroup): View {
+        val row = LinearLayout(latinIME)
+        val scrollView = HorizontalScrollView(latinIME)
+        scrollView.isHorizontalScrollBarEnabled = false
+        // without this the strip would not give it its full height
+        scrollView.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        scrollView.addView(row, ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        val maxWidth = parent.width.takeIf { it > 0 }?.let { it * 2 / 5 } ?: (160 * latinIME.resources.displayMetrics.density).toInt()
+        binding.clipboardSuggestionText.maxWidth = maxWidth
+        row.addView(binding.root)
+        val gap = (6 * latinIME.resources.displayMetrics.density).toInt()
+        for (part in parts) {
+            val chip = ClipboardSuggestionBinding.inflate(LayoutInflater.from(latinIME), row, false)
+            chip.clipboardSuggestionClose.isGone = true
+            chip.clipboardSuggestionText.apply {
+                KeyboardTypeface.applyToTextView(this)
+                text = part.replace(lineBreak, ", ")
+                this.maxWidth = maxWidth * 3 / 2
+                setTextColor(latinIME.mSettings.current.mColors.get(ColorType.KEY_TEXT))
+                setOnClickListener {
+                    usedParts.add(part) // before the input, which asks for the next suggestion
+                    latinIME.onTextInput(part)
+                    AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, it, HapticEvent.KEY_PRESS)
+                    scrollView.isGone = true
+                }
+            }
+            latinIME.mSettings.current.mColors.setBackground(chip.root, ColorType.CLIPBOARD_SUGGESTION_BACKGROUND)
+            (chip.root.layoutParams as? ViewGroup.MarginLayoutParams)?.marginStart = gap
+            row.addView(chip.root)
+        }
+        return scrollView
     }
 
     private fun removeClipboardSuggestion() {
@@ -270,6 +336,12 @@ class ClipboardHistoryManager(
 
         // avoid showing the current suggestion because it has been dismissed or pasted
         private var dontShowCurrentSuggestion: Boolean = false
+
+        // parts of the current clip that were pasted alone
+        private val usedParts = mutableSetOf<String>()
+
+        private const val MAX_COMPARED_LENGTH = 200
+        private val lineBreak = Regex(",? ?\\s*\\n\\s*")
 
         const val RECENT_TIME_MILLIS = 3 * 60 * 1000L // 3 minutes (for clipboard suggestions)
 

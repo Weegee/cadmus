@@ -14,6 +14,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,6 +30,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -74,6 +76,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import helium314.keyboard.cadmus.ChosenEmojis
 import helium314.keyboard.cadmus.EmojiDictionaries
 import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.KeyboardElement
@@ -123,6 +126,7 @@ class EmojiSearchActivity : ComponentActivity() {
     private var keyHeight by Delegates.notNull<Float>()
     private var firstKey: Key? = null
     private var pressedKey: Key? = null
+    private val chosen = ChosenEmojis()
     private var imeVisible = false
     private var imeClosed = false
 
@@ -178,10 +182,24 @@ class EmojiSearchActivity : ComponentActivity() {
                                     stringResource(R.string.spoken_description_action_previous),
                                     tint = Color(colors.get(ColorType.EMOJI_KEY_TEXT)))
                             }
-                            Text(text = stringResource(R.string.emoji_search_title), fontSize = 18.sp,
-                                fontFamily = fontFamily,
-                                color = Color(colors.get(ColorType.EMOJI_KEY_TEXT)),
-                                modifier = Modifier.fillMaxWidth().align(Alignment.CenterVertically))
+                            val chosenText = chosen.text
+                            if (chosenText.isEmpty()) {
+                                Text(text = stringResource(R.string.emoji_search_title), fontSize = 18.sp,
+                                    fontFamily = fontFamily,
+                                    color = Color(colors.get(ColorType.EMOJI_KEY_TEXT)),
+                                    modifier = Modifier.fillMaxWidth().align(Alignment.CenterVertically))
+                            } else {
+                                val scrollState = rememberScrollState()
+                                LaunchedEffect(chosenText, scrollState.maxValue) { scrollState.scrollTo(scrollState.maxValue) }
+                                Text(text = chosenText, fontSize = 18.sp, maxLines = 1, softWrap = false,
+                                    color = Color(colors.get(ColorType.EMOJI_KEY_TEXT)),
+                                    modifier = Modifier.weight(1f).align(Alignment.CenterVertically).horizontalScroll(scrollState))
+                                IconButton(onClick = { chosen.dropLast() }) {
+                                    Icon(painter = painterResource(R.drawable.sym_keyboard_delete_rounded),
+                                        stringResource(R.string.spoken_remove_last_emoji),
+                                        tint = Color(colors.get(ColorType.EMOJI_KEY_TEXT)))
+                                }
+                            }
                         }
                         key(emojiPageKeyboardView) {
                             AndroidView({ emojiPageKeyboardView }, modifier = Modifier.wrapContentHeight().fillMaxWidth())
@@ -213,7 +231,7 @@ class EmojiSearchActivity : ComponentActivity() {
                                     hintLocales = hintLocales,
                                     platformImeOptions = PlatformImeOptions(encodePrivateImeOptions(PrivateImeOptions(heightPx)))),
                                 keyboardActions = KeyboardActions(onDone = {
-                                    if (Settings.getValues().mAutoCorrectEnabled) pressedKey = firstKey
+                                    if (Settings.getValues().mAutoCorrectEnabled && chosen.text.isEmpty()) pressedKey = firstKey
                                     finish()
                                 }),
                                 singleLine = true,
@@ -270,10 +288,10 @@ class EmojiSearchActivity : ComponentActivity() {
         Log.d(TAG, "search ending. Selected emoji: ${pressedKey?.let { getEmoji(it) }}. imeClosed: $imeClosed")
         val intent = Intent(EMOJI_SEARCH_DONE_ACTION).setPackage(packageName)
             .putExtra(IME_CLOSED_KEY, imeClosed)
-        pressedKey?.let {
-            val emoji = getEmoji(it) ?: return@let
-            intent.putExtra(EMOJI_KEY, emoji)
-            RecentEmojis.add(emoji)
+        val emojis = if (isFinishing) chosen.all() + listOfNotNull(pressedKey?.let { getEmoji(it) }) else emptyList()
+        if (emojis.isNotEmpty()) {
+            intent.putExtra(EMOJI_KEY, emojis.joinToString(""))
+            emojis.forEach { RecentEmojis.add(it) }
         }
         sendBroadcast(intent)
         super.onStop()
@@ -316,8 +334,12 @@ class EmojiSearchActivity : ComponentActivity() {
             }
 
             override fun onReleaseKey(key: Key) {
-                pressedKey = key
-                finish()
+                if (Settings.getValues().mEmojiSearchStaysOpen) {
+                    getEmoji(key)?.let { chosen.add(it) }
+                } else {
+                    pressedKey = key
+                    finish()
+                }
             }
 
             override fun getDescription(emoji: String): String? = if (Settings.getValues().mShowEmojiDescriptions)

@@ -28,6 +28,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
@@ -162,6 +163,7 @@ final class DynamicGridKeyboard extends Keyboard {
                 addKey(key, true);
                 saveRecentKey(key);
             }
+            sortRecentKeys();
         }
     }
 
@@ -170,7 +172,30 @@ final class DynamicGridKeyboard extends Keyboard {
         addKey(usedKey, true);
         if (mIsRecents) {
             saveRecentKey(usedKey);
+            sortRecentKeys();
         }
+    }
+
+    private void sortRecentKeys() {
+        if (!mIsRecents) return;
+        final List<String> order = RecentEmojis.inOrder();
+        synchronized (mLock) {
+            final List<GridKey> keys = new ArrayList<>(mGridKeys);
+            keys.sort(Comparator.comparingInt(key -> {
+                final int index = order.indexOf(emojiOf(key));
+                return index < 0 ? order.size() : index;
+            }));
+            mGridKeys.clear();
+            mGridKeys.addAll(keys);
+            mCachedGridKeys = null;
+            updateCoordinates();
+        }
+    }
+
+    private static String emojiOf(final Key key) {
+        final String outputText = key.getOutputText();
+        if (outputText != null) return outputText;
+        return key.getCode() > 0 ? StringUtils.newSingleCodePointString(key.getCode()) : "";
     }
 
     public void addKeyLast(final Key usedKey) {
@@ -266,7 +291,7 @@ final class DynamicGridKeyboard extends Keyboard {
     }
 
     public void loadRecentKeys(Collection<DynamicGridKeyboard> keyboards) {
-        List<String> emojis = RecentEmojis.get();
+        List<String> emojis = RecentEmojis.inOrder();
         for (String emoji : emojis) {
             Key key;
             if (StringUtils.codePointCount(emoji) == 1) {

@@ -2,6 +2,7 @@
 package helium314.keyboard.keyboard.emoji
 
 import androidx.core.content.edit
+import helium314.keyboard.cadmus.EmojiCounts
 import helium314.keyboard.latin.common.StringUtils
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
@@ -22,7 +23,11 @@ object RecentEmojis {
         val recents = get()
         recents.removeAll { it == emoji }
         recents.add(0, emoji)
-        set(recents.take(MAX_COUNT))
+        val counts = EmojiCounts.plusOne(counts(), emoji)
+        if (recents.size > MAX_COUNT) // the new one stays, even if all others were used more often
+            recents.removeAll(EmojiCounts.mostUsedFirst(recents.drop(1), counts).drop(MAX_COUNT - 1).toSet())
+        set(recents)
+        setCounts(counts.filterKeys { it in recents })
     }
 
      @JvmStatic
@@ -35,6 +40,7 @@ object RecentEmojis {
         if (emoji.isEmpty()) return
         val recents = get()
         if (recents.removeAll { it == emoji }) set(recents)
+        setCounts(counts() - emoji)
     }
 
     @JvmStatic
@@ -45,6 +51,7 @@ object RecentEmojis {
     @JvmStatic
     fun clear() {
         set(emptyList())
+        setCounts(emptyMap())
     }
 
     @JvmStatic
@@ -54,6 +61,18 @@ object RecentEmojis {
         return runCatching { Json.decodeFromString<MutableList<String>>(pref) }
             .getOrNull() ?: mutableListOf()
     }
+
+    /** as the emoji page shows them */
+    @JvmStatic
+    fun inOrder(): List<String> =
+        if (Settings.getValues().mFrequentEmojisFirst) EmojiCounts.mostUsedFirst(get(), counts()) else get()
+
+    private fun counts(): Map<String, Int> =
+        runCatching { Json.decodeFromString<Map<String, Int>>(prefs.getString(Settings.PREF_EMOJI_COUNTS, null)!!) }
+            .getOrDefault(emptyMap())
+
+    private fun setCounts(counts: Map<String, Int>) =
+        prefs.edit { putString(Settings.PREF_EMOJI_COUNTS, Json.encodeToString(counts)) }
 
     private const val MAX_COUNT = 80 // config_emoji_keyboard_max_recents_key_count
 }

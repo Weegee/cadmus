@@ -157,9 +157,9 @@
     <!-- Option to suggest auto correction suggestions very aggressively. Auto-corrects to a word which has even large edit distance from typed word. -->
     <string name="auto_correction_threshold_mode_very_aggressive">Very aggressive</string>
     <!-- Option to show the text to be entered as the middle middle suggestion -->
-    <string name="center_suggestion_text_to_enter">Always use middle suggestion</string>
+    <string name="center_suggestion_text_to_enter">Keep the typed word among the suggestions</string>
     <!-- Description for the center text to enter setting -->
-    <string name="center_suggestion_text_to_enter_summary">On pressing space or punctuation, the middle suggestion will be entered</string>
+    <string name="center_suggestion_text_to_enter_summary">It stays even if it is correct. Space and punctuation enter the word in the middle</string>
     <!-- Option to enable using next word suggestions. After the user types a space, with this option on, the keyboard will try to predict the next word. -->
     <string name="bigram_prediction">Next-word suggestions</string>
     <!-- Description for "next word suggestion" option. This displays suggestions even when there is no input, based on the previous word. -->
@@ -938,4 +938,21 @@ New dictionary:
     <string name="delete_hold_words_summary">After about one second, the held delete key removes word by word</string>
     <string name="shift_delete_forward">Shift and delete removes to the right</string>
     <string name="shift_delete_forward_summary">With Shift on, the delete key removes the character after the cursor</string>
+    <string name="frequent_emojis_first">Most used emojis first</string>
+    <string name="frequent_emojis_first_summary">Otherwise the emojis used last come first</string>
+    <string name="emoji_search_stays_open">Pick several emojis in the search</string>
+    <string name="emoji_search_stays_open_summary">The search stays open, and closing it inserts them</string>
+    <string name="clean_copied_links">Remove trackers from copied links</string>
+    <string name="clean_copied_links_summary">Leaves out parts like utm_source when you paste with the keyboard</string>
+    <string name="suggest_clip_parts">Suggest parts of the copied text</string>
+    <string name="suggest_clip_parts_summary">Offers links, mail addresses, phone numbers and postal addresses on their own</string>
+    <string name="spoken_remove_last_emoji">Remove the last emoji</string>
+    <string name="flick_up_capital">Flick up for a capital</string>
+    <string name="flick_up_capital_summary">A quick flick up from a letter key types the capital letter</string>
+    <string name="flick_up_join_words">Flick up on delete joins words</string>
+    <string name="flick_up_join_words_summary">A quick flick up from the delete key makes \"Haustür\" of \"Haus Tür\"</string>
+    <string name="gesture_above_capital">Swipe over the suggestions for a capital</string>
+    <string name="gesture_above_capital_summary">A swiped word starts with a capital if your finger passes over the suggestions on the way</string>
+    <string name="gesture_after_taps">Tap the start, swipe the rest</string>
+    <string name="gesture_after_taps_summary">A swipe goes on with the word if you tapped its first letters. After a complete word it starts a new one</string>
 </resources>

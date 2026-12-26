@@ -1,5 +1,9 @@
 package helium314.keyboard
 
+import kotlin.test.assertFalse
+import helium314.keyboard.latin.utils.prefs
+import helium314.keyboard.latin.settings.Settings
+import androidx.core.content.edit
 import android.view.MotionEvent
 import helium314.keyboard.keyboard.KeyboardElement
 import helium314.keyboard.keyboard.KeyboardSwitcher
@@ -84,6 +88,34 @@ class InputTest {
         assertEquals("f", ShadowInputMethodService.text)
         assertEquals(KeyboardElement.ALPHABET_SHIFT_LOCKED, keyboardSwitcher.keyboard?.mId?.element)
     }
+
+    /** @return the text after moving up from a key by this share of a row */
+    private fun moveUp(code: Int, rows: Float, time: Long, textBefore: String = ""): String {
+        if (textBefore.isNotEmpty()) latinIME.onTextInput(textBefore)
+        val key = keyboardSwitcher.keyboard!!.getKey(code)!!
+        val x = key.x + key.width / 2f
+        val y = key.y + key.height / 2f
+        val way = rows * keyboardSwitcher.keyboard!!.mMostCommonKeyHeight
+        val start = 1000L
+        for ((action, share) in listOf(MotionEvent.ACTION_DOWN to 0f, MotionEvent.ACTION_MOVE to 0.5f, MotionEvent.ACTION_MOVE to 1f, MotionEvent.ACTION_UP to 1f))
+            keyboardSwitcher.mainKeyboardView!!.onTouchEvent(
+                MotionEvent.obtain(start, start + (time * share).toLong(), action, x, y - way * share, 0))
+        return ShadowInputMethodService.text
+    }
+
+    @Test fun flickUpTypesACapital() = assertEquals("A", moveUp('a'.code, 0.9f, 100))
+
+    @Test fun aTapThatSlipsIsNoFlick() = assertEquals("a", moveUp('a'.code, 0.1f, 100))
+
+    @Test fun flickUpCanBeSwitchedOff() {
+        latinIME.prefs().edit(commit = true) { putBoolean(Settings.PREF_FLICK_UP_CAPITAL, false) }
+        assertFalse(moveUp('a'.code, 0.9f, 100).contains("A"))
+        latinIME.prefs().edit(commit = true) { clear() }
+    }
+
+    @Test fun flickUpOnDeleteJoinsWords() = assertEquals("Haustür", moveUp(KeyCode.DELETE, 0.9f, 100, "Haus Tür"))
+
+    @Test fun aTapOnDeleteThatSlipsDeletes() = assertEquals("Hau", moveUp(KeyCode.DELETE, 0.1f, 100, "Haus"))
 
     private fun touchKey(code: Int, action: Int, eventTime: Long = 0L) {
         val kb = keyboardSwitcher.keyboard!!

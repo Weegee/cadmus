@@ -57,6 +57,8 @@ fun PreferencesScreen(
             Settings.PREF_KEYPRESS_SOUND_VOLUME else null,
         Settings.PREF_SAVE_SUBTYPE_PER_APP,
         Settings.PREF_SHOW_EMOJI_DESCRIPTIONS,
+        Settings.PREF_FREQUENT_EMOJIS_FIRST,
+        Settings.PREF_EMOJI_SEARCH_STAYS_OPEN,
         R.string.settings_category_additional_keys,
         Settings.PREF_SHOW_NUMBER_ROW,
         if (prefs.getBoolean(Settings.PREF_SHOW_HINTS, Defaults.PREF_SHOW_HINTS)
@@ -72,6 +74,7 @@ fun PreferencesScreen(
         R.string.settings_category_clipboard_history,
         Settings.PREF_ENABLE_CLIPBOARD_HISTORY,
         if (clipboardHistoryEnabled) Settings.PREF_CLIPBOARD_HISTORY_RETENTION_TIME else null,
+        Settings.PREF_CLEAN_COPIED_LINKS,
         if (clipboardHistoryEnabled) Settings.PREF_CLIPBOARD_HISTORY_PINNED_FIRST else null,
         if (clipboardHistoryEnabled) Settings.PREF_CLIPBOARD_USE_FILES else null,
         if (clipboardHistoryEnabled && prefs.getBoolean(Settings.PREF_CLIPBOARD_USE_FILES, Defaults.PREF_CLIPBOARD_USE_FILES))
@@ -120,6 +123,15 @@ fun createPreferencesSettings(context: Context) = listOf(
     },
     Setting(context, Settings.PREF_SHOW_EMOJI_DESCRIPTIONS, R.string.show_emoji_descriptions) {
         SwitchPreferenceWithEmojiDictWarning(it, Defaults.PREF_SHOW_EMOJI_DESCRIPTIONS)
+    },
+    Setting(context, Settings.PREF_FREQUENT_EMOJIS_FIRST, R.string.frequent_emojis_first, R.string.frequent_emojis_first_summary) {
+        SwitchPreference(it, Defaults.PREF_FREQUENT_EMOJIS_FIRST)
+    },
+    Setting(context, Settings.PREF_EMOJI_SEARCH_STAYS_OPEN, R.string.emoji_search_stays_open, R.string.emoji_search_stays_open_summary) {
+        SwitchPreference(it, Defaults.PREF_EMOJI_SEARCH_STAYS_OPEN)
+    },
+    Setting(context, Settings.PREF_CLEAN_COPIED_LINKS, R.string.clean_copied_links, R.string.clean_copied_links_summary) {
+        SwitchPreference(it, Defaults.PREF_CLEAN_COPIED_LINKS)
     },
     Setting(context, Settings.PREF_SHOW_NUMBER_ROW, R.string.number_row, R.string.number_row_summary) {
         SwitchPreference(it, Defaults.PREF_SHOW_NUMBER_ROW) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }

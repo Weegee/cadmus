@@ -75,6 +75,8 @@ fun AdvancedSettingsScreen(
         Settings.PREF_DELETE_SWIPE,
         Settings.PREF_DELETE_HOLD_WORDS,
         Settings.PREF_SHIFT_DELETE_FORWARD,
+        Settings.PREF_FLICK_UP_CAPITAL,
+        Settings.PREF_FLICK_UP_JOIN_WORDS,
         Settings.PREF_SPACE_TO_CHANGE_LANG,
         Settings.PREFS_LONG_PRESS_SYMBOLS_FOR_NUMPAD,
         Settings.PREF_ENABLE_EMOJI_ALT_PHYSICAL_KEY,
@@ -140,6 +142,12 @@ fun createAdvancedSettings(context: Context) = listOf(
     },
     Setting(context, Settings.PREF_SHIFT_DELETE_FORWARD, R.string.shift_delete_forward, R.string.shift_delete_forward_summary) {
         SwitchPreference(it, Defaults.PREF_SHIFT_DELETE_FORWARD)
+    },
+    Setting(context, Settings.PREF_FLICK_UP_CAPITAL, R.string.flick_up_capital, R.string.flick_up_capital_summary) {
+        SwitchPreference(it, Defaults.PREF_FLICK_UP_CAPITAL)
+    },
+    Setting(context, Settings.PREF_FLICK_UP_JOIN_WORDS, R.string.flick_up_join_words, R.string.flick_up_join_words_summary) {
+        SwitchPreference(it, Defaults.PREF_FLICK_UP_JOIN_WORDS)
     },
     Setting(context, Settings.PREF_SPACE_HORIZONTAL_SWIPE, R.string.show_horizontal_space_swipe) {
         val items = listOf(

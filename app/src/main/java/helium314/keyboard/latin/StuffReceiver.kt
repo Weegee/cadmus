@@ -47,14 +47,12 @@ class StuffReceiver(latinIME: LatinIME) {
                     intent?.let { ". imeClosed: ${isImeClosed(intent)}. selected emoji: ${getSelectedEmoji(intent)}" }
             )
             if (intent?.action != EmojiSearchActivity.EMOJI_SEARCH_DONE_ACTION || isEmojiSearch()) return
-            if (isImeClosed(intent)) {
-                latinIME.requestHideSelf(0)
-            } else {
+            if (!isImeClosed(intent))
                 latinIME.mHandler.postDelayed({ KeyboardSwitcher.getInstance().setEmojiKeyboard() }, 100)
-                if (intent.hasExtra(EmojiSearchActivity.EMOJI_KEY)) {
-                    latinIME.onTextInput(intent.getStringExtra(EmojiSearchActivity.EMOJI_KEY))
-                }
-            }
+            if (intent.hasExtra(EmojiSearchActivity.EMOJI_KEY))
+                latinIME.onTextInput(intent.getStringExtra(EmojiSearchActivity.EMOJI_KEY))
+            if (isImeClosed(intent))
+                latinIME.requestHideSelf(0)
         }
     }
 

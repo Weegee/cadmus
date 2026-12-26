@@ -26,6 +26,8 @@ import androidx.annotation.Nullable;
 
 import helium314.keyboard.cadmus.EmojiDictionaries;
 import helium314.keyboard.compat.AppWorkarounds;
+import helium314.keyboard.cadmus.JoinWords;
+import helium314.keyboard.cadmus.TapThenSwipe;
 import helium314.keyboard.cadmus.TypingRecorder;
 import helium314.keyboard.event.Event;
 import helium314.keyboard.event.InputTransaction;
@@ -502,6 +504,8 @@ public final class InputLogic {
                 // We also need to unlearn the original word that is now being corrected.
                 unlearnWord(mWordComposer.getTypedWord(), settingsValues, DictionaryFacilitator.UnlearnEvent.BACKSPACE);
                 resetEntireInputState(mConnection.getExpectedSelectionStart(), mConnection.getExpectedSelectionEnd(), true);
+            } else if (maySwipeGoOn(settingsValues)) {
+                mWordComposer.keepTappedStart();
             } else if (mWordComposer.isSingleLetter() && ! isInlineEmojiSearchAction()) {
                 // We auto-correct the previous (typed, not gestured) string iff it's one character
                 // long. The reason for this is, even in the middle of gesture typing, you'll still
@@ -522,8 +526,8 @@ public final class InputLogic {
                 mWordComposer.setRejectedBatchModeSuggestion(selectedText.toString());
         }
         final int codePointBeforeCursor = mConnection.getCodePointBeforeCursor();
-        if (Character.isLetterOrDigit(codePointBeforeCursor)
-                || settingsValues.isUsuallyFollowedBySpace(codePointBeforeCursor)) {
+        if (mWordComposer.getTappedStart() == null && (Character.isLetterOrDigit(codePointBeforeCursor)
+                || settingsValues.isUsuallyFollowedBySpace(codePointBeforeCursor))) {
             // autoShiftHasBeenOverridden is weird
             // before switching CapsMode to enum, it was CapsMode != autoCapsState
             // autoCapsState is 0 (off), 0x1000, 0x2000, 0x4000 or a combination
@@ -546,6 +550,12 @@ public final class InputLogic {
         mConnection.endBatchEdit();
         mWordComposer.setCapitalizedModeAtStartComposingTime(
                 getActualCapsMode(settingsValues, keyboardSwitcher.getKeyboardCapsMode()));
+    }
+
+    /** whether the swipe that starts now may be the rest of the word whose first letters were tapped */
+    private boolean maySwipeGoOn(SettingsValues settingsValues) {
+        if (!settingsValues.mGestureAfterTaps || mWordComposer.isBatchMode() || isInlineEmojiSearchAction()) return false;
+        return TapThenSwipe.mayGoOn(mWordComposer.getTypedWord(), mDictionaryFacilitator::isValidSpellingWord);
     }
 
     /* The sequence number member is only used in onUpdateBatchInput. It is increased each time
@@ -574,6 +584,7 @@ public final class InputLogic {
 
     public void onCancelBatchInput(final LatinIME.UIHandler handler) {
         mInputLogicHandler.onCancelBatchInput();
+        mWordComposer.dropSwipe();
         handler.showGesturePreviewAndSetSuggestions(
                 SuggestedWords.getEmptyInstance(), true /* dismissGestureFloatingPreviewText */);
     }
@@ -729,6 +740,9 @@ public final class InputLogic {
                 break;
             case KeyCode.CLIPBOARD_SELECT_ALL:
                 mConnection.selectAll();
+                break;
+            case KeyCode.JOIN_WORDS:
+                joinLastTwoWords(inputTransaction);
                 break;
             case KeyCode.CLIPBOARD_SELECT_WORD:
                 mConnection.selectWord(sv.mSpacingAndPunctuations);
@@ -1371,6 +1385,24 @@ public final class InputLogic {
         }
         restartSuggestionsAfterDelete(inputTransaction);
     }
+
+    private void joinLastTwoWords(InputTransaction inputTransaction) {
+        if (mConnection.hasSelection()) return;
+        int spaceState = mSpaceState;
+        finishInput();
+        mSpaceState = spaceState; // the space after a swiped word is still to come
+        JoinWords.Edit edit = JoinWords.join(mConnection.getTextBeforeCursor(MAX_JOINED_LENGTH, 0));
+        if (edit != null) {
+            mConnection.beginBatchEdit();
+            mConnection.deleteTextBeforeCursor(edit.deletedLength);
+            mConnection.commitText(edit.newText, 1);
+            mConnection.endBatchEdit();
+            inputTransaction.setDidAffectContents();
+        }
+        restartSuggestionsAfterDelete(inputTransaction);
+    }
+
+    private static final int MAX_JOINED_LENGTH = 200;
 
     private void restartSuggestionsAfterDelete(InputTransaction inputTransaction) {
         if (inputTransaction.getEvent().isKeyRepeat()) {
@@ -2222,15 +2254,28 @@ public final class InputLogic {
     public void onUpdateTailBatchInputCompleted(final SettingsValues settingsValues,
             final SuggestedWords suggestedWords, final KeyboardSwitcher keyboardSwitcher) {
         final String batchInputText = suggestedWords.isEmpty() ? null : suggestedWords.getWord(0);
-        if (TextUtils.isEmpty(batchInputText)) {
+        final String tappedStart = mWordComposer.getTappedStart();
+        if (TextUtils.isEmpty(batchInputText) || batchInputText.equals(tappedStart)) {
+            mWordComposer.dropSwipe();
             return;
         }
         mConnection.beginBatchEdit();
+        final boolean goesOn = tappedStart != null && TapThenSwipe.goesOn(tappedStart, batchInputText);
+        if (tappedStart != null && !goesOn) {
+            // a new word after all, so the tapped letters were one of their own
+            final InputPointers swipe = new InputPointers(mWordComposer.getInputPointers().getPointerSize());
+            swipe.copy(mWordComposer.getInputPointers());
+            mWordComposer.dropSwipe();
+            commitTyped(settingsValues, LastComposedWord.NOT_A_SEPARATOR);
+            if (settingsValues.mAutospaceBeforeGestureTyping) mSpaceState = SpaceState.PHANTOM;
+            mWordComposer.setBatchInputPointers(swipe);
+        }
         if (SpaceState.PHANTOM == mSpaceState) {
             insertAutomaticSpaceIfOptionsAndTextAllow(settingsValues);
             mSpaceState = SpaceState.NONE;
         }
         mWordComposer.setBatchInputWord(batchInputText);
+        if (goesOn) mWordComposer.setHasTappedStart();
         enterInlineEmojiSearchIfNeeded(batchInputText.codePointAt(0), settingsValues);
         setComposingTextInternal(batchInputText, 1);
         mConnection.endBatchEdit();
@@ -2376,7 +2421,8 @@ public final class InputLogic {
         // what user typed. Note: currently this is done much later in
         // LastComposedWord#didCommitTypedWord by string equality of the remembered
         // strings.
-        TypingRecorder.INSTANCE.onWordCommitted(mLatinIME, settingsValues, mWordComposer.getTypedWord(), chosenWord, commitType,
+        if (mWordComposer.hasTappedStart()) TypingRecorder.INSTANCE.onNewField();
+        else TypingRecorder.INSTANCE.onWordCommitted(mLatinIME, settingsValues, mWordComposer.getTypedWord(), chosenWord, commitType,
                 mWordComposer.getInputPointers(), mWordComposer.isBatchMode(), mWordComposer.isResumed(),
                 String.valueOf(getDictionaryFacilitatorLocale()), ngramContext.getNthPrevWord(1),
                 TypingRecorder.INSTANCE.candidatesOf(mSuggestedWords));
@@ -2580,6 +2626,7 @@ public final class InputLogic {
         if (primaryClip != null) {
             finishInput(); // otherwise the text would replace the word at the cursor
             mConnection.commitText(primaryClip, 1);
+            mLatinIME.getClipboardHistoryManager().onPasted(primaryClip, null);
             return;
         }
         Log.d(TAG, "pasting non-text content");

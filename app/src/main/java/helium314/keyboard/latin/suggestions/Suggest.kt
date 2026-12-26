@@ -5,6 +5,7 @@
  */
 package helium314.keyboard.latin.suggestions
 
+import helium314.keyboard.cadmus.TapThenSwipe
 import android.text.TextUtils
 import com.android.inputmethod.latin.utils.BinaryDictionaryUtils
 import helium314.keyboard.cadmus.CorrectionRules
@@ -303,11 +304,23 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             wordComposer.composedDataSnapshot, ngramContext, keyboard,
             settingsValuesForSuggestion, SESSION_ID_GESTURE, inputStyle
         )
+        val wholeWords = wordComposer.tappedStart?.let { tapped ->
+            val path = TapThenSwipe.path(tapped, wordComposer.inputPointers, keyboard) ?: return@let null
+            mDictionaryFacilitator.getSuggestionResults(ComposedData(path, true, ""), ngramContext, keyboard,
+                settingsValuesForSuggestion, SESSION_ID_GESTURE, inputStyle)
+                .filter { TapThenSwipe.goesOn(tapped, it.word) }
+                .map { it.copy(word = TapThenSwipe.withCapitalsOf(tapped, it.word), score = it.score) }
+                .takeIf { words ->
+                    // letters that are no word must be the start of one
+                    words.isNotEmpty() && (!TapThenSwipe.isLetterAndWord(tapped, mDictionaryFacilitator.currentLocale.language)
+                        || words.first().score >= (suggestionResults.firstOrNull()?.score ?: Int.MIN_VALUE))
+                }
+        }
 
         // For transforming words that don't come from a dictionary, because it's our best bet
         val locale = mDictionaryFacilitator.mainLocale
         val capsMode = getCapsModeForGesture(wordComposer, keyboard)
-        val suggestionsContainer = ArrayList(suggestionResults)
+        val suggestionsContainer = ArrayList(wholeWords ?: suggestionResults)
         replaceSingleLetterFirstSuggestion(suggestionsContainer)
 
         val rejected: SuggestedWordInfo?
@@ -340,7 +353,7 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         }
 
         val capitalizedTypedWord = capitalize(wordComposer.typedWord, capsMode, locale)
-        val addCapitalizedSuggestion = capitalizedTypedWord != wordComposer.typedWord && suggestionsContainer.drop(1).none { it.word == capitalizedTypedWord }
+        val addCapitalizedSuggestion = wordComposer.tappedStart == null && capitalizedTypedWord != wordComposer.typedWord && suggestionsContainer.drop(1).none { it.word == capitalizedTypedWord }
         if (addCapitalizedSuggestion) {
             suggestionsContainer.add(min(1, suggestionsContainer.size),
                 SuggestedWordInfo(capitalizedTypedWord, "", 0, SuggestedWordInfo.KIND_TYPED,
@@ -513,8 +526,10 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             val capsMode = keyboard.mId.element.capsMode
             if (capsMode == CapsMode.MANUAL || capsMode == CapsMode.MANUAL_LOCKED)
                 return capsMode
+            if (wordComposer.tappedStart != null) // its letters say nothing about a new word
+                return if (wordComposer.isSwipedAbove) CapsMode.MANUAL else CapsMode.OFF
             if (wordComposer.isAllUpperCase) return CapsMode.MANUAL_LOCKED
-            if (wordComposer.wasShiftedNoLock()) return CapsMode.MANUAL
+            if (wordComposer.wasShiftedNoLock() || wordComposer.isSwipedAbove) return CapsMode.MANUAL
             return CapsMode.OFF
         }
 

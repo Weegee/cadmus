@@ -6,6 +6,13 @@
 
 package helium314.keyboard.latin;
 
+import androidx.annotation.Nullable;
+import helium314.keyboard.latin.utils.KtxKt;
+import helium314.keyboard.latin.settings.Settings;
+import helium314.keyboard.keyboard.KeyboardSwitcher;
+import helium314.keyboard.keyboard.Keyboard;
+import helium314.keyboard.cadmus.SwipeAbove;
+import android.content.res.Resources;
 import androidx.annotation.NonNull;
 
 import helium314.keyboard.cadmus.TypingRecorder;
@@ -33,6 +40,12 @@ public final class WordComposer {
     private SuggestedWordInfo mAutoCorrection;
     private boolean mIsResumed;
     private boolean mIsBatchMode;
+    // the swipe went over the suggestions
+    private boolean mIsSwipedAbove;
+    // letters tapped before a swipe that may go on with them, and where they were tapped
+    private String mTappedStart;
+    private InputPointers mTaps;
+    private boolean mHasTappedStart;
     // A memory of the last rejected batch mode suggestion, if any. This goes like this: the user
     // gestures a word, is displeased with the results and hits backspace, then gestures again.
     // At the very least we should avoid re-suggesting the same thing, and to do that we memorize
@@ -79,6 +92,10 @@ public final class WordComposer {
         mAutoCorrection = other.mAutoCorrection;
         mIsResumed = other.mIsResumed;
         mIsBatchMode = other.mIsBatchMode;
+        mIsSwipedAbove = other.mIsSwipedAbove;
+        mTappedStart = other.mTappedStart;
+        mTaps = other.mTaps;
+        mHasTappedStart = other.mHasTappedStart;
         mRejectedBatchModeSuggestion = other.mRejectedBatchModeSuggestion;
         mTypedWordCache = other.mTypedWordCache;
         mCapsCount = other.mCapsCount;
@@ -104,6 +121,10 @@ public final class WordComposer {
         mIsOnlyFirstCharCapitalized = false;
         mIsResumed = false;
         mIsBatchMode = false;
+        mIsSwipedAbove = false;
+        mTappedStart = null;
+        mTaps = null;
+        mHasTappedStart = false;
         mRejectedBatchModeSuggestion = null;
         refreshTypedWordCache();
         mCursorPositionWithinWord = 0;
@@ -256,8 +277,50 @@ public final class WordComposer {
     }
 
     public void setBatchInputPointers(final InputPointers batchPointers) {
-        mInputPointers.set(batchPointers);
+        final Keyboard keyboard = KeyboardSwitcher.getInstance().getKeyboard();
+        final InputPointers withoutDetour = keyboard == null || !Settings.getValues().mGestureAboveCapital ? null
+                : SwipeAbove.withoutDetour(batchPointers, SWIPE_ABOVE_HEIGHT, keyboard.mMostCommonKeyWidth);
+        mIsSwipedAbove = withoutDetour != null;
+        mInputPointers.set(mIsSwipedAbove ? withoutDetour : batchPointers);
         mIsBatchMode = true;
+    }
+
+    // below the middle of the suggestions, which are 40 dp high, but well above the upper row
+    private static final int SWIPE_ABOVE_HEIGHT = KtxKt.dpToPx(12, Resources.getSystem());
+
+    /** The letters typed so far wait for the swipe that starts now. */
+    public void keepTappedStart() {
+        mTappedStart = getTypedWord();
+        mTaps = new InputPointers(MAX_WORD_LENGTH);
+        mTaps.copy(mInputPointers);
+    }
+
+    @Nullable
+    public String getTappedStart() {
+        return mTappedStart;
+    }
+
+    /** Back to the word as it was before the swipe. */
+    public void dropSwipe() {
+        if (mTappedStart == null) return;
+        mInputPointers.set(mTaps);
+        mIsBatchMode = false;
+        mIsSwipedAbove = false;
+        mTappedStart = null;
+        mTaps = null;
+    }
+
+    /** The word consists of tapped letters and a swipe, so neither tells alone how it was typed. */
+    public void setHasTappedStart() {
+        mHasTappedStart = true;
+    }
+
+    public boolean hasTappedStart() {
+        return mHasTappedStart;
+    }
+
+    public boolean isSwipedAbove() {
+        return mIsSwipedAbove;
     }
 
     public void setBatchInputWord(final String word) {

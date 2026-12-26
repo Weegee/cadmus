@@ -1,6 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin
 
+import androidx.core.view.children
+import android.widget.TextView
+import android.widget.LinearLayout
+import android.widget.HorizontalScrollView
+import android.view.ViewGroup
+import android.os.SystemClock
+import android.view.View
+import android.content.Context
+import android.content.ClipboardManager
+import android.content.ClipData
 import android.os.Handler
 import android.os.Message
 import android.text.InputType
@@ -99,6 +109,81 @@ class InputLogicTest {
         assertEquals("one two three four ", text)
         repeatedDelete()
         assertEquals("one two three ", text)
+    }
+
+    @Test fun `joining words goes on with the joined word`() {
+        setText("ein Haus Tür")
+        functionalKeyPress(KeyCode.JOIN_WORDS)
+        assertEquals("ein Haustür", text)
+        assertEquals("Haustür", composingText)
+        input('e')
+        assertEquals("ein Haustüre", text)
+        setText("Haus")
+        functionalKeyPress(KeyCode.JOIN_WORDS)
+        assertEquals("Haus", text)
+    }
+
+    private fun copy(clip: String) {
+        SystemClock.setCurrentTimeMillis(System.currentTimeMillis()) // the time of the clip comes from the simulated clock
+        (latinIME.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("", clip))
+    }
+
+    private fun isClipSuggested() =
+        latinIME.clipboardHistoryManager.getClipboardSuggestionView(null, LinearLayout(latinIME)) != null
+
+    @Test fun `a pasted clip is not suggested again`() {
+        copy("first clip")
+        assertTrue(isClipSuggested())
+        functionalKeyPress(KeyCode.CLIPBOARD_PASTE)
+        setText("")
+        assertFalse(isClipSuggested())
+        copy("second clip")
+        assertTrue(isClipSuggested())
+        setText("pasted by the app: second clip")
+        assertFalse(isClipSuggested())
+    }
+
+    @Test fun `trackers are left out when pasting`() {
+        copy("see https://example.org/?utm_source=x&a=1")
+        functionalKeyPress(KeyCode.CLIPBOARD_PASTE)
+        assertEquals("see https://example.org/?a=1", text)
+    }
+
+    @Test fun `parts of a clip are offered until they were pasted`() {
+        copy("write to erika@example.org or call 030 1234567")
+        fun chips(): List<View> {
+            val view = latinIME.clipboardHistoryManager.getClipboardSuggestionView(null, LinearLayout(latinIME)) as? HorizontalScrollView
+            return (view?.getChildAt(0) as? ViewGroup)?.children?.toList()?.map { it.findViewById(R.id.clipboard_suggestion_text) } ?: emptyList()
+        }
+        assertEquals(listOf("erika@example.org", "030 1234567"), chips().drop(1).map { (it as TextView).text.toString() })
+        chips()[1].performClick()
+        assertEquals("erika@example.org", text)
+        chips()[1].performClick()
+        assertFalse(isClipSuggested())
+    }
+
+    private fun swipeAfterTaps(result: String): String {
+        latinIME.mInputLogic.onStartBatchInput(settingsValues, KeyboardSwitcher.getInstance(), latinIME.mHandler)
+        glideTypingInput(result)
+        handleMessages()
+        return text
+    }
+
+    @Test fun `a swipe goes on with tapped letters`() {
+        input('h')
+        assertEquals("haus", swipeAfterTaps("haus"))
+        assertEquals("haus", composingText)
+        setText("")
+        chainInput("xq")
+        assertEquals("xq haus", swipeAfterTaps("haus"))
+        assertEquals("haus", composingText)
+        setText("")
+        input('h')
+        latinIME.mInputLogic.onStartBatchInput(settingsValues, KeyboardSwitcher.getInstance(), latinIME.mHandler)
+        latinIME.mInputLogic.onCancelBatchInput(latinIME.mHandler)
+        input('a')
+        assertEquals("ha", text)
+        assertEquals("ha", composingText)
     }
 
     @Test fun inputCode() {

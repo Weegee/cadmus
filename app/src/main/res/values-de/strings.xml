@@ -273,9 +273,9 @@
     <string name="prefs_long_press_symbol_for_numpad">Symbole-Taste für Ziffernblock gedrückt halten</string>
     <string name="var_toolbar_direction">Variable Symbolleisten-Richtung</string>
     <string name="var_toolbar_direction_summary">Richtung umkehren, wenn die Tastatur einer Rechts-nach-links-Sprache ausgewählt ist</string>
-    <string name="center_suggestion_text_to_enter_summary">Bei Eingabe eines Leerzeichens oder eines Punktes wird der mittlere Vorschlag gewählt</string>
+    <string name="center_suggestion_text_to_enter_summary">Es bleibt stehen, auch wenn es richtig ist. Leerzeichen und Satzzeichen übernehmen das Wort in der Mitte</string>
     <string name="close_history" tools:keep="@string/close_history">Zwischenablage-Verlauf schließen</string>
-    <string name="center_suggestion_text_to_enter">Immer mittleren Vorschlag verwenden</string>
+    <string name="center_suggestion_text_to_enter">Getipptes Wort in den Vorschlägen behalten</string>
     <string name="clipboard_toolbar_keys">Tasten der Symbolleiste für die Zwischenablage auswählen</string>
     <string name="pinned_toolbar_keys">Angeheftete Tasten der Symbolleiste auswählen</string>
     <string name="quick_pin_toolbar_keys_summary">Dadurch werden andere Langdruck-Aktionen für Tasten der Symbolleiste, die nicht angeheftet sind, deaktiviert</string>
@@ -456,4 +456,21 @@
     <string name="delete_hold_words_summary">Nach etwa einer Sekunde löscht die gehaltene Löschtaste Wort für Wort</string>
     <string name="shift_delete_forward">Umschalt und Löschen entfernt nach rechts</string>
     <string name="shift_delete_forward_summary">Bei aktiver Umschalttaste entfernt die Löschtaste das Zeichen nach dem Cursor</string>
+    <string name="frequent_emojis_first">Häufige Emojis zuerst</string>
+    <string name="frequent_emojis_first_summary">Sonst stehen die zuletzt benutzten Emojis vorn</string>
+    <string name="emoji_search_stays_open">Mehrere Emojis in der Suche wählen</string>
+    <string name="emoji_search_stays_open_summary">Die Suche bleibt offen, beim Schließen werden sie eingefügt</string>
+    <string name="clean_copied_links">Tracker aus kopierten Links entfernen</string>
+    <string name="clean_copied_links_summary">Lässt Teile wie utm_source weg, wenn du mit der Tastatur einfügst</string>
+    <string name="suggest_clip_parts">Teile des kopierten Texts vorschlagen</string>
+    <string name="suggest_clip_parts_summary">Bietet Links, E-Mail-Adressen, Telefonnummern und Anschriften einzeln an</string>
+    <string name="spoken_remove_last_emoji">Letztes Emoji entfernen</string>
+    <string name="flick_up_capital">Hochwischen für Großbuchstaben</string>
+    <string name="flick_up_capital_summary">Kurz von einer Buchstabentaste nach oben wischen schreibt den Großbuchstaben</string>
+    <string name="flick_up_join_words">Hochwischen auf Löschen verbindet Wörter</string>
+    <string name="flick_up_join_words_summary">Kurz von der Löschtaste nach oben wischen macht aus „Haus Tür“ „Haustür“</string>
+    <string name="gesture_above_capital">Über die Vorschläge wischen schreibt groß</string>
+    <string name="gesture_above_capital_summary">Ein gewischtes Wort beginnt groß, wenn der Finger unterwegs über die Vorschläge fährt</string>
+    <string name="gesture_after_taps">Anfang tippen, Rest wischen</string>
+    <string name="gesture_after_taps_summary">Wischen setzt das Wort fort, wenn du die ersten Buchstaben getippt hast. Nach einem ganzen Wort beginnt ein neues</string>
 </resources>

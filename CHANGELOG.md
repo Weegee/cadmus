@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.0
+
+Ten new things. All but the last can be switched off in the settings.
+
+- Flick up from a letter key to type its capital.
+- Flick up from the delete key to join the last two words: "Haus Tür" becomes "Haustür".
+- Tap the first letters of a word and swipe the rest.
+- Swipe over the suggestions on the way to start the word with a capital.
+- Links, mail addresses, phone numbers and postal addresses in a copied text are offered on their own, beside the whole text.
+- Trackers like utm_source are left out of copied links when you paste with the keyboard.
+- The emoji page shows the emojis you use most first.
+- The emoji search stays open, so you can pick several emojis. Closing it inserts them.
+- The typed word stays among the suggestions, even if it is correct.
+- A copied text is not suggested again once it was pasted, however you pasted it.
+
 ## 0.3.2
 
 - Fixed: a quick tap on the space bar could move the cursor instead of typing a space. A swipe now needs a clear movement, at every cursor speed.
