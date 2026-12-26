@@ -19,7 +19,6 @@ import helium314.keyboard.keyboard.internal.KeyboardIconsSet
 import helium314.keyboard.keyboard.internal.KeyboardParams
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode.checkAndConvertCode
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyLabel.convertFlorisLabel
-import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyLabel.rtlLabel
 import helium314.keyboard.latin.RichInputMethodManager
 import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.common.LocaleUtils.constructLocale
@@ -119,10 +118,6 @@ sealed interface KeyData : AbstractKeyData {
             if (params.mId.element.isNumberLayout)
                 return listOf(":", "…", ";", "∞", "π", "√", "°", "^")
             val popupKeys = params.mLocaleKeyboardInfos.getPopupKeys("punctuation")!!.toMutableList()
-            if (params.mId.subtype.isRtlSubtype) {
-                for (i in popupKeys.indices)
-                    popupKeys[i] = popupKeys[i].rtlLabel(params) // for parentheses
-            }
             if (params.setTabletExtraKeys && popupKeys.contains("!") && popupKeys.contains("?")) {
                 // remove ! and ? keys and reduce number in autoColumnOrder
                 // this makes use of removal of empty popupKeys in PopupKeySpec.insertAdditionalPopupKeys
@@ -383,7 +378,7 @@ sealed interface KeyData : AbstractKeyData {
                 )
             } else {
                 Key.KeyParams(
-                    newLabel.rtlLabel(params),
+                    newLabel,
                     params,
                     newWidth,
                     newLabelFlags,

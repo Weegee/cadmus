@@ -2,7 +2,6 @@ package helium314.keyboard
 
 import androidx.test.core.app.ApplicationProvider
 import helium314.keyboard.latin.App
-import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.common.Links
 import helium314.keyboard.latin.common.LocaleUtils.constructLocale
 import helium314.keyboard.latin.utils.getKnownDictionariesForLocale
@@ -17,7 +16,6 @@ import kotlin.test.assertEquals
 @RunWith(RobolectricTestRunner::class)
 class XLinkTest { // Without the X, SubtypeTests fail with ClassCastException. WTF?
     @Test fun knownDictionaries() {
-        if (BuildConfig.BUILD_TYPE == "runTests") return // don't spam requests to Codeberg on every PR update
         val context = ApplicationProvider.getApplicationContext<App>()
         val urls = mutableSetOf<String>()
         context.assets.open("dictionaries_in_dict_repo.txt").reader().readLines().filter { "," in it }.forEach { line ->

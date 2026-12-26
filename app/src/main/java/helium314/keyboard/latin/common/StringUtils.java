@@ -10,7 +10,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode;
-import helium314.keyboard.latin.utils.ScriptUtils;
 
 import java.util.Arrays;
 import java.util.Locale;
@@ -440,7 +439,7 @@ public final class StringUtils {
     @Nullable
     public static String toTitleCaseOfKeyLabel(@Nullable final String label,
                                                @NonNull final Locale locale) {
-        if (label == null || !ScriptUtils.scriptSupportsUppercase(locale)) {
+        if (label == null) {
             return label;
         }
         if (label.equals("ß"))

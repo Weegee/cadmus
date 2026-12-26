@@ -207,6 +207,8 @@ private fun restoreLauncher(onError: (String) -> Unit): ManagedActivityResultLau
                                 prefs.edit { clear() }
                                 anyMatch = true
                                 readJsonLinesToSettings(prefLines, prefs)
+                                if (prefs.getInt(Settings.PREF_VERSION_CODE, 0) in oldHeliBoardVersions)
+                                    throw Exception(ctx.getString(R.string.backup_too_old))
                             } else if (entry.name == PROTECTED_PREFS_FILE_NAME) {
                                 val prefLines = String(zip.readBytes()).split("\n")
                                 val protectedPrefs = ctx.protectedPrefs()
@@ -347,3 +349,6 @@ private val backupFilePatterns by lazy { listOf(
     "custom_emoji_font".toRegex(),
     "clipboard/.*".toRegex(),
 ) }
+
+/** Settings of these versions would need a conversion, which Cadmus does not have. Cadmus itself counts from 100. */
+private val oldHeliBoardVersions = 1000..4199

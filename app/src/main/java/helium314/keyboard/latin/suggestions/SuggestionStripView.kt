@@ -214,13 +214,13 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         moreSuggestionsView.mainKeyboardView = inputView.findViewById(R.id.keyboard_view)
     }
 
-    fun setRtl(isRtlLanguage: Boolean) {
+    fun updateLayoutDirection() {
         val newLayoutDirection: Int
         if (!Settings.getValues().mVarToolbarDirection)
             newLayoutDirection = LAYOUT_DIRECTION_LOCALE
         else {
-            newLayoutDirection = if (isRtlLanguage) LAYOUT_DIRECTION_RTL else LAYOUT_DIRECTION_LTR
-            direction = if (isRtlLanguage) -1 else 1
+            newLayoutDirection = LAYOUT_DIRECTION_LTR
+            direction = 1
             toolbarExpandKey.scaleX = (if (toolbarContainer.visibility != VISIBLE) 1f else -1f) * direction
         }
         layoutDirection = newLayoutDirection
@@ -241,9 +241,9 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         toolbarExpandKey.scaleX = (if (toolbarVisible) -1f else 1f) * direction
     }
 
-    fun setSuggestions(suggestions: SuggestedWords, isRtlLanguage: Boolean) {
+    fun setSuggestions(suggestions: SuggestedWords) {
         clear()
-        setRtl(isRtlLanguage)
+        updateLayoutDirection()
         suggestedWords = suggestions
         startIndexOfMoreSuggestions = layoutHelper.layoutAndReturnStartIndexOfMoreSuggestions(
             context, suggestedWords, suggestionsStrip, this

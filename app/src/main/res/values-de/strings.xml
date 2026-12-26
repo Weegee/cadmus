@@ -32,7 +32,6 @@
     <string name="prefs_block_potentially_offensive_summary">Keine Vorschläge für potenziell anstößige Wörter anzeigen</string>
     <string name="autocorrect">"Autokorrektur"</string>
     <string name="auto_correction_summary">Leertaste und Satzzeichen korrigieren automatisch fehlerhafte Wörter</string>
-    <string name="auto_correction_threshold_mode_off">"Aus"</string>
     <string name="auto_correction_threshold_mode_modest">"Mäßig"</string>
     <string name="auto_correction_threshold_mode_aggressive">"Stark"</string>
     <string name="auto_correction_threshold_mode_very_aggressive">"Sehr stark"</string>
@@ -49,8 +48,6 @@
     <string name="subtype_es_US">"Spanisch (USA)"</string>
     <string name="subtype_hi_Latn">Hinglisch</string>
     <string name="subtype_sr_Latn">"Serbisch (Lateinisch)"</string>
-    <string name="subtype_generic_traditional">%s (traditionell)</string>
-    <string name="subtype_generic_compact">%s (kompakt)</string>
     <string name="subtype_no_language">"Keine Sprache"</string>
     <string name="subtype_emoji">"Emoji"</string>
     <string name="add">"Hinzufügen"</string>
@@ -58,7 +55,6 @@
     <string name="save">"Speichern"</string>
     <string name="subtype_locale">"Sprache"</string>
     <string name="keyboard_layout_set">"Layout"</string>
-    <string name="prefs_keypress_vibration_duration_settings">"Vibrationsdauer bei Tastendruck"</string>
     <string name="prefs_keypress_sound_volume_settings">"Tonlautstärke bei Tastendruck"</string>
     <string name="prefs_key_longpress_timeout_settings">"Dauer für langen Tastendruck"</string>
     <string name="prefs_enable_emoji_alt_physical_key">"Emoji für physische Tastatur"</string>
@@ -77,8 +73,6 @@
     <string name="setup_step3_title">Hurra, die Einrichtung ist abgeschlossen!</string>
     <string name="setup_step3_instruction">Jetzt kannst du in all deinen Lieblingsapps mit %s schreiben.</string>
     <string name="setup_finish_action">"Fertig"</string>
-    <string name="show_setup_wizard_icon">"App-Symbol anzeigen"</string>
-    <string name="show_setup_wizard_icon_summary">"App-Symbol in der Übersicht anzeigen"</string>
     <string name="dictionary_category_title">"Erweiterte Wörterbücher"</string>
     <string name="dictionary_available">"Wörterbuch verfügbar"</string>
     <string name="settings">"Einstellungen"</string>
@@ -90,7 +84,6 @@
     <string name="user_dict_settings_add_shortcut_hint">"Optionales Tastaturkürzel"</string>
     <string name="user_dict_settings_edit_dialog_title">"Wort bearbeiten"</string>
     <string name="user_dict_settings_all_languages">"Für alle Sprachen"</string>
-    <string name="user_dict_settings_more_languages">"Weitere Sprachen…"</string>
     <string name="select_input_method">"Eingabemethode wählen"</string>
     <string name="settings_category_clipboard_history">Zwischenablage-Verlauf</string>
     <string name="settings_category_correction">Korrekturen</string>
@@ -125,7 +118,6 @@
     <string name="day_night_mode_summary">Aussehen (hell/dunkel) folgt der Systemeinstellung für den Tag-/Nachtmodus</string>
     <string name="key_borders">Tastenränder</string>
     <string name="day_night_mode">Automatischer Tag-/Nachtmodus</string>
-    <string name="subtype_akkhor_bn_BD">%s (Bengali)</string>
     <string name="auto_correction_confidence">Vertrauen in die Autokorrektur</string>
     <string name="undo">Rückgängig</string>
     <string name="redo">"Wiederholen"</string>
@@ -149,16 +141,15 @@
     <string name="show_popup_hints">Funktionale Hinweise anzeigen</string>
     <string name="message_add_custom_layout">Datei in einem kompatiblen Format auswählen. Information zu den Formaten ist %s verfügbar.</string>
     <string name="select_color_key_background">Tastenhintergrund</string>
+    <string name="backup_too_old">Diese Sicherung stammt aus einer alten Version von HeliBoard. Aktualisiere HeliBoard auf 4.2, erstelle dort eine neue Sicherung und stelle diese wieder her.</string>
     <string name="restore_error">Fehler beim Wiederherstellen der Sicherung: %s</string>
     <string name="theme_colors">Farben</string>
     <string name="select_color_functional_key_background">Funktionstastenhintergrund</string>
-    <string name="subtype_generic_sebeolsik_390">%s (Sebeolsik 390)</string>
     <string name="add_to_personal_dictionary_summary">Persönliches Wörterbuch des Gerätes verwenden, um gelernte Wörter zu speichern</string>
     <string name="user_dict_word_already_present">Dieses Wort ist bereits im Benutzer-Wörterbuch %s vorhanden. Bitte gib ein anderes Wort ein.</string>
     <string name="style_name_Rounded" tools:keep="@string/style_name_Rounded">Abgerundet</string>
     <string name="button_backup">Sicherung</string>
     <string name="theme_name_black" tools:keep="@string/theme_name_black">Schwarz</string>
-    <string name="subtype_generic_sebeolsik_final">%s (Sebeolsik Final)</string>
     <string name="theme_name_chocolate" tools:keep="@string/theme_name_chocolate">Schokolade</string>
     <string name="remove_dictionary_message">Soll das vom Benutzer hinzugefügte Wörterbuch „%s“ wirklich entfernt werden?</string>
     <string name="theme_name_cloudy" tools:keep="@string/theme_name_cloudy">Wolkig</string>
@@ -183,7 +174,6 @@
     <string name="load_gesture_library_button_delete">Bibliothek löschen</string>
     <string name="right" tools:keep="@string/right">Rechts</string>
     <string name="dictionary_load_error">Fehler beim Laden der Wörterbuchdatei</string>
-    <string name="localized_number_row_summary">Lokalisierte Zahlen gegenüber lateinischen bevorzugen</string>
     <string name="checksum_mismatch_message">Unbekannte Bibliotheksdatei. Bist du sicher, dass du sie von einer vertrauenswürdigen Quelle erhalten hast und sie für „%s“ ist?</string>
     <string name="theme_name_blue_gray" tools:keep="@string/theme_name_blue_gray">Blau-Grau</string>
     <string name="select_color_spacebar_text">Leertastenbeschriftung</string>
@@ -242,7 +232,6 @@
     <string name="url_detection_title">URL-Erkennung</string>
     <string name="theme_name_violette" tools:keep="@string/theme_name_violette">Violett</string>
     <string name="full_right" tools:keep="@string/full_right">Ganz rechts</string>
-    <string name="localized_number_row">Zahlenzeile lokalisieren</string>
     <string name="show_popup_keys_all">Alle verfügbaren Varianten hinzufügen</string>
     <string name="more_autocorrect">Mehr Autokorrektur</string>
     <string name="split_spacer_scale">Teilungsabstand</string>
@@ -251,7 +240,6 @@
     <string name="switch_language">Sprache wechseln</string>
     <string name="clear_clipboard" tools:keep="@string/clear_clipboard">Zwischenablage löschen</string>
     <string name="day_or_night_night">Nacht</string>
-    <string name="prefs_narrow_key_gaps">Enge Tastenlücken</string>
     <string name="no_dictionary_dont_show_again_button">Nicht noch einmal zeigen</string>
     <string name="disable_personalized_dicts_message">Warnung: Deaktivieren dieser Einstellung löscht gelernte Daten</string>
     <string name="load_gesture_library_button_load">Bibliothek laden</string>
@@ -287,13 +275,10 @@
     <string name="prefs_long_press_symbol_for_numpad">Symbole-Taste für Ziffernblock gedrückt halten</string>
     <string name="var_toolbar_direction">Variable Symbolleisten-Richtung</string>
     <string name="var_toolbar_direction_summary">Richtung umkehren, wenn die Tastatur einer Rechts-nach-links-Sprache ausgewählt ist</string>
-    <string name="subtype_generic_student">%s (Student)</string>
-    <string name="subtype_probhat_bn_BD">%s (Probhat)</string>
     <string name="center_suggestion_text_to_enter_summary">Bei Eingabe eines Leerzeichens oder eines Punktes wird der mittlere Vorschlag gewählt</string>
     <string name="close_history" tools:keep="@string/close_history">Zwischenablage-Verlauf schließen</string>
     <string name="center_suggestion_text_to_enter">Immer mittleren Vorschlag verwenden</string>
     <string name="clipboard_toolbar_keys">Tasten der Symbolleiste für die Zwischenablage auswählen</string>
-    <string name="subtype_generic_extended">%s (erweitert)</string>
     <string name="pinned_toolbar_keys">Angeheftete Tasten der Symbolleiste auswählen</string>
     <string name="quick_pin_toolbar_keys_summary">Dadurch werden andere Langdruck-Aktionen für Tasten der Symbolleiste, die nicht angeheftet sind, deaktiviert</string>
     <string name="toast_msg_clipboard_copy">Inhalt kopiert</string>
@@ -379,14 +364,12 @@
     <string name="settings_screen_secondary_layouts">Sekundäre Layouts</string>
     <string name="layout_functional_keys_tablet" tools:keep="@string/layout_functional_keys_tablet">Funktionstasten (großer Bildschirm)</string>
     <string name="prefs_side_padding_scale">Seitenabstand</string>
-    <string name="subtype_generic_phonetic">%s (phonetisch)</string>
     <string name="layout_in_use">Warnung: Das Layout wird derzeit verwendet</string>
     <string name="get_layouts_message">Du kannst Layouts im %s finden und freigeben.</string>
     <string name="discussion_section_link">Diskussionsbereich</string>
     <string name="delete_confirmation">%s wirklich löschen?</string>
     <string name="name_invalid">Ungültiger Name</string>
     <string name="custom_subtype">Benutzerdefinierter Subtyp</string>
-    <string name="subtype_baishakhi_bn_IN">%s (Baisakhi)</string>
     <string name="show_tld_popup_keys">Zeige TLD-Popup-Tasten</string>
     <string name="show_tld_popup_keys_summary">Ersetze Punkt-Tastenpopups durch Top-Level-Domains, wenn URLs und Mailadressen eingegeben werden</string>
     <string name="prefs_always_show_suggestions_except_web_text">Nicht immer Vorschläge für Web-Editierfelder anzeigen</string>
@@ -424,8 +407,6 @@
     <string name="space_swipe_hide_keyboard_entry">Tastatur verstecken</string>
     <string name="suggest_punctuation">Satzzeichen-Vorschläge</string>
     <string name="suggest_punctuation_summary">Zeige Satzzeichen, wenn keine anderen Vorschläge verfügbar sind</string>
-    <string name="about_wiki_link_description">Das Wiki kann von jedem GitHub-Nutzer verbessert werden!</string>
-    <string name="about_wiki_link">Zum Wiki gehen</string>
     <string name="inline_emoji_search">Inline-Emoji-Suche</string>
     <string name="inline_emoji_search_summary">Emojis werden nur vorgeschlagen, wenn ein Wort direkt auf einen Doppelpunkt folgt</string>
     <string name="emoji_dictionary_required">Ein Emoji-Wörterbuch wird für diese Funktion benötigt. Wörterbücher im .dict-Format können %s heruntergeladen werden.</string>
@@ -438,7 +419,6 @@
     <string name="subtype_mhr">Ostmari</string>
     <string name="toolbar_swipe_down_to_hide">Tastatur durch Wischen ausblenden</string>
     <string name="toolbar_swipe_down_to_hide_summary">Auf Symbolleiste nach unten wischen, um Tastatur zu schließen</string>
-    <string name="ask_later">Frag mich später</string>
     <string name="search_field_placeholder">Suche</string>
     <string name="folded">Eingeklappt</string>
     <string name="emoji_search_title">Suche nach Emojis</string>
@@ -456,10 +436,7 @@
     <string name="prefs_bottom_row_scale">Untere Zeilengröße</string>
     <string name="prefs_hint_font_scale">Schriftgrad der Tasten-Hinweise</string>
     <string name="subtype_tok">Toki Pona</string>
-    <string name="subtype_generic_4row">%s (4-zeilig)</string>
     <string name="layout_dpad" tools:keep="@string/layout_dpad">Steuerkreuz</string>
-    <string name="about_community_links">Community-Links</string>
-    <string name="about_community_links_description">Designs, Layout-Editor, Diskussionen, …</string>
     <string name="space_swipe_toggle_dpad_entry">Steuerkreuz umschalten</string>
     <string name="space_swipe_touchpad_mode_entry">Touchpad-Modus</string>
     <string name="touchpad_sensitivity">Touchpad-Empfindlichkeit</string>

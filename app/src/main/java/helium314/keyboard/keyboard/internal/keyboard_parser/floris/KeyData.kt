@@ -267,7 +267,7 @@ class LayoutDirectionSelector(
     val rtl: AbstractKeyData,
 ) : AbstractKeyData {
     override fun compute(params: KeyboardParams, isPopup: Boolean): KeyData? {
-        return (if (params.mId.subtype.isRtlSubtype) { rtl } else { ltr }).compute(params)
+        return ltr.compute(params) // German and English only
     }
 
     override fun asString(isForDisplay: Boolean): String {

@@ -16,3 +16,5 @@ object Links {
     const val CUSTOM_COLORS = "$HELIBOARD/discussions/categories/custom-colors"
 }
 
+/** combining diacritical marks */
+val combiningRange = 0x300..0x35b

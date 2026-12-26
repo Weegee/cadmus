@@ -9,7 +9,6 @@ package helium314.keyboard.accessibility
 import android.graphics.Rect
 import android.os.SystemClock
 import helium314.keyboard.latin.utils.Log
-import android.util.SparseIntArray
 import android.view.MotionEvent
 import helium314.keyboard.accessibility.AccessibilityLongPressTimer.LongPressTimerCallback
 import helium314.keyboard.keyboard.*

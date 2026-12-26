@@ -2,7 +2,6 @@
 package helium314.keyboard.latin
 
 import kotlin.test.Test
-import kotlin.test.assertEquals
 import helium314.keyboard.latin.makedict.DictIO
 
 class DictionaryTest {

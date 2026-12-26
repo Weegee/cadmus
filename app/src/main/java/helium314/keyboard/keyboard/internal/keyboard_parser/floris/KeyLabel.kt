@@ -66,31 +66,6 @@ object KeyLabel {
         else -> this
     }
 
-    fun String.rtlLabel(params: KeyboardParams): String {
-        if (!params.mId.subtype.isRtlSubtype || params.mId.element.isNumberLayout) return this
-        return when (this) {
-            "{" -> "{|}"
-            "}" -> "}|{"
-            "(" -> "(|)"
-            ")" -> ")|("
-            "[" -> "[|]"
-            "]" -> "]|["
-            "<" -> "<|>"
-            ">" -> ">|<"
-            "≤" -> "≤|≥"
-            "≥" -> "≥|≤"
-            "«" -> "«|»"
-            "»" -> "»|«"
-            "‹" -> "‹|›"
-            "›" -> "›|‹"
-            "﴾" -> "﴾|﴿"
-            "﴿" -> "﴿|﴾"
-            "⁽" -> "⁽|⁾"
-            "⁾" -> "⁾|⁽"
-            else -> this
-        }
-    }
-
     fun keyLabelToActualLabel(label: String, params: KeyboardParams): String {
         val newLabel = when (label) {
             SYMBOL_ALPHA -> if (params.mId.element.isAlphabet) {

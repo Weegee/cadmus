@@ -71,7 +71,6 @@ class Event private constructor(
 
     val isConsumed: Boolean get() = 0 != FLAG_CONSUMED and flags
 
-    val isCombining: Boolean get() = 0 != FLAG_COMBINING and flags
 
     val isGesture: Boolean get() = EVENT_TYPE_GESTURE == eventType
 
@@ -88,7 +87,7 @@ class Event private constructor(
                 return "" // A consumed event should input no text.
             }
             return when (eventType) {
-                EVENT_TYPE_MODE_KEY, EVENT_TYPE_NOT_HANDLED, EVENT_TYPE_TOGGLE, EVENT_TYPE_CURSOR_MOVE -> ""
+                EVENT_TYPE_NOT_HANDLED, EVENT_TYPE_CURSOR_MOVE -> ""
                 EVENT_TYPE_INPUT_KEYPRESS -> StringUtils.newSingleCodePointString(codePoint)
                 EVENT_TYPE_GESTURE, EVENT_TYPE_SOFTWARE_GENERATED_STRING, EVENT_TYPE_SUGGESTION_PICKED -> text
                 else -> throw RuntimeException("Unknown event type: $eventType")
@@ -104,14 +103,6 @@ class Event private constructor(
         // hardware qwerty keyboard. It may be part of a sequence that will be re-interpreted later
         // through combination.
         const val EVENT_TYPE_INPUT_KEYPRESS = 1
-        // A toggle event is triggered by a key that affects the previous character. An example would
-        // be a numeric key on a 10-key keyboard, which would toggle between 1 - a - b - c with
-        // repeated presses.
-        const val EVENT_TYPE_TOGGLE = 2
-        // A mode event instructs the combiner to change modes. The canonical example would be the
-        // hankaku/zenkaku key on a Japanese keyboard, or even the caps lock key on a qwerty keyboard
-        // if handled at the combiner level.
-        const val EVENT_TYPE_MODE_KEY = 3
         // An event corresponding to a gesture.
         const val EVENT_TYPE_GESTURE = 4
         // An event corresponding to the manual pick of a suggestion.
@@ -131,8 +122,6 @@ class Event private constructor(
         private const val FLAG_REPEAT = 0x2
         // This event has already been consumed.
         private const val FLAG_CONSUMED = 0x4
-        // This event is a combining character, usually a hangul input.
-        private const val FLAG_COMBINING = 0x8
 
         @JvmStatic
         fun createSoftwareKeypressEvent(codePoint: Int, keyCode: Int, metaState: Int, x: Int, y: Int, isKeyRepeat: Boolean) =
@@ -240,10 +229,6 @@ class Event private constructor(
         fun createConsumedEvent(source: Event) =
              Event(source.eventType, source.text, source.codePoint, source.keyCode, source.metaState,
                     source.x, source.y, source.suggestedWordInfo, source.flags or FLAG_CONSUMED, source.nextEvent)
-
-        fun createCombiningEvent(source: Event) =
-            Event(source.eventType, source.text, source.codePoint, source.keyCode, source.metaState,
-                    source.x, source.y, source.suggestedWordInfo, source.flags or FLAG_COMBINING, source.nextEvent)
 
         val notHandledEvent = Event(eventType = EVENT_TYPE_NOT_HANDLED)
     }

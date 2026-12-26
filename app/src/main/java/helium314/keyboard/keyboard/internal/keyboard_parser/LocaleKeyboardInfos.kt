@@ -33,19 +33,6 @@ class LocaleKeyboardInfos(dataStream: InputStream?, locale: Locale) {
         private set
     private var labelQuestion = "?"
     val currencyKey = getCurrencyKey(locale)
-    var localizedNumberKeys: List<String>? = null
-        private set
-    val hasZwnjKey = when (locale.language) { // todo: move to the info file
-        "fa", "ne", "kn", "te" -> true
-        else -> false
-    }
-    val labelFlags = when (locale.language) { // todo: move to the info file
-        "hy", "ar", "be", "fa", "hi", "lo", "mr", "ne", "th", "ur" -> Key.LABEL_FLAGS_FONT_NORMAL
-        "km", "ml", "si", "ta", "te" -> Key.LABEL_FLAGS_FONT_NORMAL or Key.LABEL_FLAGS_AUTO_X_SCALE
-        "kn" -> Key.LABEL_FLAGS_FONT_NORMAL or Key.LABEL_FLAGS_AUTO_X_SCALE or Key.LABEL_FLAGS_FOLLOW_KEY_LETTER_RATIO
-        "mns" -> Key.LABEL_FLAGS_FOLLOW_KEY_LETTER_RATIO
-        else -> 0
-    }
     val tlds = mutableListOf(Key.POPUP_KEYS_HAS_LABELS)
 
     init {
@@ -77,14 +64,12 @@ class LocaleKeyboardInfos(dataStream: InputStream?, locale: Locale) {
                     "[popup_keys]" -> { mode = READER_MODE_POPUP_KEYS; return@forEachLine }
                     "[extra_keys]" -> { mode = READER_MODE_EXTRA_KEYS; return@forEachLine }
                     "[labels]" -> { mode = READER_MODE_LABELS; return@forEachLine }
-                    "[number_row]" -> { mode = READER_MODE_NUMBER_ROW; return@forEachLine }
                     "[tlds]" -> { mode = READER_MODE_TLD; return@forEachLine }
                 }
                 when (mode) {
                     READER_MODE_POPUP_KEYS -> addPopupKeys(line, priority)
                     READER_MODE_EXTRA_KEYS -> if (!onlyPopupKeys) addExtraKey(line.split(colonSpaceRegex, 2))
                     READER_MODE_LABELS -> if (!onlyPopupKeys) addLabel(line.split(colonSpaceRegex, 2))
-                    READER_MODE_NUMBER_ROW -> localizedNumberKeys = line.splitOnWhitespace()
                     READER_MODE_TLD -> tlds.addAll(SpacedTokens(line).map { ".$it" })
                 }
             }
@@ -163,7 +148,7 @@ class LocaleKeyboardInfos(dataStream: InputStream?, locale: Locale) {
         if (ccLower.isNotEmpty() && locale.language != SubtypeLocaleUtils.NO_LANGUAGE) {
             specialCountryTlds[ccLower]?.let { tlds.addAll(SpacedTokens(it)) } ?: tlds.add(".$ccLower")
         }
-        if ((locale.language != "en" && euroLocales.matches(locale.language)) || euroCountries.matches(locale.country))
+        if (locale.language == "de" || euroCountries.matches(locale.country))
             tlds.add(".eu")
         tlds.addAll(SpacedTokens(otherDefaultTlds))
     }
@@ -202,9 +187,6 @@ class LocaleKeyboardInfos(dataStream: InputStream?, locale: Locale) {
             }
         }
 
-        fun hasLocalizedNumberRow(locale: Locale, context: Context) =
-            getStreamForLocale(locale, context)?.bufferedReader()?.readLines()?.any { it == "[number_row]" } == true
-
         private fun createLocaleKeyTexts(context: Context, params: KeyboardParams, popupKeysSetting: String): LocaleKeyboardInfos {
             val lkt = LocaleKeyboardInfos(getStreamForLocale(params.mId.locale, context), params.mId.locale)
             params.mSecondaryLocales.forEach { locale ->
@@ -222,11 +204,10 @@ class LocaleKeyboardInfos(dataStream: InputStream?, locale: Locale) {
 
         private fun getStreamForLocale(locale: Locale, context: Context) =
             try {
-                if (locale.toLanguageTag() == SubtypeLocaleUtils.NO_LANGUAGE) context.assets.open("$LOCALE_TEXTS_FOLDER/more_popup_keys.txt")
-                else context.assets.open("$LOCALE_TEXTS_FOLDER/${locale.toLanguageTag()}.txt")
+                context.assets.open("$LOCALE_TEXTS_FOLDER/${locale.toLanguageTag()}.txt")
             } catch (_: Exception) {
                 try {
-                    context.assets.open("$LOCALE_TEXTS_FOLDER/${if (locale.language == "he") "iw" else locale.language}.txt")
+                    context.assets.open("$LOCALE_TEXTS_FOLDER/${locale.language}.txt")
                 } catch (_: Exception) {
                     null
                 }
@@ -241,8 +222,7 @@ class LocaleKeyboardInfos(dataStream: InputStream?, locale: Locale) {
         private const val READER_MODE_POPUP_KEYS = 1
         private const val READER_MODE_EXTRA_KEYS = 2
         private const val READER_MODE_LABELS = 3
-        private const val READER_MODE_NUMBER_ROW = 4
-        private const val READER_MODE_TLD = 5
+        private const val READER_MODE_TLD = 4
 
         // probably could be improved and extended, currently this is what's done in key_styles_currency.xml
         private fun getCurrencyKey(locale: Locale): Pair<String, List<String>> {
@@ -253,57 +233,14 @@ class LocaleKeyboardInfos(dataStream: InputStream?, locale: Locale) {
             }
             if (locale.country.matches(euroCountries))
                 return euro
-            if (locale.toString().matches(euroLocales))
+            if (locale.language == "de" && locale.country.isEmpty())
                 return euro
-            if (locale.language.matches("ca|eu|lb|mt|pms".toRegex()))
-                return euro
-            if (locale.language.matches("ak|dag|ee|fa|gaa|ha|he|ig|iw|lo|ko|km|mn|ne|si|th|uk|vi|yo".toRegex()))
-                return genericCurrencyKey(getCurrency(locale))
-            if (locale.language == "hy")
-                return dram
-            if (locale.language == "tr")
-                return lira
-            if (locale.language == "ru" || locale.language == "xdq")
-                return ruble
-            if (locale.country == "LK" || locale.country == "BD")
-                return genericCurrencyKey(getCurrency(locale))
-            if (locale.country != "IN" && locale.language == "ta")
-                return genericCurrencyKey("௹")
-            if (locale.country == "IN" || locale.language.matches("hi|kn|ml|mr|ta|te|gu".toRegex()))
-                return rupee
             if (locale.country == "GB")
                 return pound
             return dollar
         }
 
-        private fun genericCurrencyKey(currency: String) = currency to genericCurrencyPopupKeys
         private val genericCurrencyPopupKeys = listOf("£", "€", "$", "¢", "¥", "₱")
-
-        private fun getCurrency(locale: Locale): String {
-            if (locale.country == "BD") return "৳"
-            if (locale.country == "LK") return "රු"
-            return when (locale.language) {
-                "ak" -> "¢"
-                "dag" -> "¢"
-                "ee" -> "¢"
-                "fa" -> "﷼"
-                "gaa" -> "¢"
-                "ha" -> "₦"
-                "ig" -> "₦"
-                "iw", "he" -> "₪"
-                "lo" -> "₭"
-                "km" -> "៛"
-                "ko" -> "￦"
-                "mn" -> "₮"
-                "ne" -> "रु."
-                "si" -> "රු"
-                "th" -> "฿"
-                "uk" -> "₴"
-                "vi" -> "₫"
-                "yo" -> "₦"
-                else -> "$"
-            }
-        }
 
         fun morePopupKeysResId(popupKeysSetting: String) = when (popupKeysSetting) {
             POPUP_KEYS_ALL -> R.string.show_popup_keys_all
@@ -314,14 +251,9 @@ class LocaleKeyboardInfos(dataStream: InputStream?, locale: Locale) {
 
         // needs at least 4 popupKeys for working shift-symbol keyboard
         private val euro = "€" to listOf("£", "¥", "$", "¢", "₱")
-        private val dram = "֏" to listOf("€", "₽", "$", "£", "¥")
-        private val rupee = "₹" to listOf("£", "€", "$", "¢", "¥", "₱")
         private val pound = "£" to listOf("€", "¥", "$", "¢", "₱")
-        private val ruble = "₽" to listOf("€", "$", "£", "¥", "₱")
-        private val lira = "₺" to listOf("€", "$", "£", "¥", "₱")
         private val dollar = "$" to listOf("£", "¢", "€", "¥", "₱")
         private val euroCountries = "AD|AT|BE|BG|HR|CY|CZ|DA|EE|FI|FR|DE|GR|HU|IE|IT|XK|LV|LT|LU|MT|MO|ME|NL|PL|PT|RO|SM|SK|SI|ES|VA".toRegex()
-        private val euroLocales = "bg|ca|cs|da|de|el|en|es|et|eu|fi|fr|ga|gl|hr|hu|it|lb|lt|lv|mt|nl|pl|pt|ro|sk|sl|sq|sr|sv".toRegex()
 
         const val POPUP_KEYS_ALL = "all"
         const val POPUP_KEYS_MORE = "more"

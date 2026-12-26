@@ -6,9 +6,6 @@ plugins {
     kotlin("plugin.compose") version "2.4.0"
 }
 
-val otherDictionaries = file("src/main/assets/dicts").list().orEmpty()
-    .filterNot { it in setOf("main_de.dict", "main_en-GB.dict", "main_en-US.dict", "emoji_de.dict", "emoji_en.dict") }.sorted()
-
 android {
     compileSdk = 37
 
@@ -32,12 +29,6 @@ android {
             isDebuggable = false
             isJniDebuggable = false
         }
-        create("nouserlib") { // same as release, but does not allow the user to provide a library
-            isMinifyEnabled = true
-            isShrinkResources = false
-            isDebuggable = false
-            isJniDebuggable = false
-        }
         debug {
             // "normal" debug has minify for smaller APK to fit the GitHub 25 MB limit when zipped
             // and for better performance in case users want to install a debug APK
@@ -45,22 +36,8 @@ android {
             isJniDebuggable = false
             applicationIdSuffix = ".debug"
         }
-        create("runTests") { // build variant for running tests on CI that skips tests known to fail
-            isMinifyEnabled = false
-            isJniDebuggable = false
-        }
-        create("debugNoMinify") { // for faster builds in IDE
-            isDebuggable = true
-            isMinifyEnabled = false
-            isJniDebuggable = false
-            signingConfig = signingConfigs.getByName("debug")
-            applicationIdSuffix = ".debug"
-            isDefault = true
-        }
 
         androidComponents.onVariants { variant: ApplicationVariant ->
-            // German and English only; the other files stay in the tree so upstream merges stay simple
-            variant.androidResources.ignoreAssetsPatterns = otherDictionaries
             if (variant.buildType == "debug") {
                 variant.proguardFiles = emptyList()
                 //noinspection ProguardAndroidTxtUsage we intentionally use the "normal" file here
@@ -138,7 +115,6 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.ui:ui-tooling-preview")
     debugImplementation("androidx.compose.ui:ui-tooling")
-    "debugNoMinifyImplementation"("androidx.compose.ui:ui-tooling")
     implementation("androidx.navigation:navigation-compose:2.9.8")
     implementation("sh.calvin.reorderable:reorderable:3.1.0") // for easier re-ordering
     implementation("com.github.skydoves:colorpicker-compose:1.1.3") // for user-defined colors, newer requires minSdk 23

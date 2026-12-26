@@ -22,7 +22,6 @@ import helium314.keyboard.latin.inputlogic.InputLogic
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.RecapitalizeMode
 import helium314.keyboard.latin.utils.SubtypeSettings
-import helium314.keyboard.latin.utils.prefs
 import kotlin.math.abs
 
 class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inputLogic: InputLogic) : KeyboardActionListener {
@@ -238,11 +237,8 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         return true
     }
 
-    private fun onMoveCursorHorizontally(rawSteps: Int): Boolean {
-        if (rawSteps == 0) return false
-        // for RTL languages we want to invert pointer movement
-        val rtl = RichInputMethodManager.getInstance().currentSubtype.isRtlSubtype
-        val steps = if (rtl) -rawSteps else rawSteps
+    private fun onMoveCursorHorizontally(steps: Int): Boolean {
+        if (steps == 0) return false
         val moveSteps: Int
         if (steps < 0) {
             val text = connection.getTextBeforeCursor(-steps * 4, 0) ?: return false
@@ -251,7 +247,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
                 // some apps don't return any text via input connection, and the cursor can't be moved
                 // we fall back to virtually pressing the left/right key one or more times instead
                 repeat(-steps) {
-                    onCodeInput(if (rtl) KeyCode.ARROW_RIGHT else KeyCode.ARROW_LEFT, Constants.NOT_A_COORDINATE,
+                    onCodeInput(KeyCode.ARROW_LEFT, Constants.NOT_A_COORDINATE,
                         Constants.NOT_A_COORDINATE, false)
                 }
                 if (text.isNotEmpty()) {
@@ -267,7 +263,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
                 // some apps don't return any text via input connection, and the cursor can't be moved
                 // we fall back to virtually pressing the left/right key one or more times instead
                 repeat(steps) {
-                    onCodeInput(if (rtl) KeyCode.ARROW_LEFT else KeyCode.ARROW_RIGHT, Constants.NOT_A_COORDINATE,
+                    onCodeInput(KeyCode.ARROW_RIGHT, Constants.NOT_A_COORDINATE,
                         Constants.NOT_A_COORDINATE, false)
                 }
                 if (text.isNotEmpty()) {

@@ -8,7 +8,6 @@ package helium314.keyboard.latin.spellcheck
 
 import android.database.ContentObserver
 import android.os.Binder
-import android.os.Build
 import android.provider.UserDictionary.Words
 import android.service.textservice.SpellCheckerService
 import android.text.TextUtils
@@ -26,16 +25,13 @@ import helium314.keyboard.latin.define.DebugFlags
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.Log
-import helium314.keyboard.latin.utils.ScriptUtils
 import helium314.keyboard.latin.utils.ScriptUtils.isLetterPartOfScript
 import helium314.keyboard.latin.utils.ScriptUtils.script
-import helium314.keyboard.latin.utils.StatsUtils
 import helium314.keyboard.latin.utils.SubtypeLocaleUtils
 import helium314.keyboard.latin.utils.SubtypeSettings.getSelectedSubtype
 import helium314.keyboard.latin.utils.SuggestionResults
 import helium314.keyboard.latin.utils.prefs
 import java.util.Locale
-import java.util.TreeMap
 import kotlin.math.min
 
 abstract class AndroidWordLevelSpellCheckerSession(private val mService: AndroidSpellCheckerService) :
@@ -71,18 +67,16 @@ abstract class AndroidWordLevelSpellCheckerSession(private val mService: Android
     override fun getLocale(): String? {
         // This function was taken from https://github.com/LineageOS/android_frameworks_base/blob/1235c24a0f092d0e41fd8e86f332f8dc03896a7b/services/core/java/com/android/server/TextServicesManagerService.java#L544 and slightly adopted.
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            val imm = mService.applicationContext.getSystemService(InputMethodManager::class.java)
-            val currentInputMethodSubtype = imm?.currentInputMethodSubtype
-            if (currentInputMethodSubtype != null) {
-                val localeString = currentInputMethodSubtype.locale
-                if (localeString.isNotEmpty()) {
-                    return localeString // Use keyboard locale if available in the spell checker
-                }
-                // localeString for this app is always empty, get it from settings if possible
-                if (currentInputMethodSubtype.extraValue == "dummy") { // make sure this app is used
-                    return getSelectedSubtype(mService.prefs()).locale
-                }
+        val imm = mService.applicationContext.getSystemService(InputMethodManager::class.java)
+        val currentInputMethodSubtype = imm?.currentInputMethodSubtype
+        if (currentInputMethodSubtype != null) {
+            val localeString = currentInputMethodSubtype.locale
+            if (localeString.isNotEmpty()) {
+                return localeString // Use keyboard locale if available in the spell checker
+            }
+            // localeString for this app is always empty, get it from settings if possible
+            if (currentInputMethodSubtype.extraValue == "dummy") { // make sure this app is used
+                return getSelectedSubtype(mService.prefs()).locale
             }
         }
 
@@ -141,7 +135,6 @@ abstract class AndroidWordLevelSpellCheckerSession(private val mService: Android
                 .replace(quotesStartRegex, "")
                 .replace(quotesEndRegex, "")
 
-            scriptToPunctuationRegexMap[script]?.let { text = text.replace(it, "") }
 
             if (!mService.hasMainDictionaryForLocale(locale))
                 return AndroidSpellCheckerService.getNotInDictEmptySuggestions(false)
@@ -188,7 +181,6 @@ abstract class AndroidWordLevelSpellCheckerSession(private val mService: Android
             // This is called only once per unique word, so entering multiple instances of the same word does not
             // result in more than one call to this method.
             // Also, upon changing the orientation of the device, this is called again for every unique invalid word in the text box.
-            StatsUtils.onInvalidWordIdentification(text)
 
             val flags = SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_TYPO or
                 (if (result.mHasRecommendedSuggestions) SuggestionsInfo.RESULT_ATTR_HAS_RECOMMENDED_SUGGESTIONS else 0)
@@ -255,11 +247,6 @@ abstract class AndroidWordLevelSpellCheckerSession(private val mService: Android
         private const val QUOTES_REGEX = "([\\u0022\\u0027\\u0060\\u00B4\\u2018\\u2018\\u201C\\u201D])"
         private val quotesStartRegex = "^$QUOTES_REGEX".toRegex()
         private val quotesEndRegex = "$QUOTES_REGEX$".toRegex()
-
-        private val scriptToPunctuationRegexMap: MutableMap<String?, Regex> = TreeMap<String?, Regex>().apply {
-            // TODO: add other non-English language specific punctuation later.
-            this[ScriptUtils.SCRIPT_ARMENIAN] = "([\\u0028\\u0029\\u0027\\u2026\\u055E\\u055C\\u055B\\u055D\\u058A\\u2015\\u00AB\\u00BB\\u002C\\u0589\\u2024])".toRegex()
-        }
 
         /**
          * Finds out whether a particular string should be filtered out of spell checking.
