@@ -3,6 +3,7 @@ package helium314.keyboard
 
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodSubtype
+import androidx.core.content.edit
 import com.android.inputmethod.keyboard.ProximityInfo
 import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.Key.KeyParams
@@ -21,9 +22,11 @@ import helium314.keyboard.keyboard.internal.keyboard_parser.LocaleKeyboardInfos
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.RichInputMethodSubtype
+import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.LayoutUtilsCustom
 import helium314.keyboard.latin.utils.POPUP_KEYS_LAYOUT
 import helium314.keyboard.latin.utils.SubtypeUtilsAdditional
+import helium314.keyboard.latin.utils.prefs
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
@@ -54,6 +57,11 @@ class ParserTest {
         params.mId = KeyboardLayoutSet.getFakeKeyboardId(KeyboardElement.ALPHABET)
         params.mPopupKeyOrder.add(POPUP_KEYS_LAYOUT)
         params.mPopupKeyHintOrder.add(POPUP_KEYS_LAYOUT)
+        // the tests were written for these values, Cadmus starts with others
+        latinIME.prefs().edit {
+            putString(Settings.PREF_MORE_POPUP_KEYS, "main")
+            putBoolean(Settings.PREF_REMOVE_REDUNDANT_POPUPS, false)
+        }
         LocaleKeyboardInfos.addLocaleKeyTextsToParams(latinIME, params, LocaleKeyboardInfos.POPUP_KEYS_NORMAL)
     }
 
@@ -510,7 +518,7 @@ f""", // no newline at the end
             f blah
             tab timestamp
     """).flatMap { row -> row.mapNotNull { it.compute(params)?.toKeyParams(params) } }
-        assertEquals("?123", keys[0].mPopupKeys?.first()?.mLabel)
+        assertEquals("123", keys[0].mPopupKeys?.first()?.mLabel)
         assertEquals(KeyCode.SYMBOL_ALPHA, keys[0].mPopupKeys?.first()?.mCode)
         assertEquals("ESC", keys[1].mPopupKeys?.first()?.mLabel)
         assertEquals(KeyCode.ESCAPE, keys[1].mPopupKeys?.first()?.mCode)

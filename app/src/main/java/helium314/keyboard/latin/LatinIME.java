@@ -843,7 +843,8 @@ public class LatinIME extends InputMethodService implements
         if (hasSuggestionStripView()) {
             mSuggestionStripView.setRtl(mRichImm.getCurrentSubtype().isRtlSubtype());
         }
-        mSettings.saveSubtypeForApp(mRichImm.getCurrentSubtype(), getCurrentInputEditorInfo().packageName);
+        final EditorInfo editorInfo = getCurrentInputEditorInfo(); // null while no text field is open
+        if (editorInfo != null) mSettings.saveSubtypeForApp(mRichImm.getCurrentSubtype(), editorInfo.packageName);
     }
 
     /** alias to onCurrentInputMethodSubtypeChanged with a better name, as it's also used for internal switching */

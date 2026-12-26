@@ -30,6 +30,7 @@ import helium314.keyboard.latin.utils.ScriptUtils
 import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.getTimestampFormatter
 import helium314.keyboard.latin.utils.prefs
+import org.junit.Ignore
 import org.junit.runner.RunWith
 import org.mockito.Mockito
 import org.robolectric.Robolectric
@@ -79,6 +80,7 @@ class InputLogicTest {
     init {
         ShadowLog.setupLogging()
         ShadowLog.stream = System.out
+        useHeliBoardDefaults()
     }
 
     @Test fun inputCode() {
@@ -170,7 +172,7 @@ class InputLogicTest {
 
     // todo: make it work, but it might not be that simple because adding is done in combiner
     //  https://github.com/HeliBorg/HeliBoard/issues/214
-    @Test fun insertLetterIntoWordHangulFails() {
+    @Ignore("Known since HeliBoard; Cadmus has no Korean") @Test fun insertLetterIntoWordHangulFails() {
         if (BuildConfig.BUILD_TYPE == "runTests") return
         latinIME.switchToSubtype(SubtypeSettings.getResourceSubtypesForLocale("ko".constructLocale()).first())
         chainInput("ㅛㅎㄹㅎㅕㅛ")
@@ -731,8 +733,16 @@ class InputLogicTest {
 
         // reset settings
         latinIME.prefs().edit { clear() }
+        useHeliBoardDefaults()
 
         setText("") // (re)sets selection and composing word
+    }
+
+    /** the tests were written for these values, Cadmus starts with others */
+    private fun useHeliBoardDefaults() = latinIME.prefs().edit {
+        putBoolean(Settings.PREF_AUTOSPACE_AFTER_PUNCTUATION, false)
+        putBoolean(Settings.PREF_URL_DETECTION, false)
+        putBoolean(Settings.PREF_KEY_USE_DOUBLE_SPACE_PERIOD, true)
     }
 
     private fun chainInput(text: String) = text.forEach { input(it.code) }
