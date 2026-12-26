@@ -1265,9 +1265,9 @@ public final class InputLogic {
             if (!TextUtils.isEmpty(selection)) {
                 unlearnWord(selection.toString(), sv, DictionaryFacilitator.UnlearnEvent.BACKSPACE);
             }
-            int numCharsDeleted = mConnection.getExpectedSelectionEnd() - mConnection.getExpectedSelectionStart();
-            mConnection.setSelection(mConnection.getExpectedSelectionEnd(), mConnection.getExpectedSelectionEnd());
-            mConnection.deleteTextBeforeCursor(numCharsDeleted);
+            // Replacing the selection works for both directions, also when the editor reports a selection
+            // made from right to left with its end before its start.
+            mConnection.replaceSelectionWithNothing();
             restartSuggestionsAfterDelete(inputTransaction);
             return;
         }
@@ -1337,6 +1337,12 @@ public final class InputLogic {
     }
 
     private void restartSuggestionsAfterDelete(InputTransaction inputTransaction) {
+        if (inputTransaction.getEvent().isKeyRepeat()) {
+            // While the key is held, the editor may not have applied the last deletion yet. Marking the
+            // remaining word as composing text would then insert it again, so wait until deleting stops.
+            mLatinIME.mHandler.postResumeSuggestions(true);
+            return;
+        }
         if (mConnection.hasSlowInputConnection()) {
             mSuggestionStripViewAccessor.setNeutralSuggestionStrip();
         } else if (inputTransaction.getSettingsValues().needsToLookupSuggestions()

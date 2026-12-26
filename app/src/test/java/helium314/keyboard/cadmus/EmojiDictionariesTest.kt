@@ -5,7 +5,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.dictionary.DictionaryFactory
-import helium314.keyboard.latin.utils.DictionaryInfoUtils
+import helium314.keyboard.latin.dictionary.DictionaryInfoUtils
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.File

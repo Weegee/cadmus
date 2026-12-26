@@ -317,8 +317,7 @@ public final class RichInputConnection implements PrivateCommandPerformer {
     }
 
     /**
-     * Replaces text at the cursor, by first deleting the surrounding text containing textToReplace,
-     * and then calling commitText.
+     * Replaces text at the cursor, by making it the composing region and then calling commitText.
      * If textToReplace is not found, text is committed without removing anything.
      *
      * @param textToReplace The text to be replaced
@@ -326,31 +325,26 @@ public final class RichInputConnection implements PrivateCommandPerformer {
      * @param newCursorPosition The new cursor position around the text.
      */
     public void replaceTextAtCursor(String textToReplace, CharSequence textToCommit, int newCursorPosition) {
-        if (mComposingText.toString().equals(textToReplace)) {
-            commitText(textToReplace, newCursorPosition);
+        int length = textToReplace.length();
+        CharSequence before = getTextBeforeCursor(length, 0);
+        int lengthBefore = -1;
+        if (TextUtils.equals(before, textToReplace)) {
+            lengthBefore = length;
+        } else if (before != null) { // not actually after the word
+            CharSequence after = getTextAfterCursor(length, 0);
+            int startIndex = after == null ? -1 : (before.toString() + after).indexOf(textToReplace);
+            if (startIndex >= 0 && startIndex <= before.length())
+                lengthBefore = before.length() - startIndex;
+        }
+        if (lengthBefore < 0 || mExpectedSelStart < lengthBefore) {
+            commitText(textToCommit, newCursorPosition);
             return;
         }
-        // find length to delete before / after cursor, at start assume cursor is after the word
-        int lengthBefore = textToReplace.length();
-        int lengthAfter = 0;
-        CharSequence before = getTextBeforeCursor(textToReplace.length(), 0);
-        if (!TextUtils.equals(before, textToReplace)) { // not actually after the word
-            CharSequence after = getTextAfterCursor(textToReplace.length(), 0);
-            if (before == null || after == null) {
-                commitText(textToReplace, newCursorPosition);
-                return;
-            }
-            String both = before.toString() + after;
-            int startIndex = both.indexOf(textToReplace);
-            if (startIndex == -1) {
-                commitText(textToReplace, newCursorPosition);
-                return;
-            }
-            lengthBefore = textToReplace.length() - startIndex;
-            lengthAfter = startIndex;
-        }
         beginBatchEdit(); // batch to avoid getting unwanted selection updates
-        mIC.deleteSurroundingText(lengthBefore, lengthAfter);
+        // Committing replaces the composing region. Deleting around the cursor does not work here,
+        // because editors skip the composing text and delete what is in front of it instead.
+        int start = mExpectedSelStart - lengthBefore;
+        setComposingRegion(start, start + length);
         commitText(textToCommit, newCursorPosition);
         endBatchEdit();
     }
@@ -600,6 +594,14 @@ public final class RichInputConnection implements PrivateCommandPerformer {
             mLastSlowInputConnectionTime -= SLOW_INPUTCONNECTION_PERSIST_MS / 2;
             Log.d(TAG, "InputConnection: much faster now, reducing persist time");
         }
+    }
+
+    /** Deletes the selected text. */
+    public void replaceSelectionWithNothing() {
+        int start = Math.min(mExpectedSelStart, mExpectedSelEnd);
+        finishComposingText();
+        mExpectedSelStart = start;
+        commitText("", 1);
     }
 
     public void deleteTextBeforeCursor(final int beforeLength) {

@@ -86,10 +86,12 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
 
         // add suggestions for the "extended word" at cursor
         // using a different iterator that also includes digits and maybe more
+        var isPartOfWordWithDigits = false // like 3d, 5th or 90er
         val extendedWord = textAtCursor?.getWordAtCursor(CompatBreakIterator.getWordInstance(keyboard.mId.locale))?.word
         if (extendedWord != null && typedWordString.isNotEmpty() && extendedWord.length > typedWordString.length) {
             // ideally we'd extendComposed data for better suggestions, but that's for later (if ever)
             val extendedWord = textAtCursor.getWordAtCursor(CompatBreakIterator.getWordInstance(keyboard.mId.locale)).word.toString()
+            isPartOfWordWithDigits = extendedWord.any { it.isDigit() }
             val altSuggestions = mDictionaryFacilitator.getSuggestionResults(ComposedData.createForWord(extendedWord), ngramContext, keyboard,
                 settingsValuesForSuggestion, SESSION_ID_TYPING, inputStyleIfNotPrediction)
             val extendingPart = extendedWord.substring(0, extendedWord.length - typedWordString.length)
@@ -123,7 +125,7 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
                 val suggestionForTypedWord = suggestions.firstOrNull { it.word == capitalizedTypedWord }
                 suggestionForFirstInContainer to suggestionForTypedWord
             },
-            isCorrectionEnabled,
+            isCorrectionEnabled && !isPartOfWordWithDigits,
             wordComposer,
             suggestionResults,
             firstOccurrenceOfTypedWordInSuggestions,

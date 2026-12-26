@@ -212,6 +212,44 @@ class InputLogicTest {
         assertEquals("example.", text)
     }
 
+    @Test fun `picking a suggestion replaces the whole word with digits`() {
+        chainInput("some 3d")
+        assertEquals("d", composingText)
+        pickSuggestion("3D", wordToReplace = "3d")
+        assertEquals("some 3D", text)
+        reset()
+        chainInput("2u2j")
+        pickSuggestion("2u2j@example.com", wordToReplace = "2u2j")
+        assertEquals("2u2j@example.com", text)
+    }
+
+    @Test fun `replacing a word that is not there inserts the suggestion`() {
+        chainInput("some d")
+        pickSuggestion("3D", wordToReplace = "3d")
+        assertEquals("some 3D", text)
+    }
+
+    @Test fun `delete removes the selection only`() {
+        setText("one two three")
+        setCursorPosition(4, 7)
+        functionalKeyPress(KeyCode.DELETE)
+        assertEquals("one  three", text)
+        assertEquals(4, getCursorPosition())
+    }
+
+    @Test fun `holding delete does not start composing before it ends`() {
+        chainInput("hello there you ")
+        repeat(6) {
+            latinIME.onEvent(Event.createSoftwareKeypressEvent(Event.NOT_A_CODE_POINT, KeyCode.DELETE, 0,
+                Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, true))
+            assertEquals("", composingText)
+        }
+        assertEquals("hello ther", text)
+        handleMessages()
+        assertEquals("ther", composingText)
+        checkConnectionConsistency()
+    }
+
     @Test fun noAutospaceForDetectedUrl() { // "light" version, should work without url detection
         latinIME.prefs().edit { putBoolean(Settings.PREF_AUTOSPACE_AFTER_PUNCTUATION, true) }
         chainInput("http://example.net")
@@ -820,8 +858,9 @@ class InputLogicTest {
 
     private val dict = Dictionary.PhonyDictionary("null")
     // like selecting a suggestion from strip
-    private fun pickSuggestion(suggestion: String) {
+    private fun pickSuggestion(suggestion: String, wordToReplace: String? = null) {
         val info = SuggestedWordInfo(suggestion, "", 0, 0, dict, 0, 0)
+        info.wordToReplace = wordToReplace
         latinIME.pickSuggestionManually(info)
         checkConnectionConsistency()
     }
