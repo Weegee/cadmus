@@ -22,7 +22,10 @@ import helium314.keyboard.latin.utils.getActivity
 import helium314.keyboard.latin.utils.getStringResourceOrName
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.settings.SearchSettingsScreen
+import helium314.keyboard.latin.utils.NextScreenIcon
 import helium314.keyboard.settings.Setting
+import helium314.keyboard.settings.SettingsDestination
+import helium314.keyboard.settings.SettingsWithoutKey
 import helium314.keyboard.settings.SettingsActivity
 import helium314.keyboard.latin.utils.Theme
 import helium314.keyboard.settings.dialogs.LayoutPickerDialog
@@ -43,7 +46,14 @@ fun SecondaryLayoutScreen(
     )
 }
 
-fun createLayoutSettings(context: Context) = LayoutType.entries.filter { it != LayoutType.MAIN }.map { layoutType ->
+fun createLayoutSettings(context: Context) = listOf(
+    Setting(context, SettingsWithoutKey.LAYOUTS, R.string.cadmus_layouts, R.string.cadmus_layouts_summary) {
+        Preference(it.title, { SettingsDestination.navigateTo(SettingsDestination.Layouts) }, description = it.description) { NextScreenIcon() }
+    },
+    Setting(context, SettingsWithoutKey.DICTIONARIES, R.string.dictionary_settings_category, R.string.cadmus_dictionaries_summary) {
+        Preference(it.title, { SettingsDestination.navigateTo(SettingsDestination.Dictionaries) }, description = it.description) { NextScreenIcon() }
+    },
+) + LayoutType.entries.filter { it != LayoutType.MAIN }.map { layoutType ->
     Setting(context, Settings.PREF_LAYOUT_PREFIX + layoutType, layoutType.displayNameId) { setting ->
         val ctx = LocalContext.current
         val prefs = ctx.prefs()

@@ -22,6 +22,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.net.toUri
+import helium314.keyboard.cadmus.changingPrefs
+import helium314.keyboard.cadmus.showsDebugSettings
 import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.Links
@@ -51,7 +53,7 @@ import java.util.Locale
 fun AboutScreen(
     onClickBack: () -> Unit,
 ) {
-    val items = listOf(
+    val items = listOfNotNull(
         SettingsWithoutKey.APP,
         SettingsWithoutKey.VERSION,
         SettingsWithoutKey.LICENSE,
@@ -59,6 +61,7 @@ fun AboutScreen(
         SettingsWithoutKey.GITHUB_WIKI,
         SettingsWithoutKey.GITHUB,
         SettingsWithoutKey.SAVE_LOG,
+        if (showsDebugSettings(changingPrefs())) SettingsWithoutKey.DEBUG_SETTINGS else null,
     )
     SearchSettingsScreen(
         onClickBack = onClickBack,

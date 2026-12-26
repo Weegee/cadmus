@@ -1,112 +1,75 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.screens
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import helium314.keyboard.cadmus.BottomSpace
+import helium314.keyboard.cadmus.SettingsCard
+import helium314.keyboard.cadmus.SettingsPage
+import helium314.keyboard.cadmus.WordsTab
+import helium314.keyboard.cadmus.lastBackupText
+import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.R
-import helium314.keyboard.latin.utils.JniUtils
-import helium314.keyboard.latin.utils.SubtypeLocaleUtils.displayName
-import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.NextScreenIcon
-import helium314.keyboard.settings.SearchSettingsScreen
+import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.Theme
+import helium314.keyboard.latin.utils.displayName
+import helium314.keyboard.latin.utils.previewDark
+import helium314.keyboard.settings.SearchSettingsScreen
+import helium314.keyboard.settings.SettingsDestination
 import helium314.keyboard.settings.initPreview
 import helium314.keyboard.settings.preferences.Preference
-import helium314.keyboard.latin.utils.previewDark
 
+/** The start of the settings: one entry per task, and each says what is inside. */
 @Composable
-fun MainSettingsScreen(
-    onClickAbout: () -> Unit,
-    onClickTextCorrection: () -> Unit,
-    onClickPreferences: () -> Unit,
-    onClickToolbar: () -> Unit,
-    onClickGestureTyping: () -> Unit,
-    onClickAdvanced: () -> Unit,
-    onClickAppearance: () -> Unit,
-    onClickLanguage: () -> Unit,
-    onClickLayouts: () -> Unit,
-    onClickDictionaries: () -> Unit,
-    onClickBack: () -> Unit,
-) {
-    SearchSettingsScreen(
-        onClickBack = onClickBack,
-        title = stringResource(R.string.ime_settings),
-        settings = emptyList(),
-    ) {
-        val enabledSubtypes = SubtypeSettings.getEnabledSubtypes(true)
-        Scaffold(contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)) { innerPadding ->
-            Column(
-                Modifier.verticalScroll(rememberScrollState()).then(Modifier.padding(innerPadding))
-            ) {
-                Preference(
-                    name = stringResource(R.string.language_and_layouts_title),
-                    description = enabledSubtypes.joinToString(", ") { it.displayName() },
-                    onClick = onClickLanguage,
-                    icon = R.drawable.ic_settings_languages
-                ) { NextScreenIcon() }
-                Preference(
-                    name = stringResource(R.string.settings_screen_preferences),
-                    onClick = onClickPreferences,
-                    icon = R.drawable.ic_settings_preferences
-                ) { NextScreenIcon() }
-                Preference(
-                    name = stringResource(R.string.settings_screen_appearance),
-                    onClick = onClickAppearance,
-                    icon = R.drawable.ic_settings_appearance
-                ) { NextScreenIcon() }
-                Preference(
-                    name = stringResource(R.string.settings_screen_toolbar),
-                    onClick = onClickToolbar,
-                    icon = R.drawable.ic_settings_toolbar
-                ) { NextScreenIcon() }
-                if (JniUtils.sHaveGestureLib)
-                    Preference(
-                        name = stringResource(R.string.settings_screen_gesture),
-                        onClick = onClickGestureTyping,
-                        icon = R.drawable.ic_settings_gesture
-                    ) { NextScreenIcon() }
-                Preference(
-                    name = stringResource(R.string.settings_screen_correction),
-                    onClick = onClickTextCorrection,
-                    icon = R.drawable.ic_settings_correction
-                ) { NextScreenIcon() }
-                Preference(
-                    name = stringResource(R.string.settings_screen_secondary_layouts),
-                    onClick = onClickLayouts,
-                    icon = R.drawable.ic_settings_layout
-                ) { NextScreenIcon() }
-                Preference(
-                    name = stringResource(R.string.dictionary_settings_category),
-                    onClick = onClickDictionaries,
-                    icon = R.drawable.ic_dictionary
-                ) { NextScreenIcon() }
-                Preference(
-                    name = stringResource(R.string.settings_screen_advanced),
-                    onClick = onClickAdvanced,
-                    icon = R.drawable.ic_settings_advanced
-                ) { NextScreenIcon() }
-                Preference(
-                    name = stringResource(R.string.settings_screen_about),
-                    onClick = onClickAbout,
-                    icon = R.drawable.ic_settings_about
-                ) { NextScreenIcon() }
-            }
+fun MainSettingsScreen(onClickBack: () -> Unit) {
+    SearchSettingsScreen(onClickBack, stringResource(R.string.ime_settings), emptyList()) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+            SettingsCard(listOf(
+                { Entry(R.string.cadmus_page_languages, SubtypeSettings.getEnabledSubtypes(true).joinToString { it.displayName() },
+                    R.drawable.ic_settings_languages, SettingsDestination.Languages) },
+                { Entry(SettingsPage.WRITING) },
+                { Entry(SettingsPage.SWIPING) },
+                { Entry(SettingsPage.KEYS) },
+            ))
+            Spacer(Modifier.height(16.dp))
+            SettingsCard(listOf(
+                { Entry(SettingsPage.TOOLBAR) },
+                { Entry(SettingsPage.EMOJI) },
+                { Entry(SettingsPage.LOOK) },
+            ))
+            Spacer(Modifier.height(16.dp))
+            SettingsCard(listOf(
+                { Entry(R.string.cadmus_page_words, stringResource(R.string.cadmus_page_words_summary),
+                    R.drawable.ic_dictionary, SettingsDestination.Words + WordsTab.OWN.name) },
+                { Entry(R.string.cadmus_page_backup, lastBackupText(), R.drawable.sym_keyboard_copy_rounded, SettingsDestination.Backup) },
+                { Entry(R.string.cadmus_page_help, stringResource(R.string.version_text, BuildConfig.VERSION_NAME),
+                    R.drawable.ic_settings_about, SettingsDestination.About) },
+            ))
+            BottomSpace()
         }
     }
 }
+
+@Composable
+private fun Entry(page: SettingsPage) = Entry(page.title, stringResource(page.summary), page.icon, page.route)
+
+@Composable
+private fun Entry(@StringRes title: Int, summary: String, @DrawableRes icon: Int, destination: String) =
+    Preference(stringResource(title), { SettingsDestination.navigateTo(destination) }, description = summary, icon = icon) { NextScreenIcon() }
 
 @Preview
 @Composable
@@ -114,7 +77,7 @@ private fun PreviewScreen() {
     initPreview(LocalContext.current)
     Theme(previewDark) {
         Surface {
-            MainSettingsScreen({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
+            MainSettingsScreen { }
         }
     }
 }

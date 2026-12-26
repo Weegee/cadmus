@@ -2,17 +2,9 @@
 package helium314.keyboard.cadmus
 
 import android.content.Context
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -22,19 +14,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.utils.NextScreenIcon
-import helium314.keyboard.latin.utils.prefs
-import helium314.keyboard.settings.SearchScreen
 import helium314.keyboard.settings.Setting
 import helium314.keyboard.settings.SettingsDestination
 import helium314.keyboard.settings.dialogs.ThreeButtonAlertDialog
@@ -47,51 +33,12 @@ fun createSnippetsSetting(context: Context) =
         Preference(
             name = it.title,
             description = it.description,
-            onClick = { SettingsDestination.navigateTo(SettingsDestination.Snippets) },
+            onClick = { SettingsDestination.navigateTo(SettingsDestination.Words + WordsTab.SNIPPETS.name) },
         ) { NextScreenIcon() }
     }
 
 @Composable
-fun SnippetsScreen(onClickBack: () -> Unit) {
-    val prefs = LocalContext.current.prefs()
-    var snippets by remember { mutableStateOf(Snippets.read(prefs)) }
-    var selected: String? by rememberSaveable { mutableStateOf(null) } // shortcut, empty for a new one
-    SearchScreen(
-        onClickBack = onClickBack,
-        title = { Text(stringResource(R.string.cadmus_snippets)) },
-        filteredItems = { term -> snippets.entries.filter { it.key.contains(term, true) || it.value.contains(term, true) } },
-        itemContent = { (shortcut, text) ->
-            Column(
-                verticalArrangement = Arrangement.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { selected = shortcut }
-                    .heightIn(min = 64.dp)
-                    .padding(vertical = 8.dp, horizontal = 16.dp)
-            ) {
-                Text(shortcut, style = MaterialTheme.typography.bodyLarge)
-                Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
-        },
-        content = if (snippets.isNotEmpty()) null else ({
-            Text(stringResource(R.string.cadmus_no_snippets), Modifier.padding(16.dp), MaterialTheme.colorScheme.onSurfaceVariant)
-        })
-    )
-    selected?.let { shortcut ->
-        EditSnippetDialog(shortcut, snippets, { snippets = it; Snippets.write(prefs, it) }) { selected = null }
-    }
-    val add = stringResource(R.string.cadmus_add_snippet)
-    ExtendedFloatingActionButton(
-        onClick = { selected = "" },
-        text = { Text(add) },
-        icon = { Icon(painterResource(R.drawable.ic_plus), null) },
-        modifier = Modifier.wrapContentSize(Alignment.BottomEnd).padding(all = 12.dp).then(Modifier.safeDrawingPadding())
-    )
-}
-
-@Composable
-private fun EditSnippetDialog(
+fun EditSnippetDialog(
     oldShortcut: String, snippets: Map<String, String>, onChange: (Map<String, String>) -> Unit, onDismissRequest: () -> Unit
 ) {
     val isNew = oldShortcut.isEmpty()

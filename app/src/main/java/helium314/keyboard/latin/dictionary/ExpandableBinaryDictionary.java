@@ -64,8 +64,7 @@ abstract public class ExpandableBinaryDictionary extends Dictionary {
 
     private static final int DICTIONARY_FORMAT_VERSION = FormatSpec.VERSION4;
 
-    private static final WordProperty[] DEFAULT_WORD_PROPERTIES_FOR_SYNC =
-            new WordProperty[0] /* default */;
+    private static final int TIMEOUT_FOR_WORD_LEVELS_IN_MILLISECONDS = 5000;
 
     /** The application context. */
     public final Context mContext;
@@ -302,6 +301,29 @@ abstract public class ExpandableBinaryDictionary extends Dictionary {
                 }
             }
         });
+    }
+
+    /**
+     * All words with the level the forgetting curve gives them. Waits for the dictionary, so not for the main thread.
+     */
+    @NonNull
+    public Map<String, Integer> getWordLevels() {
+        reloadDictionaryIfRequired();
+        final AsyncResultHolder<Map<String, Integer>> result = new AsyncResultHolder<>("WordLevels");
+        asyncExecuteTaskWithLock(mLock.readLock(), () -> {
+            final Map<String, Integer> levels = new HashMap<>();
+            int token = 0;
+            do {
+                if (mBinaryDictionary == null) break;
+                final BinaryDictionary.GetNextWordPropertyResult next = mBinaryDictionary.getNextWordProperty(token);
+                final WordProperty word = next.mWordProperty;
+                if (word != null && !word.mIsBeginningOfSentence && word.mWord != null && !word.mWord.isEmpty())
+                    levels.put(word.mWord, word.mProbabilityInfo.mLevel);
+                token = next.mNextToken;
+            } while (token != 0);
+            result.set(levels);
+        });
+        return result.get(new HashMap<>(), TIMEOUT_FOR_WORD_LEVELS_IN_MILLISECONDS);
     }
 
     /**

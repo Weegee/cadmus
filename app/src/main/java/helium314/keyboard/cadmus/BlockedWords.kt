@@ -26,6 +26,12 @@ class BlockedWords(private val file: File?) {
 
     operator fun contains(word: String) = word in words
 
+    /** all of them; reads the file if needed, so not for the main thread */
+    fun all(): List<String> {
+        load()
+        return words.sorted()
+    }
+
     fun add(word: String) {
         if (words.add(word)) scope.launch { save { words.add(word) } }
     }

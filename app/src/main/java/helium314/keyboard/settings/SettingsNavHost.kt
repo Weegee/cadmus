@@ -13,26 +13,21 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import helium314.keyboard.cadmus.SnippetsScreen
-import helium314.keyboard.latin.common.LocaleUtils.constructLocale
+import helium314.keyboard.cadmus.BackupScreen
+import helium314.keyboard.cadmus.SettingsPage
+import helium314.keyboard.cadmus.SettingsPageScreen
+import helium314.keyboard.cadmus.WordsScreen
+import helium314.keyboard.cadmus.WordsTab
 import helium314.keyboard.latin.settings.SettingsSubtype.Companion.toSettingsSubtype
 import helium314.keyboard.latin.settings.getTransitionAnimationScale
 import helium314.keyboard.settings.screens.AboutScreen
-import helium314.keyboard.settings.screens.AdvancedSettingsScreen
-import helium314.keyboard.settings.screens.AppearanceScreen
 import helium314.keyboard.settings.screens.ColorsScreen
 import helium314.keyboard.settings.screens.DebugScreen
 import helium314.keyboard.settings.screens.DictionaryScreen
-import helium314.keyboard.settings.screens.GestureTypingScreen
 import helium314.keyboard.settings.screens.LanguageScreen
 import helium314.keyboard.settings.screens.MainSettingsScreen
-import helium314.keyboard.settings.screens.PersonalDictionariesScreen
-import helium314.keyboard.settings.screens.PersonalDictionaryScreen
-import helium314.keyboard.settings.screens.PreferencesScreen
 import helium314.keyboard.settings.screens.SecondaryLayoutScreen
 import helium314.keyboard.settings.screens.SubtypeScreen
-import helium314.keyboard.settings.screens.TextCorrectionScreen
-import helium314.keyboard.settings.screens.ToolbarScreen
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -65,56 +60,23 @@ fun SettingsNavHost(
         popExitTransition = { slideOutHorizontally(targetOffsetX = { +it * dir }, animationSpec = animation) }
     ) {
         composable(SettingsDestination.Settings) {
-            MainSettingsScreen(
-                onClickAbout = { navController.navigate(SettingsDestination.About) },
-                onClickTextCorrection = { navController.navigate(SettingsDestination.TextCorrection) },
-                onClickPreferences = { navController.navigate(SettingsDestination.Preferences) },
-                onClickToolbar = { navController.navigate(SettingsDestination.Toolbar) },
-                onClickGestureTyping = { navController.navigate(SettingsDestination.GestureTyping) },
-                onClickAdvanced = { navController.navigate(SettingsDestination.Advanced) },
-                onClickAppearance = { navController.navigate(SettingsDestination.Appearance) },
-                onClickLanguage = { navController.navigate(SettingsDestination.Languages) },
-                onClickLayouts = { navController.navigate(SettingsDestination.Layouts) },
-                onClickDictionaries = { navController.navigate(SettingsDestination.Dictionaries) },
-                onClickBack = ::goBack,
-            )
+            MainSettingsScreen(onClickBack = ::goBack)
+        }
+        SettingsPage.entries.forEach { page ->
+            composable(page.route) { SettingsPageScreen(page, onClickBack = ::goBack) }
+        }
+        composable(SettingsDestination.Words + "{tab}") {
+            val tab = it.arguments?.getString("tab")
+            WordsScreen(WordsTab.entries.firstOrNull { entry -> entry.name == tab } ?: WordsTab.OWN, onClickBack = ::goBack)
+        }
+        composable(SettingsDestination.Backup) {
+            BackupScreen(onClickBack = ::goBack)
         }
         composable(SettingsDestination.About) {
             AboutScreen(onClickBack = ::goBack)
         }
-        composable(SettingsDestination.TextCorrection) {
-            TextCorrectionScreen(onClickBack = ::goBack)
-        }
-        composable(SettingsDestination.Preferences) {
-            PreferencesScreen(onClickBack = ::goBack)
-        }
-        composable(SettingsDestination.Toolbar) {
-            ToolbarScreen(onClickBack = ::goBack)
-        }
-        composable(SettingsDestination.GestureTyping) {
-            GestureTypingScreen(onClickBack = ::goBack)
-        }
-        composable(SettingsDestination.Advanced) {
-            AdvancedSettingsScreen(onClickBack = ::goBack)
-        }
         composable(SettingsDestination.Debug) {
             DebugScreen(onClickBack = ::goBack)
-        }
-        composable(SettingsDestination.Appearance) {
-            AppearanceScreen(onClickBack = ::goBack)
-        }
-        composable(SettingsDestination.PersonalDictionary + "{locale}") {
-            val locale = it.arguments?.getString("locale")?.takeIf { loc -> loc.isNotBlank() }?.constructLocale()
-            PersonalDictionaryScreen(
-                onClickBack = ::goBack,
-                locale = locale
-            )
-        }
-        composable(SettingsDestination.PersonalDictionaries) {
-            PersonalDictionariesScreen(onClickBack = ::goBack)
-        }
-        composable(SettingsDestination.Snippets) {
-            SnippetsScreen(onClickBack = ::goBack)
         }
         composable(SettingsDestination.Languages) {
             LanguageScreen(onClickBack = ::goBack)
@@ -142,18 +104,11 @@ fun SettingsNavHost(
 object SettingsDestination {
     const val Settings = "settings"
     const val About = "about"
-    const val TextCorrection = "text_correction"
-    const val Preferences = "preferences"
-    const val Toolbar = "toolbar"
-    const val GestureTyping = "gesture_typing"
-    const val Advanced = "advanced"
+    const val Words = "words/"
+    const val Backup = "backup"
     const val Debug = "debug"
-    const val Appearance = "appearance"
     const val Colors = "colors/"
     const val ColorsNight = "colors_night/"
-    const val PersonalDictionaries = "personal_dictionaries"
-    const val PersonalDictionary = "personal_dictionary/"
-    const val Snippets = "snippets"
     const val Languages = "languages"
     const val Subtype = "subtype/"
     const val Layouts = "layouts"

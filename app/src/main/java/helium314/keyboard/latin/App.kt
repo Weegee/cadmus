@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-only
 package helium314.keyboard.latin
 
+import helium314.keyboard.cadmus.WeeklyBackup
 import helium314.keyboard.latin.utils.backgroundScope
 import android.app.Application
 import android.content.Context
@@ -47,6 +48,7 @@ class App : Application() {
             SupportedEmojis.load(this@App)
             ExpandableDictionaryUtils.initUpToDateDicts(this@App)
             LayoutUtilsCustom.removeMissingLayouts(this@App)
+            WeeklyBackup.schedule(this@App)
             val packageInfo = packageManager.getPackageInfo(packageName, 0)
             @Suppress("DEPRECATION")
             Log.i(
