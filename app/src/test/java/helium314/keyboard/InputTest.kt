@@ -64,6 +64,39 @@ class InputTest {
         assertEquals(KeyboardElement.ALPHABET, keyboardSwitcher.keyboard?.mId?.element)
     }
 
+    private fun tap(code: Int, eventTime: Long = 0L) {
+        touchKey(code, MotionEvent.ACTION_DOWN, eventTime)
+        touchKey(code, MotionEvent.ACTION_UP, eventTime)
+    }
+
+    private fun element() = keyboardSwitcher.keyboard?.mId?.element
+
+    @Test fun twoSpacesWriteAPeriod() {
+        tap('a'.code, 100)
+        tap(' '.code, 200)
+        tap(' '.code, 300)
+        assertEquals("a. ", ShadowInputMethodService.text)
+    }
+
+    @Test fun slidingFrom123ToACharacterReturnsToLetters() {
+        for (character in listOf('1', '\'')) {
+            touchKey(KeyCode.SYMBOL_ALPHA, MotionEvent.ACTION_DOWN)
+            assertEquals(KeyboardElement.SYMBOLS, element())
+            touchKey(character.code, MotionEvent.ACTION_MOVE)
+            touchKey(character.code, MotionEvent.ACTION_UP)
+            assertEquals(KeyboardElement.ALPHABET, element(), "after $character")
+        }
+        assertEquals("1'", ShadowInputMethodService.text)
+    }
+
+    @Test fun anApostropheUnder123ReturnsToLettersAndACommaDoesNot() {
+        tap(KeyCode.SYMBOL_ALPHA)
+        tap(','.code)
+        assertEquals(KeyboardElement.SYMBOLS, element())
+        tap('\''.code)
+        assertEquals(KeyboardElement.ALPHABET, element())
+    }
+
     @Test fun endCapsLockWithShift() {
         // keyboardSwitcher.setAlphabetShiftLockedKeyboard() isn't enough because it doesn't set the fully correct state
         touchKey(KeyCode.SHIFT, MotionEvent.ACTION_DOWN)
@@ -120,8 +153,8 @@ class InputTest {
     private fun touchKey(code: Int, action: Int, eventTime: Long = 0L) {
         val kb = keyboardSwitcher.keyboard!!
         val key = kb.getKey(code)!!
-        val x = key.x + key.height / 2
-        val y = key.y + key.width / 2
+        val x = key.x + key.width / 2
+        val y = key.y + key.height / 2
         val me = MotionEvent.obtain( // todo: there are many more parameters, also related to pointers
             0L,
             eventTime,

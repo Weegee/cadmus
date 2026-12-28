@@ -452,7 +452,10 @@ class KeyboardState(private val switchActions: SwitchActions) {
         }
 
         if (mode in Settings.getValues().mAlphaAfterSpace) {
-            if (isSpaceOrEnter(code)) {
+            // like the iPhone: an apostrophe typed on the symbols page goes straight back to the letters
+            if (code == Constants.CODE_SINGLE_QUOTE && (mode == Mode.SYMBOLS || mode == Mode.SYMBOLS_SHIFTED)) {
+                resetToAlpha(autoCapsFlags, recapitalizeMode)
+            } else if (isSpaceOrEnter(code)) {
                 if (isInSpaceToAlpha) {
                     resetToAlpha(autoCapsFlags, recapitalizeMode)
                 }

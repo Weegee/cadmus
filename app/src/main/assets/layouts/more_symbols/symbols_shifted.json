@@ -1,0 +1,33 @@
+[
+  [
+    {"label": "["},
+    {"label": "]"},
+    {"label": "{"},
+    {"label": "}"},
+    {"label": "#", "popup": {"relevant": [{"label": "№"}]}},
+    {"label": "%", "popup": {"relevant": [{"label": "‰"}, {"label": "℅"}]}},
+    {"label": "^", "popup": {"relevant": [{"label": "↑"}, {"label": "↓"}, {"label": "←"}, {"label": "→"}]}},
+    {"label": "*", "popup": {"relevant": [{"label": "†"}, {"label": "‡"}, {"label": "★"}]}},
+    {"label": "+", "popup": {"relevant": [{"label": "±"}, {"label": "⁺"}, {"label": "×"}, {"label": "÷"}, {"label": "√"}, {"label": "π"}, {"label": "Π"}, {"label": "∆"}]}},
+    {"label": "=", "popup": {"relevant": [{"label": "≠"}, {"label": "⁼"}, {"label": "≈"}, {"label": "∞"}]}}
+  ],
+  [
+    {"label": "_"},
+    {"label": "\\"},
+    {"label": "|", "popup": {"relevant": [{"label": "¦"}]}},
+    {"label": "~", "popup": {"relevant": [{"label": "`"}]}},
+    {"label": "<", "popup": {"relevant": [{"label": "≤"}, {"label": "‹"}, {"label": "«"}]}},
+    {"label": ">", "popup": {"relevant": [{"label": "≥"}, {"label": "›"}, {"label": "»"}]}},
+    {"label": "$$$1"},
+    {"label": "$$$2"},
+    {"label": "$$$3", "popup": {"relevant": [{"label": "$$$4"}]}},
+    {"label": "·", "popup": {"relevant": [{"label": "•"}, {"label": "♪"}, {"label": "♥"}, {"label": "♠"}, {"label": "♦"}, {"label": "♣"}, {"label": "°"}, {"label": "′"}, {"label": "″"}]}}
+  ],
+  [
+    {"label": ".", "width": 0.14, "popup": {"relevant": [{"label": "…"}, {"label": "°"}, {"label": "′"}, {"label": "″"}]}},
+    {"label": ",", "width": 0.14, "popup": {"relevant": [{"label": "©"}, {"label": "®"}, {"label": "™"}]}},
+    {"label": "?", "width": 0.14},
+    {"label": "!", "width": 0.14},
+    {"label": "'", "width": 0.14, "popup": {"relevant": [{"label": "`"}]}}
+  ]
+]
