@@ -49,13 +49,17 @@ object TypingRecorder {
         var code = UNKNOWN_CODE
         var endX = x
         var endY = y
-        var held = -1L
+        var held = -1L // until the finger has left
     }
+
+    /** a line for the file and the touches it holds */
+    private class Line(val touches: List<Touch>, val write: () -> Unit)
 
     private val writer = Executors.newSingleThreadExecutor()
     private val touches = ArrayDeque<Touch>()
     private var lastKeyed: Touch? = null // the latest one that typed something
     private val recent = ArrayDeque<Touch>() // unlike touches, kept when a word is finished
+    private val waiting = ArrayDeque<Line>() // in the order they were made
     private var resumedWord: String? = null
     private var lastLayout = ""
     internal var maxBytes = MAX_BYTES // smaller in tests
@@ -78,14 +82,19 @@ object TypingRecorder {
 
     /** another text field: nothing from the one before may end up in the next word */
     fun onNewField() {
+        writeWaiting(all = true)
         touches.clear()
         recent.clear()
         resumedWord = null
     }
 
-    fun onTouchDown(pointer: Int, event: MotionEvent, index: Int) = onTouchDown(pointer, event.getX(index).toInt(), event.getY(index).toInt(),
-        event.eventTime, listOf(event.getTouchMajor(index).toInt(), event.getTouchMinor(index).toInt(),
-            Math.toDegrees(event.getOrientation(index).toDouble()).toInt(), (event.getPressure(index) * 1000).toInt()))
+    fun onTouchDown(pointer: Int, event: MotionEvent, index: Int) {
+        // the first finger down: whatever was still on the keyboard is gone, seen leaving or not
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) writeWaiting(all = true)
+        onTouchDown(pointer, event.getX(index).toInt(), event.getY(index).toInt(), event.eventTime,
+            listOf(event.getTouchMajor(index).toInt(), event.getTouchMinor(index).toInt(),
+                Math.toDegrees(event.getOrientation(index).toDouble()).toInt(), (event.getPressure(index) * 1000).toInt()))
+    }
 
     fun onTouchDown(pointer: Int, x: Int, y: Int, time: Long, contact: List<Int>) {
         if (!isAllowed(Settings.getValues())) return recent.clear()
@@ -101,6 +110,7 @@ object TypingRecorder {
         touch.endX = x
         touch.endY = y
         touch.held = time - touch.time
+        writeWaiting()
     }
 
     /** the key a touch turned out to be */
@@ -148,7 +158,7 @@ object TypingRecorder {
         val switcher = KeyboardSwitcher.getInstance()
         val keyboard = switcher.keyboard ?: return
         val context = switcher.mainKeyboardView?.context ?: return
-        write(context, JSONObject().put("m", toJson(listOfNotNull(before, mark))), keyboard)
+        write(context, JSONObject(), keyboard, "m", listOfNotNull(before, mark))
     }
 
     /** the cursor went back into a finished word, so what follows is a correction of it */
@@ -175,12 +185,11 @@ object TypingRecorder {
         val keyboard = KeyboardSwitcher.getInstance().keyboard ?: return
         val line = JSONObject().put("t", typed).put("c", chosen).put("k", commitType).put("l", locale)
         if (original != null) line.put("o", original)
-        if (typedWith != null) line.put("p", typedWith)
         if (isSwipe) line.put("s", path(pointers))
         if (previousWord != null && isPlainWord(previousWord.toString())) line.put("b", previousWord.toString())
         val best = candidates.filter { isPlainWord(it.first) }.distinctBy { it.first }.take(MAX_CANDIDATES)
         if (best.isNotEmpty()) line.put("a", JSONArray(best.map { JSONArray(listOf(it.first, it.second)) }))
-        write(context, line, keyboard)
+        write(context, line, keyboard, "p", typedWith)
     }
 
     /** the word made of a swipe was wrong: the user deleted it at once */
@@ -188,14 +197,17 @@ object TypingRecorder {
         takeFinished(isDeleted = true)
         if (!isAllowed(settings) || !isPlainWord(word)) return
         val keyboard = KeyboardSwitcher.getInstance().keyboard ?: return
-        write(context, JSONObject().put("n", word).put("s", path(pointers)).toString(), layout(keyboard))
+        val line = JSONObject().put("n", word).put("s", path(pointers)).toString()
+        val layout = layout(keyboard)
+        writeInOrder { write(context, line, layout) }
     }
 
     /** the user took an automatic correction back */
     fun onReverted(context: Context, settings: SettingsValues, typed: String, committed: String) {
         takeFinished(isDeleted = true)
         if (!isAllowed(settings) || !isPlainWord(typed) || !isPlainWord(committed)) return
-        write(context, JSONObject().put("r", typed).put("c", committed).toString(), null)
+        val line = JSONObject().put("r", typed).put("c", committed).toString()
+        writeInOrder { write(context, line, null) }
     }
 
     /**
@@ -204,14 +216,14 @@ object TypingRecorder {
      * Each one: code, x, y, x and y where the finger left, ms since the touch before, ms held,
      * long and short side of the finger, its angle and pressure
      */
-    private fun touchesOf(finished: List<Touch>, typed: String): JSONArray? {
+    private fun touchesOf(finished: List<Touch>, typed: String): List<Touch>? {
         val last = finished.lastOrNull()?.code ?: return null
         val isEnded = last > 0 && !isPartOfWord(last) // by the separator this very touch typed
         val end = if (isEnded) finished.size - 1 else finished.size
         var start = end
         while (start > 0 && (finished[start - 1].code <= 0 || isPartOfWord(finished[start - 1].code))) start--
         if (!explains(finished.subList(start, end), typed)) return null
-        return toJson(finished.subList(start, if (last == ' '.code) end + 1 else end))
+        return finished.subList(start, if (last == ' '.code) end + 1 else end)
     }
 
     private fun isPartOfWord(code: Int) = Character.isLetterOrDigit(code) || code == '\''.code || code == '-'.code
@@ -253,11 +265,30 @@ object TypingRecorder {
 
     fun today(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
 
-    private fun write(context: Context, line: JSONObject, keyboard: Keyboard) {
+    /**
+     * The keyboard lets go of the space bar itself when the next finger leaves first, so a word can be finished
+     * while one of its fingers is still down. Its line waits for that finger, and later lines wait behind it.
+     */
+    private fun writeInOrder(touches: List<Touch> = emptyList(), write: () -> Unit) {
+        waiting.addLast(Line(touches, write))
+        writeWaiting()
+    }
+
+    /** With [all] also the lines whose fingers were never seen to leave. */
+    private fun writeWaiting(all: Boolean = false) {
+        while (waiting.isNotEmpty() && (all || waiting.first().touches.none { it.held < 0 })) waiting.removeFirst().write()
+    }
+
+    /** [touches] go into [line] as [field], with where and when their fingers left */
+    private fun write(context: Context, line: JSONObject, keyboard: Keyboard, field: String, touches: List<Touch>?) {
         // digits come from the symbol view, whose keys sit elsewhere
         val isLetters = keyboard.mId.element.isAlphabet
         if (!isLetters) line.put("view", keyboard.mId.element.name)
-        write(context, line.toString(), if (isLetters) layout(keyboard) else null)
+        val layout = if (isLetters) layout(keyboard) else null
+        writeInOrder(touches.orEmpty()) {
+            if (touches != null) line.put(field, toJson(touches))
+            write(context, line.toString(), layout)
+        }
     }
 
     private fun write(context: Context, line: String, layout: String?) {
@@ -320,6 +351,7 @@ object TypingRecorder {
     }
 
     fun delete(context: Context) {
+        waiting.clear()
         writer.submit { file(context).delete(); lastLayout = "" }.get()
     }
 }

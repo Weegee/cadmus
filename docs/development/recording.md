@@ -17,6 +17,8 @@
 
 Never recorded: password, number, phone and date fields, incognito mode, fields that forbid learning, words with anything but letters, digits, apostrophe and hyphen. Changing field drops touches that are not part of a finished word.
 
+The keyboard lets go of the space bar itself when the next finger leaves first, so a word or mark can be finished while a finger of it is still down. Its line is then written once that finger has left, with the real end and time held. If Android takes the touch away instead, the line is written with the next first finger or text field: ms held is -1, which means unknown, and the end is where the finger landed. The usage report leaves -1 out of the time held.
+
 `p` is as before: it holds neither the period nor the comma that ended the word. A period or comma from a long press has no line, and neither has one in a field for addresses or links. An address typed in another text field leaves, per period or comma, that tap and the one key before it, never the text.
 
 ## Why these fields

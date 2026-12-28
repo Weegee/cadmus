@@ -3,6 +3,7 @@ package helium314.keyboard.cadmus
 
 import android.content.Context
 import android.text.InputType
+import android.view.MotionEvent
 import android.view.inputmethod.EditorInfo
 import androidx.core.content.edit
 import helium314.keyboard.ShadowInputMethodManager2
@@ -38,6 +39,7 @@ class TypingRecorderTest {
         ime = service
         KeyboardSwitcher.getInstance().onCreateInputView(service, false)
         KeyboardSwitcher.getInstance().reloadMainKeyboard()
+        TypingRecorder.onNewField() // the recorder outlives a test, and so do the touches it holds
         TypingRecorder.delete(ime)
         ime.prefs().edit { remove(Settings.PREF_ALWAYS_INCOGNITO_MODE) } // the settings outlive a test
     }
@@ -229,6 +231,48 @@ class TypingRecorderTest {
         val lines = lines().drop(1)
         assertEquals(listOf(0), codes(lines[0]))
         assertEquals(codesOf("ja "), codes(lines[1]))
+    }
+
+    /** the finger [pointer] leaves [ms] after the latest touch, a little beside where it landed */
+    private fun leave(pointer: Int, ms: Int) = TypingRecorder.onTouchUp(pointer, 10 * pointer + 2, 103, clock + ms)
+
+    @Test fun learnsWhenTheSpaceBarIsLeftAfterTheKeyboardLetGoOfIt() {
+        record(true)
+        tap("ja"); down(1); down(2); lift(2)
+        TypingRecorder.onKey(1, ' '.code); commit("ja")
+        TypingRecorder.onKey(2, 'd'.code); leave(1, 200)
+        val space = lines()[1].getJSONArray("p").getJSONArray(2)
+        assertEquals("[32,10,100,12,103,100,300,7,5,30,1000]", space.toString())
+    }
+
+    @Test fun learnsWhenAMarkIsLeftAfterTheKeyboardLetGoOfIt() {
+        record(true)
+        tap("ja"); down(1); down(2); lift(2)
+        TypingRecorder.onKey(1, '.'.code); commit("ja")
+        TypingRecorder.onKey(2, 'd'.code); leave(1, 200)
+        val lines = lines().drop(1)
+        assertEquals(300, lines[0].getJSONArray("m").getJSONArray(1).getInt(6))
+        assertEquals("ja", lines[1].getString("t")) // still after the mark that ended it
+    }
+
+    @Test fun writesTheWordThoughTheFingerIsNeverSeenToLeave() {
+        record(true)
+        tap("ja"); down(1); TypingRecorder.onKey(1, ' '.code); commit("ja")
+        TypingRecorder.onNewField()
+        assertEquals(-1, lines()[1].getJSONArray("p").getJSONArray(2).getInt(6))
+        down(1); TypingRecorder.onKey(1, ' '.code); commit("nun")
+        val event = MotionEvent.obtain(clock, clock, MotionEvent.ACTION_DOWN, 1f, 1f, 0) // no finger was on the keyboard
+        TypingRecorder.onTouchDown(0, event, 0)
+        event.recycle()
+        assertEquals("nun", lines().last().getString("t"))
+    }
+
+    @Test fun deletingTheRecordAlsoDropsTheWordStillWaiting() {
+        record(true)
+        tap("ja"); down(1); TypingRecorder.onKey(1, ' '.code); commit("ja")
+        TypingRecorder.delete(ime)
+        lift(1); TypingRecorder.onNewField()
+        assertEquals(0, lines().size)
     }
 
     @Test fun recordsWhatAFinishedWordWasChangedTo() {
