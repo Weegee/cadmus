@@ -108,7 +108,7 @@ object TypingRecorder {
     fun onTouchUp(pointer: Int, x: Int, y: Int, time: Long) {
         val touch = recent.lastOrNull { it.pointer == pointer } ?: touches.lastOrNull { it.pointer == pointer }
             // a finger held through several other taps: its word is finished, only the waiting line knows it
-            ?: waiting.flatMap { it.touches }.lastOrNull { it.pointer == pointer } ?: return
+            ?: waiting.flatMap { it.touches }.lastOrNull { it.pointer == pointer && it.held < 0 } ?: return
         touch.endX = x
         touch.endY = y
         touch.held = time - touch.time

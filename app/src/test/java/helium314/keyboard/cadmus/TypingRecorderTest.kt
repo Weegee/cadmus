@@ -254,6 +254,19 @@ class TypingRecorderTest {
         assertEquals("[32,10,100,12,103,100,600,7,5,30,1000]", space.toString())
     }
 
+    @Test fun givesTheLiftOfAHeldMarkNotToAnEarlierLetterOfTheSameFinger() {
+        record(true)
+        tap("ja"); down(0); down(1); lift(1)
+        TypingRecorder.onKey(0, '.'.code); commit("ja") // the period waits, and the word behind it
+        TypingRecorder.onKey(1, 'd'.code)
+        repeat(3) { down(1); lift(1) }
+        leave(0, 200)
+        val lines = lines().drop(1)
+        assertEquals(600, lines[0].getJSONArray("m").getJSONArray(1).getInt(6))
+        val letter = lines[1].getJSONArray("p").getJSONArray(1)
+        assertEquals("[97,10,101,11,103,100,60,7,5,30,1000]", letter.toString())
+    }
+
     @Test fun learnsWhenAMarkIsLeftAfterTheKeyboardLetGoOfIt() {
         record(true)
         tap("ja"); down(1); down(2); lift(2)
