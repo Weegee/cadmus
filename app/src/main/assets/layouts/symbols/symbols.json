@@ -12,7 +12,7 @@
     {"label": "}"}
   ],
   [
-    {"label": "-", "popup": {"relevant": [{"label": "_"}, {"label": "–"}, {"label": "—"}, {"label": "⁻"}, {"label": "·"}]}},
+    {"label": "-", "popup": {"relevant": [{"label": "_"}, {"label": "–"}, {"label": "—"}, {"label": "−"}, {"label": "⁻"}, {"label": "·"}]}},
     {"label": "/", "popup": {"relevant": [{"label": "÷"}, {"label": "⁄"}]}},
     {"label": ":"},
     {"label": ";"},

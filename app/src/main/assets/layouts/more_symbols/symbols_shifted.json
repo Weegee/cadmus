@@ -8,7 +8,7 @@
     {"label": "%", "popup": {"relevant": [{"label": "‰"}, {"label": "℅"}]}},
     {"label": "^", "popup": {"relevant": [{"label": "↑"}, {"label": "↓"}, {"label": "←"}, {"label": "→"}]}},
     {"label": "*", "popup": {"relevant": [{"label": "†"}, {"label": "‡"}, {"label": "★"}]}},
-    {"label": "+", "popup": {"relevant": [{"label": "±"}, {"label": "⁺"}, {"label": "×"}, {"label": "÷"}, {"label": "√"}, {"label": "π"}, {"label": "Π"}, {"label": "∆"}]}},
+    {"label": "+", "popup": {"relevant": [{"label": "−"}, {"label": "±"}, {"label": "⁺"}, {"label": "×"}, {"label": "÷"}, {"label": "√"}, {"label": "π"}, {"label": "Π"}, {"label": "∆"}]}},
     {"label": "=", "popup": {"relevant": [{"label": "≠"}, {"label": "⁼"}, {"label": "≈"}, {"label": "∞"}]}}
   ],
   [
