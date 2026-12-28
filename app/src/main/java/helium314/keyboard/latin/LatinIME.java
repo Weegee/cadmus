@@ -32,6 +32,7 @@ import helium314.keyboard.accessibility.AccessibilityUtils;
 import helium314.keyboard.cadmus.KeepToolbarOpen;
 import helium314.keyboard.cadmus.SelectionMode;
 import helium314.keyboard.cadmus.CadmusLog;
+import helium314.keyboard.cadmus.SlipLearning;
 import helium314.keyboard.cadmus.TouchLearning;
 import helium314.keyboard.cadmus.TypingRecorder;
 import helium314.keyboard.compat.IsLockedCompatKt;
@@ -493,6 +494,7 @@ public class LatinIME extends InputMethodService implements
         mDisplayContext = KtxKt.getDisplayContext(this);
         KeyboardSwitcher.init(this);
         TouchLearning.INSTANCE.init(this);
+        SlipLearning.INSTANCE.init(this);
         super.onCreate();
 
         loadSettings();

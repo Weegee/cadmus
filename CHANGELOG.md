@@ -2,12 +2,18 @@
 
 ## Unreleased
 
+- New under Writing, both off from the start: "Learn where I tap" moves the touch areas, "Learn from my slips" weighs confused letters in the correction and stops what you keep taking back. Numbers only, no words.
+- The 123 and #+= pages are arranged as on the iPhone and lost the number pad key; mail and web address fields show keys such as @ or .com. Clipboard and settings: hold the emoji key.
 - The bottom row is the iPhone's (123, emoji, space, enter), and the 123 and #+= pages are arranged as on the iPhone. Mail and web address fields show keys such as @ or .com.
 - Clipboard and settings are on the emoji key: hold it. The floating and the split keyboard are gone.
 - Brackets and quotes close by themselves (switch it off under Writing). Caps lock ends once a message is sent. An emoji from the suggestions goes next to the word.
 - The toolbar stays open while you use arrows, undo and redo, switched-on keys are coloured, and closing the number pad or D-pad returns to the letters.
-- New under Writing: "Learn where I tap" moves the touch areas of the keys to where your taps land. Off from the start; "Reset what was learned" puts them back. It keeps numbers per key, no words.
 - Cut without a selection takes the whole text, Copy ends the selection, and words in all capitals keep ß as ẞ.
+- A copied one-time code or card number shows as asterisks in the suggestion. The settings search asks for the language of the settings.
+- Fewer wrong letters: higher keys in landscape (a height you set stays), edge touches hit a key, and in portrait the letters react a little further left.
+- New: a debug log, on from the start, records speed and faults, never what you type. It is under Help and about.
+- New: `tools/replay` compares your recorded typing in Cadmus and HeliBoard 4.2, `tools/usage-report` turns it into numbers without words.
+- Fixed: the typing record no longer loses touches when fingers overlap or you swipe the next word, keeps period and comma, and knows how long the space bar was held.
 - A copied one-time code or card number shows as asterisks in the suggestion. The settings have a field to try the keyboard in, and their search field uses your language.
 - Fewer wrong letters: higher keys in landscape, touches at the edge hit a key, and letters in portrait react a little further left.
 - New: a debug log that records speed and faults, never what you type (Help and about), and tools to compare your recorded typing without showing words.

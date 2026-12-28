@@ -22,10 +22,15 @@ internal class ReplayEngine(private val context: Context) {
     private val facilitator = DictionaryFacilitatorImpl()
     private val suggest = Suggest(facilitator)
     // region learning: replay.py leaves this out for a version that cannot learn
-    private val learns = System.getenv("CADMUS_REPLAY_LEARN") == "1"
+    private val learning = System.getenv("CADMUS_REPLAY_LEARN").orEmpty()
+    private val learns = learning == "taps" || learning == "all"
+    private val learnsSlips = learning == "slips" || learning == "all"
 
     init {
-        context.prefs().edit { putBoolean(TouchLearning.PREF, learns) }
+        context.prefs().edit {
+            putBoolean(TouchLearning.PREF, learns)
+            putBoolean(SlipLearning.PREF, learnsSlips)
+        }
     }
 
     /** learns where the fingers land from [words] as typed on the keyboard shown, each with the word that stayed */
@@ -35,6 +40,13 @@ internal class ReplayEngine(private val context: Context) {
         // the sweet spots of the correction are set when a keyboard is built
         KeyboardLayoutSet.onKeyboardThemeChanged()
         switcher.reloadMainKeyboard()
+    }
+
+    /** learns the slips from [words] as typed: touches, the letters they gave and the word that stayed */
+    fun learnSlips(switcher: KeyboardSwitcher, words: List<Triple<List<IntArray>, String, String>>) {
+        if (!learnsSlips) return
+        for ((taps, typed, word) in words) SlipLearning.onWord(switcher.keyboard!!, taps, typed, word)
+        SlipLearning.confirmPending()
     }
     // endregion
 

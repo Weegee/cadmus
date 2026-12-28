@@ -165,10 +165,12 @@
     <string name="cadmus_slogan">Learns how you type. Nothing leaves your phone.</string>
     <string name="cadmus_learn_touches">Learn where I tap</string>
     <string name="cadmus_learn_touches_summary">Moves the touch areas to where you tap. Keeps numbers only, no words. Not in password fields or incognito.</string>
+    <string name="cadmus_learn_slips">Learn from my slips</string>
+    <string name="cadmus_learn_slips_summary">Weighs the letters you often confuse, and leaves alone what you keep taking back. Keeps numbers per letter pair, no words. Not in password fields or incognito.</string>
     <string name="cadmus_reset_learned">Reset what was learned</string>
-    <string name="cadmus_reset_learned_question">The touch areas go back to where they are without learning.</string>
+    <string name="cadmus_reset_learned_question">What was learned about your taps and slips is deleted.</string>
     <string name="cadmus_reset">Reset</string>
-    <string name="cadmus_learned_reset">Learned touch areas reset</string>
+    <string name="cadmus_learned_reset">Learned data reset</string>
     <string name="cadmus_learned_legend">The crosses mark where the middle of each touch area has moved.</string>
     <!-- label of the text field at the top of the settings -->
     <string name="cadmus_try_keyboard">Try the keyboard here</string>

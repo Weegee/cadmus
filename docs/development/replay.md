@@ -28,7 +28,7 @@ A stage stays only if word errors fall, the share of false corrections does not 
 | Delete presses per 100 characters | the recorded ones, plus those to fix each wrong result right after the space bar; a calculation, not measured typing |
 | Time per key | time of one call for suggestions on this computer, median and 95 percent |
 
-Per language the older 70 % of the words are kept for stages that learn, see `--learn` ([touch learning](touch-learning.md)); the newer 30 % are replayed. Each touch is turned into key widths and heights with the recorded layout, so that old records hold on a new layout. The version under test then finds the key at that spot with its own code.
+Per language the older 70 % of the words are kept for stages that learn, see `--learn` ([touch learning](touch-learning.md), [slip learning](slip-learning.md)); the newer 30 % are replayed. Each touch is turned into key widths and heights with the recorded layout, so that old records hold on a new layout. The version under test then finds the key at that spot with its own code.
 
 ## Limits
 

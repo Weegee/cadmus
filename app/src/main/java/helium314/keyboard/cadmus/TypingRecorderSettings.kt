@@ -41,6 +41,9 @@ fun createTypingRecorderSettings(context: Context) = listOf(
     Setting(context, TouchLearning.PREF, R.string.cadmus_learn_touches, R.string.cadmus_learn_touches_summary) {
         SwitchPreference(it, TouchLearning.DEFAULT) { KeyboardLayoutSet.onKeyboardThemeChanged() }
     },
+    Setting(context, SlipLearning.PREF, R.string.cadmus_learn_slips, R.string.cadmus_learn_slips_summary) {
+        SwitchPreference(it, SlipLearning.DEFAULT)
+    },
     Setting(context, RESET_LEARNED, R.string.cadmus_reset_learned) { setting ->
         val ctx = LocalContext.current
         var ask by remember { mutableStateOf(false) }
@@ -50,6 +53,8 @@ fun createTypingRecorderSettings(context: Context) = listOf(
             onConfirmed = {
                 TouchLearning.ensure(ctx)
                 TouchLearning.reset()
+                SlipLearning.ensure(ctx)
+                SlipLearning.reset()
                 KeyboardLayoutSet.onKeyboardThemeChanged()
                 Toast.makeText(ctx, R.string.cadmus_learned_reset, Toast.LENGTH_SHORT).show()
             },

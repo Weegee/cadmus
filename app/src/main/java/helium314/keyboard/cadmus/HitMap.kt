@@ -109,7 +109,7 @@ class HitMap(val width: Int, val height: Int, val keys: Map<Int, Rect>, val taps
             return taps
         }
 
-        private fun areNeighbors(a: Rect, b: Rect): Boolean {
+        internal fun areNeighbors(a: Rect, b: Rect): Boolean {
             val space = minOf(a.width(), b.width()) / 2
             return a.left - space < b.right && b.left - space < a.right && a.top - space < b.bottom && b.top - space < a.bottom
         }

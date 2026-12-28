@@ -165,10 +165,12 @@
     <string name="cadmus_slogan">Lernt, wie du tippst. Nichts verlässt dein Telefon.</string>
     <string name="cadmus_learn_touches">Lernen, wo ich tippe</string>
     <string name="cadmus_learn_touches_summary">Rückt die Trefferflächen dorthin, wo du tippst. Speichert nur Zahlen, keine Wörter. Nicht in Passwortfeldern oder inkognito.</string>
+    <string name="cadmus_learn_slips">Aus Vertippern lernen</string>
+    <string name="cadmus_learn_slips_summary">Berücksichtigt oft verwechselte Buchstaben und lässt stehen, was du immer wieder zurücknimmst. Speichert nur Zahlen je Buchstabenpaar, keine Wörter. Nicht in Passwortfeldern oder inkognito.</string>
     <string name="cadmus_reset_learned">Gelerntes zurücksetzen</string>
-    <string name="cadmus_reset_learned_question">Die Trefferflächen liegen danach wieder wie ohne Lernen.</string>
+    <string name="cadmus_reset_learned_question">Alles, was über deine Anschläge und Vertipper gelernt wurde, wird gelöscht.</string>
     <string name="cadmus_reset">Zurücksetzen</string>
-    <string name="cadmus_learned_reset">Gelernte Trefferflächen zurückgesetzt</string>
+    <string name="cadmus_learned_reset">Gelerntes zurückgesetzt</string>
     <string name="cadmus_learned_legend">Die Kreuze zeigen, wohin die Mitte jeder Trefferfläche gerückt ist.</string>
     <string name="cadmus_try_keyboard">Hier die Tastatur ausprobieren</string>
     <string name="cadmus_auto_close">Klammern und Anführungszeichen selbst schließen</string>

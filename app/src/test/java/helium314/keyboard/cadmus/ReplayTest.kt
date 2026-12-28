@@ -11,6 +11,7 @@ import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.KeyDetector
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.KeyboardSwitcher
+import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.DictionaryFacilitator
 import helium314.keyboard.latin.InputAttributes
 import helium314.keyboard.latin.LatinIME
@@ -72,7 +73,7 @@ class ReplayTest {
             packageName = ime.packageName
         }
         ReflectionHelpers.setField(ime, "mInputEditorInfo", field)
-        // the older words ("train") are only for learning where the fingers land
+        // the older words ("train") are only for the stages that learn
         val (older, cases) = File(dir, "cases.tsv").readLines().map { Case(it.split('\t')) }.partition { it.split == "train" }
         val results = StringBuilder()
         val times = StringBuilder()
@@ -88,6 +89,8 @@ class ReplayTest {
                 .waitForLoadingMainDictionaries(60, TimeUnit.SECONDS)
             engine.load(locale)
             engine.learn(switcher, older.filter { it.locale == tag }.map { taps(switcher.keyboard!!, it) to it.target })
+            engine.learnSlips(switcher, older.filter { it.locale == tag }
+                .map { Triple(taps(switcher.keyboard!!, it), typedOf(it), it.target) })
             shadowOf(Looper.getMainLooper()).idle()
             val keyboard = switcher.keyboard!!
             val detector = KeyDetector().apply { setKeyboard(keyboard, 0f, 0f) }
@@ -122,6 +125,18 @@ class ReplayTest {
     /** a version that learns has this in its [ReplayEngine], which then comes first */
     @Suppress("UNUSED_PARAMETER", "EXTENSION_SHADOWED_BY_MEMBER")
     private fun ReplayEngine.learn(switcher: KeyboardSwitcher, words: List<Pair<List<IntArray>, String>>) {}
+
+    @Suppress("UNUSED_PARAMETER", "EXTENSION_SHADOWED_BY_MEMBER")
+    private fun ReplayEngine.learnSlips(switcher: KeyboardSwitcher, words: List<Triple<List<IntArray>, String, String>>) {}
+
+    /** the letters the touches of a word gave, before any correction */
+    private fun typedOf(word: Case) = StringBuilder().apply {
+        for (touch in word.touches) {
+            val code = touch[0].toInt()
+            if (code == KeyCode.DELETE) { if (isNotEmpty()) deleteCharAt(length - 1) }
+            else if (code > ' '.code) appendCodePoint(code)
+        }
+    }.toString()
 
     /** the message of an error may hold the word, which must not reach a log: only its kind and place do */
     private fun <T> quietly(word: Case, block: () -> T): T = try {

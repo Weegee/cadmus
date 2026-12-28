@@ -69,6 +69,7 @@ object Backup {
         "dicts/.*/.*user\\.dict" to Part.SETTINGS,
         "UserHistoryDictionary.*/UserHistoryDictionary.*\\.(body|header)" to Part.LEARNED_WORDS,
         Regex.escape(TouchLearning.FILE) to Part.SETTINGS,
+        Regex.escape(SlipLearning.FILE) to Part.SETTINGS,
         "custom_background_image.*" to Part.SETTINGS,
         "custom_font" to Part.SETTINGS,
         "custom_emoji_font" to Part.SETTINGS,
@@ -148,6 +149,7 @@ object Backup {
             unpack(input, new)
             replace(context, parts, new, old)
             TouchLearning.init(context)
+            SlipLearning.init(context)
         } finally {
             new.deleteRecursively()
             old.deleteRecursively()

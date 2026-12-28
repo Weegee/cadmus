@@ -134,6 +134,7 @@ private fun writingSections(prefs: SharedPreferences): List<SettingsSection> {
             EXPORT_TYPING,
             DELETE_TYPING,
             TouchLearning.PREF,
+            SlipLearning.PREF,
             RESET_LEARNED,
         )),
     )
