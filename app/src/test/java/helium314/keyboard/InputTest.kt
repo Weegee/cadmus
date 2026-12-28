@@ -8,6 +8,7 @@ import android.view.inputmethod.EditorInfo
 import android.content.ClipboardManager
 import android.content.ClipData
 import helium314.keyboard.latin.common.Constants
+import helium314.keyboard.event.Event
 import kotlin.test.assertFalse
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.settings.Settings
@@ -139,6 +140,17 @@ class InputTest {
         keyboardSwitcher.onTextSent(0, null)
         assertEquals(KeyboardElement.ALPHABET, element())
     }
+
+    @Test fun closingTheNumberPadReturnsToLetters() {
+        tap(KeyCode.SYMBOL_ALPHA)
+        toolbarKey(KeyCode.NUMPAD)
+        assertEquals(KeyboardElement.NUMPAD, element())
+        toolbarKey(KeyCode.NUMPAD)
+        assertEquals(KeyboardElement.ALPHABET, element())
+    }
+
+    private fun toolbarKey(code: Int) =
+        keyboardSwitcher.onEvent(Event.createSoftwareKeypressEvent(code, 0, 0, 0, false), 0, null)
 
     /** @return the text after moving up from a key by this share of a row */
     private fun moveUp(code: Int, rows: Float, time: Long, textBefore: String = ""): String {

@@ -187,7 +187,9 @@ class KeyboardState(private val switchActions: SwitchActions) {
         if (DebugFlags.DEBUG_ENABLED) {
             Log.d(TAG, "toggleLayout(layout=$layout, autoCapsFlags=${CapsModeUtils.flagsToString(autoCapsFlags)}, recapitalizeMode=$recapitalizeMode)")
         }
-        if (mode == layout.mode()) {
+        if (mode == layout.mode() && closesToAlpha(layout)) {
+            resetToAlpha(autoCapsFlags, recapitalizeMode)
+        } else if (mode == layout.mode()) {
             loadPreviousLayout(autoCapsFlags, recapitalizeMode)
         } else {
             setLayout(layout)
@@ -453,6 +455,9 @@ class KeyboardState(private val switchActions: SwitchActions) {
             shiftMode = ShiftMode.UNSHIFT
         }
     }
+
+    // closing the number pad or the D-pad goes back to the letters, not to the page before (HeliBoard #2693)
+    private fun closesToAlpha(layout: Utility) = layout == Utility.NUMPAD || layout == Utility.DPAD
 
     fun onEvent(event: Event, autoCapsFlags: Int, recapitalizeMode: RecapitalizeMode?) {
         val code = if (event.isFunctionalKeyEvent) event.keyCode else event.codePoint
