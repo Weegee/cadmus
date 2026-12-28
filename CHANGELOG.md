@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A command in `tools/replay` plays your recorded typing through Cadmus and through HeliBoard 4.2 on a computer and compares word errors, false corrections and time per key.
 - The typing record, if you turn it on, now also keeps where you tap period and comma, and your own report shows it.
 - A script in `tools/usage-report` turns your own typing records into numbers, in German or English, without writing out a single word.
 - Fixed: your typing record no longer loses the touches of two words when the next finger lands before the space bar is let go.

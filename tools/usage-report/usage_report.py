@@ -168,6 +168,7 @@ class Word:
     def __init__(self, line, layout, language):
         self.layout, self.language = layout, language
         self.typed = line.get("t", "")
+        self.before = line.get("b") or ""  # the word before this one
         self.final = line.get("c", "")
         self.kind = line.get("k", 0)
         self.touches = line.get("p")

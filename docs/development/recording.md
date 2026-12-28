@@ -34,3 +34,5 @@ python3 tools/usage-report/usage_report.py
 ```
 
 Tests, with invented data only: `python3 -m unittest discover -s tools/usage-report`. Never put recordings or reports into the repository.
+
+To see how a change of the keyboard would have done on the same touches, see [replay.md](replay.md).
