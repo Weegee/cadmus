@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A one-time code or card number just copied shows as asterisks next to the suggestions. A tap still pastes it.
 - Cut without a selection takes the whole text, as Copy does.
 - The floating and the split keyboard are gone, with their settings, their toolbar keys and the floating entry in the long press of a key.
 - The bottom row is the iPhone's now: 123, emoji, space, enter. The comma and period keys are gone; type the space bar twice for a period (on from the start), or find both under 123. Shift and delete look narrower.

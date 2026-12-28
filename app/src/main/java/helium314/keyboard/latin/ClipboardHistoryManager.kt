@@ -20,6 +20,7 @@ import androidx.core.content.edit
 import androidx.core.view.inputmethod.InputContentInfoCompat
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
+import helium314.keyboard.cadmus.isCodeOrCardNumber
 import helium314.keyboard.cadmus.ClipParts
 import helium314.keyboard.cadmus.CleanLinks
 import helium314.keyboard.keyboard.KeyboardTypeface
@@ -272,7 +273,7 @@ class ClipboardHistoryManager(
             if (InputTypeUtils.isNumberInputType(inputType) && !content.isValidNumber()) return null
             val shortenedContent = content.take(200) // for display only
             KeyboardTypeface.applyToTextView(textView)
-            textView.text = (if (isClipSensitive(inputType)) "*".repeat(shortenedContent.length) else shortenedContent)
+            textView.text = (if (isClipSensitive(inputType) || isCodeOrCardNumber(content)) "*".repeat(shortenedContent.length) else shortenedContent)
         }
         val onClickListener = View.OnClickListener {
             dontShowCurrentSuggestion = true
