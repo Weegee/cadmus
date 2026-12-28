@@ -19,7 +19,7 @@ def word(typed, final=None, touches=None, language="de", **more):
 
 
 def numbers(**change):
-    values = {"words": 100, "wrong": 10, "false": 2, "p50": 1.0, "p50_low": 0.9, "p50_high": 1.1,
+    values = {"words": 100, "correct": 80, "wrong": 10, "false": 2, "runs": 3, "p50": 1.0, "p50_low": 0.9, "p50_high": 1.1,
               "p95": 2.0, "p95_low": 1.9, "p95_high": 2.1}
     return {"de": dict(values, **change)}
 
@@ -58,6 +58,7 @@ class Numbers(unittest.TestCase):
         self.assertEqual((found["words"], found["correct"], found["wrong"], found["false"]), (2, 1, 1, 1))
         self.assertEqual((found["p50"], found["p95"]), (1.0, 3.0))
         self.assertEqual(found["delete"], 50.0)  # 3 presses for "ba" in 6 characters with spaces
+        self.assertEqual(found["runs"], 1)
 
     def test_missing_result_is_an_error(self):
         cases, _skipped = replay.cases_of([word("ab")], 1.0)
@@ -78,6 +79,19 @@ class Numbers(unittest.TestCase):
         few = numbers(words=20, wrong=9, p95=3.0, p95_low=2.9, p95_high=3.1)
         self.assertEqual(replay.verdict(few, numbers(words=20))[0], "keep")
 
+    def test_time_counts_only_from_three_replays(self):
+        for runs, state in ((1, "keep"), (2, "keep"), (3, "drop")):
+            late = numbers(runs=runs, wrong=9, p95=3.0, p95_low=2.9, p95_high=3.1)
+            self.assertEqual(replay.verdict(late, numbers(runs=runs))[0], state, runs)
+
+    def test_false_corrections_are_compared_as_a_share(self):
+        # more of them, but of far more words typed right
+        self.assertEqual(replay.verdict(numbers(wrong=9, false=3, correct=160), numbers())[0], "keep")
+        # as many, but of fewer words typed right
+        self.assertEqual(replay.verdict(numbers(wrong=9, correct=40), numbers()),
+                         ("drop", [("de", "false corrections")]))
+        self.assertEqual(replay.verdict(numbers(wrong=9, false=1, correct=40), numbers())[0], "keep")
+
 
 class Report(unittest.TestCase):
     def test_report_holds_numbers_and_no_word(self):
@@ -90,6 +104,25 @@ class Report(unittest.TestCase):
             self.assertNotIn("abab", text)
             self.assertNotIn("\033", text)
         self.assertIn("Wortfehler", text)
+        replay.set_language("en")
+
+    def test_report_shows_both_bases_of_false_corrections(self):
+        new, old = numbers(wrong=9, false=3, correct=160), numbers()
+        for side in (new, old):
+            side["de"].update(delete=1.0, same=0)
+        replay.set_language("en")
+        text = "\n".join(replay.report(new, old, {}, {}, ("Cadmus", "old"), True))
+        self.assertIn("(3/160)", text)
+        self.assertIn("(2/80)", text)
+        self.assertIn("\033[32m" + f"{'1.9 % (3/160)':>20}", text)  # fewer by share, though more by count
+
+    def test_report_says_when_the_times_are_not_judged(self):
+        for runs, said in ((1, True), (3, False)):
+            found = numbers(runs=runs, delete=1.0, same=0)
+            for language, note in (("en", "Times not judged"), ("de", "Zeiten nicht gewertet")):
+                replay.set_language(language)
+                lines = replay.report(found, found, {}, {}, ("Cadmus", "old"), False)
+                self.assertEqual(note in lines[1], said, (runs, language))
         replay.set_language("en")
 
     def test_native_build_block_is_cut(self):

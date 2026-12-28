@@ -27,6 +27,7 @@ TESTS = "app/src/test/java/helium314/keyboard/cadmus"
 JNI = "app/src/main/jni"
 SLOWER = 1.10          # a time counts as slower from 10 percent more
 ENOUGH = 30            # cases a number needs to say something
+RUNS = 3               # replays per version that a time needs to be judged
 LANGUAGES = ("de", "en")
 
 _catalog = {}
@@ -143,7 +144,7 @@ def measure(cases, results, rounds):
             delete += case["deleted"] + fix_cost(out, target)
             chars += len(target) + 1
         numbers[language] = {"words": len(words), "correct": correct, "wrong": wrong, "false": false,
-                             "delete": 100 * delete / chars, "same": same}
+                             "delete": 100 * delete / chars, "same": same, "runs": len(rounds)}
         for key, share in (("p50", 0.5), ("p95", 0.95)):
             each = [percentile(times.get(words[0]["locale"], []), share) / 1e6 for times in rounds]
             numbers[language].update({key: percentile(each, 0.5), key + "_low": min(each), key + "_high": max(each)})
@@ -155,16 +156,27 @@ def slower(new, old, key):
     return new[key] > old[key] * SLOWER and new[key + "_low"] > old[key + "_high"]
 
 
+def false_share(side):
+    """of the words typed right, those that were changed; each version has its own number typed right"""
+    return side["false"] / side["correct"] if side["correct"] else side["false"]
+
+
+def timed(side):
+    """whether its times say something: enough words, and replayed often enough to see the noise"""
+    return side["words"] >= ENOUGH and side["runs"] >= RUNS
+
+
 def verdict(new, old):
-    """("keep", []), ("same", []) or ("drop", reasons): fewer word errors, no more false corrections, not slower"""
+    """("keep", []), ("same", []) or ("drop", reasons): fewer word errors, no higher share of false corrections,
+    not slower"""
     reasons, better = [], False
     for language, n in new.items():
         o = old[language]
         if n["wrong"] > o["wrong"]:
             reasons.append((language, "word errors"))
-        if n["false"] > o["false"]:
+        if false_share(n) > false_share(o):
             reasons.append((language, "false corrections"))
-        if n["words"] >= ENOUGH and (slower(n, o, "p50") or slower(n, o, "p95")):
+        if timed(n) and (slower(n, o, "p50") or slower(n, o, "p95")):
             reasons.append((language, "slower"))
         better |= n["wrong"] < o["wrong"]
     if reasons:
@@ -181,7 +193,7 @@ def paint(text, code, colour):
 def report(new, old, older, skipped, names, colour):
     """the lines of the result: the verdict first, then one table per language, then what was left out"""
     state, reasons = verdict(new, old)
-    what = {"word errors": _("more word errors"), "false corrections": _("more false corrections"),
+    what = {"word errors": _("more word errors"), "false corrections": _("a higher share of false corrections"),
             "slower": _("slower")}
     spoken = {"de": _("German"), "en": _("English")}
     if state == "keep":
@@ -192,27 +204,34 @@ def report(new, old, older, skipped, names, colour):
         why = ", ".join(f"{spoken[language]} {what[reason]}" for language, reason in reasons)
         first = paint("✗ " + _("Cadmus fails the keep rule: {why}").format(why=why), "1;31", colour)
     lines = [first]
-    rows = [(_("Word errors"), "wrong", "words"), (_("False corrections"), "false", "correct"),
+    runs = min(n["runs"] for n in new.values())
+    if runs < RUNS:  # right below the verdict, which would else read as if the times had passed
+        lines.append("  " + paint(_("Times not judged: {count} of {needed} replays per version; use --repeat {needed}").format(
+            count=runs, needed=RUNS), "33", colour))
+    rows = [(_("Word errors"), "wrong", "words"), (_("False corrections (of typed right)"), "false", "correct"),
             (_("Delete presses per 100 characters"), "delete", None),
             (_("Time per key, median"), "p50", None), (_("Time per key, 19 of 20 below"), "p95", None)]
     for language, n in new.items():
         o = old[language]
-        lines += ["", paint(_("{language}, {count} newer words replayed ({correct} typed right); {older} older kept for learning").format(
-            language=spoken[language], count=n["words"], correct=n["correct"], older=older.get(language, 0)),
-            "1", colour), "  " + paint(f"{'':36}{names[0]:>16}{names[1]:>16}", "2", colour)]
+        lines += ["", paint(_("{language}, {count} newer words replayed; {older} older kept for learning").format(
+            language=spoken[language], count=n["words"], older=older.get(language, 0)),
+            "1", colour), "  " + paint(f"{'':36}{names[0]:>20}{names[1]:>20}", "2", colour)]
         for label, key, of in rows:
             values = []
             for side in (n, o):
                 if of:
-                    values.append(f"{usage_report.num(100 * side[key] / side[of]) if side[of] else '–'} % ({side[key]})")
+                    count = f"{side[key]}/{side[of]}" if key == "false" else side[key]
+                    values.append(f"{usage_report.num(100 * side[key] / side[of]) if side[of] else '–'} % ({count})")
                 elif key == "delete":
                     values.append(usage_report.num(side[key]))
                 else:
                     values.append(f"{usage_report.num(side[key], 2)} ms")
-            late = key.startswith("p") and n["words"] >= ENOUGH and slower(n, o, key)
-            tone = "31" if late or (not key.startswith("p") and n[key] > o[key]) else \
-                "32" if not key.startswith("p") and n[key] < o[key] else ""
-            lines.append(f"  {label:36}" + paint(f"{values[0]:>16}", tone, colour) + f"{values[1]:>16}")
+            if key.startswith("p"):
+                tone = "31" if timed(n) and slower(n, o, key) else ""
+            else:
+                ours, theirs = (false_share(n), false_share(o)) if key == "false" else (n[key], o[key])
+                tone = "31" if ours > theirs else "32" if ours < theirs else ""
+            lines.append(f"  {label:36}" + paint(f"{values[0]:>20}", tone, colour) + f"{values[1]:>20}")
         if n["words"] < ENOUGH:
             lines.append("  " + paint(_("Too few words for a statement, {count} needed").format(count=ENOUGH),
                                       "33", colour))
@@ -223,7 +242,7 @@ def report(new, old, older, skipped, names, colour):
         lines += ["", paint(_("Left out: {list}").format(list=", ".join(
             f"{count} {reason_names[reason]}" for reason, count in skipped.most_common())), "2", colour)]
     words = sum(n["words"] for n in new.values())
-    lines.append(paint(_("Lower is better. Keep rule: fewer word errors, no more false corrections, not slower."),
+    lines.append(paint(_("Lower is better. Keep rule: fewer word errors, no higher share of false corrections, not slower."),
                        "2", colour))
     lines.append(paint(_("{name} makes the same of {share} % of these words here as the phone did.").format(
         name=names[0], share=usage_report.num(100 * sum(n["same"] for n in new.values()) / words)), "2", colour))
@@ -352,7 +371,7 @@ def parse(argv):
     parser.add_argument("--against", default=HELIBOARD_42, metavar="COMMIT",
                         help=_("version to compare with; default HeliBoard 4.2"))
     parser.add_argument("-o", "--output", type=Path, metavar="FILE", help=_("also save the result as Markdown"))
-    parser.add_argument("--repeat", type=int, default=3, metavar="N", help=_("replays per version, for the times"))
+    parser.add_argument("--repeat", type=int, default=3, metavar="N", help=_("replays per version, for the times; judged from 3 (default 3)"))
     parser.add_argument("--work", type=Path, metavar="FOLDER", default=Path.home() / ".cache/cadmus-replay",
                         help=_("folder for builds; typed words are removed from it again"))
     parser.add_argument("--lang", choices=("de", "en"), help=_("language of the output"))

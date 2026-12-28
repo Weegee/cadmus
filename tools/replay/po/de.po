@@ -12,8 +12,8 @@ msgstr "Spielt dein aufgezeichnetes Tippen auf diesem Rechner durch diesen Stand
 msgid "more word errors"
 msgstr "mehr Wortfehler"
 
-msgid "more false corrections"
-msgstr "mehr falsche Korrekturen"
+msgid "a higher share of false corrections"
+msgstr "höherer Anteil falscher Korrekturen"
 
 msgid "slower"
 msgstr "langsamer"
@@ -48,8 +48,8 @@ msgstr "kein Java-Entwicklungspaket mit jni.h gefunden; JAVA_HOME setzen"
 msgid "Word errors"
 msgstr "Wortfehler"
 
-msgid "False corrections"
-msgstr "Falsche Korrekturen"
+msgid "False corrections (of typed right)"
+msgstr "Falsche Korrekturen (von richtigen)"
 
 msgid "Delete presses per 100 characters"
 msgstr "Rücktasten je 100 Zeichen"
@@ -75,8 +75,8 @@ msgstr "Stand zum Vergleich; Vorgabe HeliBoard 4.2"
 msgid "also save the result as Markdown"
 msgstr "Ergebnis zusätzlich als Markdown speichern"
 
-msgid "replays per version, for the times"
-msgstr "Durchläufe je Stand, für die Zeiten"
+msgid "replays per version, for the times; judged from 3 (default 3)"
+msgstr "Durchläufe je Stand, für die Zeiten; gewertet ab 3 (Vorgabe 3)"
 
 msgid "folder for builds; typed words are removed from it again"
 msgstr "Ordner für Zwischenstände; getippte Wörter werden wieder gelöscht"
@@ -108,8 +108,8 @@ msgstr "# Abspielen: {date}, Cadmus {new} gegen {old}"
 msgid "{count} words came back without a result"
 msgstr "{count} Wörter kamen ohne Ergebnis zurück"
 
-msgid "{language}, {count} newer words replayed ({correct} typed right); {older} older kept for learning"
-msgstr "{language}, {count} neuere Wörter abgespielt ({correct} richtig getippt); {older} ältere fürs Lernen zurückgelegt"
+msgid "{language}, {count} newer words replayed; {older} older kept for learning"
+msgstr "{language}, {count} neuere Wörter abgespielt; {older} ältere fürs Lernen zurückgelegt"
 
 msgid "Left out: {list}"
 msgstr "Ausgelassen: {list}"
@@ -147,8 +147,11 @@ msgstr "{name} macht hier aus {share} % dieser Wörter dasselbe wie das Handy."
 msgid "The target is the word that stayed, which favours the version it was typed with."
 msgstr "Ziel ist das Wort, das stehen blieb; das begünstigt den Stand, mit dem getippt wurde."
 
-msgid "Lower is better. Keep rule: fewer word errors, no more false corrections, not slower."
-msgstr "Weniger ist besser. Behalten-Regel: weniger Wortfehler, nicht mehr falsche Korrekturen, nicht langsamer."
+msgid "Lower is better. Keep rule: fewer word errors, no higher share of false corrections, not slower."
+msgstr "Weniger ist besser. Behalten-Regel: weniger Wortfehler, Anteil falscher Korrekturen nicht höher, nicht langsamer."
 
 msgid "the replay wrote an unreadable result; see {log}"
 msgstr "das Abspielen hat ein unlesbares Ergebnis geschrieben; siehe {log}"
+
+msgid "Times not judged: {count} of {needed} replays per version; use --repeat {needed}"
+msgstr "Zeiten nicht gewertet: {count} von {needed} Durchläufen je Stand; --repeat {needed} nehmen"

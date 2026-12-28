@@ -17,14 +17,14 @@ The saved file names the commit it measured: pass that to `--against` to compare
 
 ## The rule for a stage
 
-A stage stays only if word errors fall, false corrections do not rise and nothing is measurably slower, German and English apart. Slower means: at least 10 % more time per key, and every replay of the new version above every replay of the old one. With fewer than 30 words, time is not judged.
+A stage stays only if word errors fall, the share of false corrections does not rise and nothing is measurably slower, German and English apart. Slower means: at least 10 % more time per key, and every replay of the new version above every replay of the old one. With fewer than 30 words or fewer than three replays (`--repeat`), time is not judged; for too few replays the output says so below the verdict.
 
 ## What the numbers mean
 
 | Number | Meaning |
 | --- | --- |
 | Word errors | the word after the space bar is not the word that stayed on the phone (capitals ignored) |
-| False corrections | of the words typed right, those the version changed |
+| False corrections | of the words typed right, those the version changed. Each version has its own number typed right, so the shares are compared, not the counts |
 | Delete presses per 100 characters | the recorded ones, plus those to fix each wrong result right after the space bar; a calculation, not measured typing |
 | Time per key | time of one call for suggestions on this computer, median and 95 percent |
 
