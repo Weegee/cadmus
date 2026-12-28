@@ -24,6 +24,7 @@ A stage stays only if word errors fall, the share of false corrections does not 
 | Number | Meaning |
 | --- | --- |
 | Word errors | the word after the space bar is not the word that stayed on the phone (capitals ignored) |
+| Errors with the right word offered | of the word errors, those where the right word was the typed one or among the suggestions; the most a better order alone could fix |
 | False corrections | of the words typed right, those the version changed. Each version has its own number typed right, so the shares are compared, not the counts |
 | Delete presses per 100 characters | the recorded ones, plus those to fix each wrong result right after the space bar; a calculation, not measured typing |
 | Time per key | time of one call for suggestions on this computer, median and 95 percent |

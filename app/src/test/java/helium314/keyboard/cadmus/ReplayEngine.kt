@@ -24,12 +24,17 @@ internal class ReplayEngine(private val context: Context) {
         check(facilitator.hasAtLeastOneInitializedMainDictionary()) { "no dictionary for $locale" }
     }
 
+    /** every word the keyboard had on hand at the last [correction], the typed one among them */
+    var offered = emptyList<String>()
+        private set
+
     /** the word the space bar would put in place of the typed one, or null */
     fun correction(composer: WordComposer, before: NgramContext, keyboard: Keyboard): String? {
         val values = Settings.getValues()
         suggest.setAutoCorrectionThreshold(values.mAutoCorrectionThreshold)
         val words = suggest.getSuggestedWords(composer, null, before, keyboard, values.mSettingsValuesForSuggestion,
             values.mAutoCorrectEnabled, InputStyle.TYPING, 0)
+        offered = List(words.size) { words.getWord(it) }
         return if (words.willAutoCorrect) words.getWord(SuggestedWords.INDEX_OF_AUTO_CORRECTION) else null
     }
 }

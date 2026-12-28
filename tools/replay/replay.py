@@ -123,7 +123,7 @@ def percentile(values, share):
 
 
 def measure(cases, results, rounds):
-    """per language: counts from results {id: (typed, out)}, times from rounds [{locale: [nanoseconds]}]"""
+    """per language: counts from results {id: (typed, out, target was offered)}, times from rounds [{locale: [nanoseconds]}]"""
     numbers = {}
     for language in LANGUAGES:
         words = [c for c in cases if c["language"] == language and c["split"] == "test"]
@@ -132,18 +132,20 @@ def measure(cases, results, rounds):
         missing = sum(c["id"] not in results for c in words)
         if missing:
             raise ReplayError(_("{count} words came back without a result").format(count=missing))
-        correct = wrong = false = delete = chars = same = 0
+        correct = wrong = offered = false = delete = chars = same = 0
         for case in words:
-            typed, out = results[case["id"]]
+            typed, out, on_hand = results[case["id"]]
             target = case["target"].lower()
             wrong += out.lower() != target
+            offered += out.lower() != target and (on_hand or typed.lower() == target)
             same += out.lower() == case["stayed"].lower()
             if typed.lower() == target:
                 correct += 1
                 false += out.lower() != target
             delete += case["deleted"] + fix_cost(out, target)
             chars += len(target) + 1
-        numbers[language] = {"words": len(words), "correct": correct, "wrong": wrong, "false": false,
+        numbers[language] = {"words": len(words), "correct": correct, "wrong": wrong, "offered": offered,
+                             "false": false,
                              "delete": 100 * delete / chars, "same": same, "runs": len(rounds)}
         for key, share in (("p50", 0.5), ("p95", 0.95)):
             each = [percentile(times.get(words[0]["locale"], []), share) / 1e6 for times in rounds]
@@ -208,7 +210,8 @@ def report(new, old, older, skipped, names, colour):
     if runs < RUNS:  # right below the verdict, which would else read as if the times had passed
         lines.append("  " + paint(_("Times not judged: {count} of {needed} replays per version; use --repeat {needed}").format(
             count=runs, needed=RUNS), "33", colour))
-    rows = [(_("Word errors"), "wrong", "words"), (_("False corrections (of typed right)"), "false", "correct"),
+    rows = [(_("Word errors"), "wrong", "words"),
+            (_("Errors with the right word offered"), "offered", "words"), (_("False corrections (of typed right)"), "false", "correct"),
             (_("Delete presses per 100 characters"), "delete", None),
             (_("Time per key, median"), "p50", None), (_("Time per key, 19 of 20 below"), "p95", None)]
     for language, n in new.items():
@@ -309,9 +312,10 @@ def reference_tree(ref, work):
     old = (tree / "app/src/main/java/helium314/keyboard/latin/Suggest.kt").is_file()
     (tree / TESTS).mkdir(parents=True, exist_ok=True)
     shutil.copy(REPO / TESTS / "ReplayTest.kt", tree / TESTS)
-    # a commit that has the replay brings the adapter that fits its own code
-    if subprocess.run(["git", "-C", str(REPO), "cat-file", "-e", f"{commit}:{TESTS}/ReplayEngine.kt"],
-                      capture_output=True).returncode:
+    # a commit that has the replay brings the adapter that fits its own code, unless it predates what the test asks for
+    own = subprocess.run(["git", "-C", str(REPO), "show", f"{commit}:{TESTS}/ReplayEngine.kt"],
+                         capture_output=True, text=True)
+    if own.returncode or "var offered" not in own.stdout:
         shutil.copy(HERE / "ReplayEngine-4.2.kt" if old else REPO / TESTS / "ReplayEngine.kt",
                     tree / TESTS / "ReplayEngine.kt")
     return tree, "HeliBoard 4.2" if commit == HELIBOARD_42 else commit[:10]
@@ -347,8 +351,8 @@ def replay(tree, run, cases, library, home):
             raise ReplayError(_("the build or the replay failed; see {log}").format(log=log))
         try:
             for line in (run / "results.tsv").read_text(encoding="utf-8").splitlines():
-                number, typed, result = line.split("\t")
-                results[int(number)] = (typed, result)
+                number, typed, result, on_hand = line.split("\t")
+                results[int(number)] = (typed, result, on_hand == "1")
             for line in (run / "times.tsv").read_text().splitlines():
                 locale, nanos = line.split("\t")
                 times[locale].append(int(nanos))
