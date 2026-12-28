@@ -928,7 +928,7 @@ New dictionary:
     <string name="cadmus_debug_log_share_failed">The debug log could not be shared. Try saving it.</string>
     <string name="cadmus_save_log_summary">Every message in full. Can contain words you typed.</string>
     <!-- Label of the space bar while a space is waiting for the next word; Backspace takes it back -->
-    <string name="pending_space">␣ pending</string>
+    <string name="pending_space">␣ pending · ⌫ removes it</string>
     <!-- Screen reader name of the handle that drags a pinned clip to another place -->
     <string name="move_clip">Move</string>
 </resources>

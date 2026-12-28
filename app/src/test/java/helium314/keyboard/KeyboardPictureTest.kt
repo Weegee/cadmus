@@ -1,11 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.os.Looper
+import android.os.SystemClock
+import helium314.keyboard.latin.database.ClipboardDao
+import helium314.keyboard.latin.suggestions.SuggestionStripView
+import org.robolectric.Shadows.shadowOf
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.text.InputType
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import android.view.inputmethod.EditorInfo
 import androidx.core.content.edit
 import helium314.keyboard.cadmus.TouchAreas
@@ -20,6 +29,7 @@ import helium314.keyboard.keyboard.emoji.EmojiPalettesView
 import helium314.keyboard.keyboard.internal.LayoutDirective
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.LatinIME
+import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.common.LocaleUtils.constructLocale
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.SettingsSubtype.Companion.toSettingsSubtype
@@ -55,10 +65,13 @@ import kotlin.test.assertTrue
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(shadows = [ShadowInputMethodManager2::class, ShadowProximityInfo::class])
 class KeyboardPictureTest {
+    private lateinit var lastIme: LatinIME
+
     private fun start(qualifiers: String, inputType: Int? = null, layout: String? = null): Pair<KeyboardSwitcher, View> {
         RuntimeEnvironment.setQualifiers(qualifiers)
         System.getenv("CADMUS_SETTINGS")?.takeIf { it.isNotEmpty() }?.let { restore(File(it).readLines()) }
         val ime = Robolectric.setupService(LatinIME::class.java)
+        lastIme = ime
         SubtypeSettings.reloadEnabledSubtypes(ime)
         val subtype = if (!System.getenv("CADMUS_SETTINGS").isNullOrEmpty() && ime.prefs().contains(Settings.PREF_SELECTED_SUBTYPE)) SubtypeSettings.getSelectedSubtype(ime.prefs())
             else SubtypeSettings.getEnabledSubtypes().first { it.locale() == "de-DE".constructLocale() }
@@ -100,6 +113,33 @@ class KeyboardPictureTest {
         File(dir).mkdirs()
         File(dir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
+
+    /** one part of the keyboard on the keyboard's background, [height] in dp */
+    private fun drawPart(part: View, height: Int, name: String) {
+        val metrics = part.resources.displayMetrics
+        val h = (height * metrics.density).toInt()
+        repeat(2) { // a list fills only after its first layout
+            part.measure(View.MeasureSpec.makeMeasureSpec(metrics.widthPixels, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+            part.layout(0, 0, metrics.widthPixels, h)
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        val bitmap = Bitmap.createBitmap(metrics.widthPixels, h, Bitmap.Config.ARGB_8888)
+        settleTexts(part)
+        val canvas = Canvas(bitmap)
+        canvas.drawColor(Settings.getValues().mColors.get(ColorType.MAIN_BACKGROUND))
+        part.draw(canvas)
+        File(System.getenv("CADMUS_PICTURES"), "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    // a centred single line scrolls into place right before it is drawn on a screen
+    private fun settleTexts(at: View) {
+        if (at is TextView) at.viewTreeObserver.dispatchOnPreDraw()
+        if (at is ViewGroup) for (i in 0 until at.childCount) settleTexts(at.getChildAt(i))
+    }
+
+    private fun find(at: View, type: Class<*>): View? = if (type.isInstance(at)) at
+        else (at as? ViewGroup)?.let { group -> (0 until group.childCount).firstNotNullOfOrNull { find(group.getChildAt(it), type) } }
 
     /** labels or icons of the keys left and right of the space bar */
     private fun besideSpace(switcher: KeyboardSwitcher): List<String?> {
@@ -287,6 +327,39 @@ class KeyboardPictureTest {
         assumeTrue(!System.getenv("CADMUS_PICTURES").isNullOrEmpty())
         val (switcher, view) = start(PORTRAIT)
         switcher.setClipboardKeyboard(); draw(view, "clipboard-light")
+    }
+
+    /** the pending space, several copied texts and the sortable pinned clips */
+    @Config(shadows = [ShadowInputMethodManager2::class, ShadowProximityInfo::class, ShadowInputMethodService::class,
+        ShadowDictionaryFacilitatorImpl::class, ShadowBinaryDictionaryUtils::class, ShadowBinaryDictionary::class])
+    @Test fun drawPickedViews() {
+        assumeTrue(!System.getenv("CADMUS_PICTURES").isNullOrEmpty())
+        for ((theme, light) in listOf("light" to PORTRAIT, "dark" to PORTRAIT.replace("notnight", "night")))
+            for (language in listOf("de", "en")) {
+                val (switcher, view) = start(light.replaceFirst("de-", "$language-"))
+                switcher.mainKeyboardView!!.setSpacePending(true)
+                draw(view, "pending-space-$language-$theme")
+                switcher.mainKeyboardView!!.setSpacePending(false)
+
+                val clipboard = lastIme.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                for (text in listOf("https://example.org/termine", "+49 000 0000000", "Beispielstraße 12, 12345 Musterstadt")) {
+                    SystemClock.setCurrentTimeMillis(System.currentTimeMillis())
+                    clipboard.setPrimaryClip(ClipData.newPlainText("", text))
+                    shadowOf(Looper.getMainLooper()).idle()
+                    Thread.sleep(5)
+                }
+                val strip = view.findViewById<SuggestionStripView>(R.id.suggestion_strip_view)
+                val clips = assertNotNull(lastIme.clipboardHistoryManager.getClipboardSuggestionView(null, strip))
+                strip.setExternalSuggestionView(clips, false, false)
+                drawPart(strip, 44, "several-clips-$language-$theme")
+
+                val dao = ClipboardDao.getInstance(lastIme)!!
+                for ((i, text) in listOf("Viele Grüße und bis bald", "name@example.org").withIndex())
+                    dao.addClip(System.currentTimeMillis() + i + 1, true, text)
+                switcher.setClipboardKeyboard()
+                val history = assertNotNull(find(view, ClipboardHistoryView::class.java))
+                drawPart(history, 300, "pinned-order-$language-$theme")
+            }
     }
 
     /** the emoji and clipboard pages have their own bottom rows, without comma or period as well */
