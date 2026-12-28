@@ -19,3 +19,13 @@ Never recorded: password, number, phone and date fields, incognito mode, fields 
 ## Why these fields
 
 Research of 2026-12-26. Gboard learned the offset per key from the 800 newest taps in unchanged words, with a small gain (German: 1.1 % fewer changed words). So the touch, the intended key and what became of the word matter most. For the shape of the finger, pressure and the pauses nobody has published a gain; they are kept to measure it here. The scores show when a correction was a close call, so that it can learn when not to correct. Not kept: motion sensors, as their cost for the battery is not measured yet.
+
+## Numbers from the recordings
+
+`tools/usage-report/usage_report.py` reads the exports (`cadmus-typing-*.jsonl`, also the first format with `x`, `y` and `d`) and the swipe traces of HeliBoard (`gesture-traces.jsonl`), by default in `~/.local/state/cadmus/usage/`. It writes `report.md` and `report-detail.md` there, in German or English. It writes out counts and keys, never a typed word. Python 3, nothing else to install.
+
+```sh
+python3 tools/usage-report/usage_report.py
+```
+
+Tests, with invented data only: `python3 -m unittest discover -s tools/usage-report`. Never put recordings or reports into the repository.

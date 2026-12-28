@@ -1,0 +1,313 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: de\n"
+
+msgid "Words"
+msgstr "Wörter"
+
+msgid "Swiped, of tapped and swiped words"
+msgstr "Gewischt, von getippten und gewischten Wörtern"
+
+msgid "Tapped words not right at the first go"
+msgstr "Getippte Wörter nicht gleich richtig"
+
+msgid "Words corrected later or taken back"
+msgstr "Wörter später korrigiert oder zurückgenommen"
+
+msgid "Swipes deleted at once"
+msgstr "Wischwörter sofort gelöscht"
+
+msgid "Delete presses per 100 characters"
+msgstr "Rücktasten je 100 Zeichen"
+
+msgid "False corrections, of automatic ones"
+msgstr "Falsche Korrekturen, von den automatischen"
+
+msgid "Pause between two letters in ms, median (quartiles)"
+msgstr "Pause zwischen zwei Buchstaben in ms, Median (Quartile)"
+
+msgid "Speed inside a word, words per minute"
+msgstr "Tempo im Wort, Wörter pro Minute"
+
+msgid "Duration of a swipe in ms, median (quartiles)"
+msgstr "Dauer einer Wischgeste in ms, Median (Quartile)"
+
+msgid "swiped"
+msgstr "Wischen"
+
+msgid "long press"
+msgstr "Langdruck"
+
+msgid "own key"
+msgstr "eigene Taste"
+
+msgid "unknown"
+msgstr "unbekannt"
+
+msgid "picked suggestion"
+msgstr "Vorschlag gewählt"
+
+msgid "correction"
+msgstr "Korrektur"
+
+msgid "Umlauts and ß per 1000 characters"
+msgstr "Umlaute und ß je 1000 Zeichen"
+
+msgid "written by: %s"
+msgstr "geschrieben durch: %s"
+
+msgid "Words with umlaut not right at the first go"
+msgstr "Wörter mit Umlaut nicht gleich richtig"
+
+msgid "Other words not right at the first go"
+msgstr "Andere Wörter nicht gleich richtig"
+
+msgid "Long press for an umlaut held in ms, median (quartiles)"
+msgstr "Langdruck für Umlaut gehalten in ms, Median (Quartile)"
+
+msgid "Tap held in ms, median (quartiles)"
+msgstr "Antippen gehalten in ms, Median (Quartile)"
+
+msgid "Pause before an umlaut in ms, median (quartiles)"
+msgstr "Pause vor einem Umlaut in ms, Median (Quartile)"
+
+msgid "Pause before other letters in ms, median (quartiles)"
+msgstr "Pause vor anderen Buchstaben in ms, Median (Quartile)"
+
+msgid "all keys"
+msgstr "alle Tasten"
+
+msgid "edge"
+msgstr "Rand"
+
+msgid "middle"
+msgstr "Mitte"
+
+msgid "left half"
+msgstr "linke Hälfte"
+
+msgid "right half"
+msgstr "rechte Hälfte"
+
+msgid "space"
+msgstr "Leertaste"
+
+msgid "other"
+msgstr "anderes"
+
+msgid "Key"
+msgstr "Taste"
+
+msgid "Hit"
+msgstr "Getroffen"
+
+msgid "x in key widths"
+msgstr "x in Tastenbreiten"
+
+msgid "y in row heights"
+msgstr "y in Zeilenhöhen"
+
+msgid "Hit instead"
+msgstr "Stattdessen getroffen"
+
+msgid "Way from the touch before in mm"
+msgstr "Weg von der Berührung davor in mm"
+
+msgid "Held in ms"
+msgstr "Gehalten in ms"
+
+msgid "Long presses"
+msgstr "Langdrücke"
+
+msgid "Too few touches for a statement (needed: %d per key): %s"
+msgstr "Zu wenige Berührungen für eine Aussage (nötig: %d je Taste): %s"
+
+msgid "portrait"
+msgstr "Hochformat"
+
+msgid "landscape"
+msgstr "Querformat"
+
+msgid "unknown orientation"
+msgstr "Format unbekannt"
+
+msgid "Typing report"
+msgstr "Tippbericht"
+
+msgid "Basis: words %d, swipe traces of HeliBoard %d, days with a layout %d, unreadable lines %d."
+msgstr "Grundlage: Wörter %d, Wischspuren aus HeliBoard %d, Tage mit Anordnung %d, unlesbare Zeilen %d."
+
+msgid "Typing report: keys"
+msgstr "Tippbericht: Tasten"
+
+msgid "How to read"
+msgstr "Lesehilfe"
+
+msgid "In brackets: 95 percent interval and count, or the quartiles. ± is the standard deviation."
+msgstr "In Klammern: 95-Prozent-Bereich und Anzahl, oder die Quartile. ± ist die Standardabweichung."
+
+msgid "Delete presses and errors are lower limits: only finished words are recorded."
+msgstr "Rücktasten und Fehler sind Untergrenzen: Aufgezeichnet werden nur fertige Wörter."
+
+msgid "Period and comma: not measurable, the recorder drops the touch that ends a word."
+msgstr "Punkt und Komma: nicht messbar, die Aufzeichnung verwirft die Berührung, die ein Wort beendet."
+
+msgid "Millimetres assume that the widest portrait keyboard is %s mm wide."
+msgstr "Millimeter nehmen an, dass die breiteste Tastatur im Hochformat %s mm breit ist."
+
+msgid "Measure"
+msgstr "Maß"
+
+msgid "Value"
+msgstr "Wert"
+
+msgid "Umlauts"
+msgstr "Umlaute"
+
+msgid "No touches that can be placed on a layout."
+msgstr "Keine Berührungen, die sich einer Anordnung zuordnen lassen."
+
+msgid "Where the touches land"
+msgstr "Wo die Berührungen landen"
+
+msgid "Area"
+msgstr "Bereich"
+
+msgid "The same touches on other layouts"
+msgstr "Dieselben Berührungen auf anderen Anordnungen"
+
+msgid "Too few letter touches: %d, needed at least %d."
+msgstr "Zu wenige Buchstaben-Berührungen: %d, nötig sind mindestens %d."
+
+msgid "A calculation, not a test: fingers adapt to other keys."
+msgstr "Eine Rechnung, kein Test: Finger stellen sich auf andere Tasten ein."
+
+msgid "To tell layouts one point apart, about %d touches are needed; there are %d."
+msgstr "Um Anordnungen auf einen Prozentpunkt zu unterscheiden, braucht es etwa %d Berührungen; vorhanden sind %d."
+
+msgid "Swipe traces of HeliBoard"
+msgstr "Wischspuren aus HeliBoard"
+
+msgid "Language"
+msgstr "Sprache"
+
+msgid "Orientation"
+msgstr "Format"
+
+msgid "Duration in ms"
+msgstr "Dauer in ms"
+
+msgid "Path in key widths"
+msgstr "Weg in Tastenbreiten"
+
+msgid "Letters"
+msgstr "Buchstaben"
+
+msgid "With umlaut"
+msgstr "Mit Umlaut"
+
+msgid "Columns"
+msgstr "Spalten"
+
+msgid "Row height"
+msgstr "Zeilenhöhe"
+
+msgid "Hit areas lower by"
+msgstr "Trefferflächen tiefer um"
+
+msgid "Missed"
+msgstr "Daneben"
+
+msgid "95 percent interval"
+msgstr "95-Prozent-Bereich"
+
+msgid "Long presses for umlauts per 1000 letters"
+msgstr "Langdrücke für Umlaute je 1000 Buchstaben"
+
+msgid "Usage: "
+msgstr "Aufruf: "
+
+msgid "error: %s"
+msgstr "Fehler: %s"
+
+msgid "Help: %s --help"
+msgstr "Hilfe: %s --help"
+
+msgid "Examples:"
+msgstr "Beispiele:"
+
+msgid "Report on the usual folder:"
+msgstr "Bericht zum üblichen Ordner:"
+
+msgid "Another folder, German report:"
+msgstr "Anderer Ordner, deutscher Bericht:"
+
+msgid "Print instead of writing files:"
+msgstr "Ausgeben, statt Dateien zu schreiben:"
+
+msgid "Turns typing recordings into numbers. No typed word is written out."
+msgstr "Macht aus Tippaufzeichnungen Zahlen. Kein getipptes Wort wird ausgegeben."
+
+msgid "Arguments"
+msgstr "Argumente"
+
+msgid "Options"
+msgstr "Optionen"
+
+msgid "folder with the recordings (default: %(default)s)"
+msgstr "Ordner mit den Aufzeichnungen (Vorgabe: %(default)s)"
+
+msgid "report file, - for the terminal (default: report.md in the folder)"
+msgstr "Berichtsdatei, - für das Terminal (Vorgabe: report.md im Ordner)"
+
+msgid "language (default: from the system)"
+msgstr "Sprache (Vorgabe: vom System)"
+
+msgid "width of the screen (default: %(default)s, Pixel 8 Pro)"
+msgstr "Breite des Bildschirms (Vorgabe: %(default)s, Pixel 8 Pro)"
+
+msgid "touches needed for a statement (default: %(default)s)"
+msgstr "nötige Berührungen für eine Aussage (Vorgabe: %(default)s)"
+
+msgid "show this help"
+msgstr "diese Hilfe zeigen"
+
+msgid "--screen-mm and --min-n must be positive"
+msgstr "--screen-mm und --min-n müssen positiv sein"
+
+msgid "no recordings in %s (cadmus-typing-*.jsonl or gesture-traces.jsonl)"
+msgstr "keine Aufzeichnungen in %s (cadmus-typing-*.jsonl oder gesture-traces.jsonl)"
+
+msgid "nothing readable in %s: %d unreadable lines"
+msgstr "nichts Lesbares in %s: %d unlesbare Zeilen"
+
+msgid "Per key: %s"
+msgstr "Je Taste: %s"
+
+msgid "Words: %d, swipe traces: %d, unreadable lines: %d"
+msgstr "Wörter: %d, Wischspuren: %d, unlesbare Zeilen: %d"
+
+msgid "unexpected data (%s)"
+msgstr "unerwartete Daten (%s)"
+
+msgid "Summary"
+msgstr "Übersicht"
+
+msgid "Group"
+msgstr "Gruppe"
+
+msgid "Swiped"
+msgstr "Gewischt"
+
+msgid "Not right at the first go"
+msgstr "Nicht gleich richtig"
+
+msgid "Missed, 10 columns"
+msgstr "Daneben, 10 Spalten"
+
+msgid "Missed, 11 columns"
+msgstr "Daneben, 11 Spalten"
+
+msgid "Deleted touches are not placed on a key, their aim is unknown: misses are understated."
+msgstr "Gelöschte Berührungen zählen für keine Taste, ihr Ziel ist unbekannt: Fehltreffer sind eher höher."
