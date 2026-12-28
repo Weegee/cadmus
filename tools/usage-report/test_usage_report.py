@@ -214,7 +214,9 @@ class CommandLine(unittest.TestCase):
         empty = tempfile.TemporaryDirectory()
         self.addCleanup(empty.cleanup)
         self.assertEqual(1, run(empty.name)[0])
-        self.assertEqual(2, run("--nothing")[0])
+        code, _out, err = run("--lang", "de", "--nothing")
+        self.assertEqual(2, code)
+        self.assertIn("unbekannte Argumente: --nothing", err)
         self.assertEqual(2, run(empty.name, "--min-n", "0")[0])
 
     def test_every_text_has_a_translation(self):

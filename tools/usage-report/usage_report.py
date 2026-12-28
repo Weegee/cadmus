@@ -781,7 +781,10 @@ def parse(argv):
     parser.add_argument("--min-n", type=int, default=30, metavar="N",
                         help=_("cases needed for a statement (default: %(default)s)"))
     parser.add_argument("-h", "--help", action="help", help=_("show this help"))
-    return parser.parse_args(argv)
+    args, unknown = parser.parse_known_args(argv)
+    if unknown:  # argparse would say this in English only
+        parser.error(_("unknown arguments: %s") % " ".join(unknown))
+    return args
 
 
 def run(argv):
