@@ -164,6 +164,14 @@ class KeyboardPictureTest {
         assertEquals(".,?!'", row('?'))
     }
 
+    @Config(shadows = [ShadowInputMethodManager2::class, ShadowProximityInfo::class, ShadowInputMethodService::class,
+        ShadowDictionaryFacilitatorImpl::class, ShadowBinaryDictionaryUtils::class])
+    @Test fun drawClipboard() {
+        assumeTrue(!System.getenv("CADMUS_PICTURES").isNullOrEmpty())
+        val (switcher, view) = start(PORTRAIT)
+        switcher.setClipboardKeyboard(); draw(view, "clipboard-light")
+    }
+
     @Test fun drawAll() {
         assumeTrue(!System.getenv("CADMUS_PICTURES").isNullOrEmpty())
         for ((name, qualifiers) in listOf("light" to PORTRAIT, "dark" to PORTRAIT.replace("notnight", "night"), "landscape" to LANDSCAPE)) {
