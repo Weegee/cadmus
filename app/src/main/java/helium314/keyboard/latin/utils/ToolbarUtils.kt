@@ -19,6 +19,7 @@ import helium314.keyboard.latin.common.Constants.Separators
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.ToolbarKey.*
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -42,7 +43,8 @@ fun setToolbarButtonsActivatedStateOnPrefChange(buttonsGroup: ViewGroup, key: St
         && key != Settings.PREF_ALWAYS_INCOGNITO_MODE)
         return
 
-    GlobalScope.launch {
+    // the views may only be touched on the main thread, a new background colour asks for a layout
+    GlobalScope.launch(Dispatchers.Main) {
         delay(10) // need to wait until SettingsValues are reloaded
         buttonsGroup.forEach { if (it is ImageButton) {
             setToolbarButtonActivatedState(it)
