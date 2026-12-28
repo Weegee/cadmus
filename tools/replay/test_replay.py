@@ -112,6 +112,15 @@ class Report(unittest.TestCase):
         self.assertIn("Wortfehler", text)
         replay.set_language("en")
 
+    def test_more_words_offered_are_not_marked_as_worse(self):
+        new, old = numbers(offered=9), numbers()
+        for side in (new, old):
+            side["de"].update(delete=1.0, same=0)
+        replay.set_language("en")
+        lines = replay.report(new, old, {}, {}, ("Cadmus", "old"), True)
+        row = next(line for line in lines if "Errors with the right word offered" in line)
+        self.assertNotIn("\033", row)
+
     def test_report_shows_both_bases_of_false_corrections(self):
         new, old = numbers(wrong=9, false=3, correct=160), numbers()
         for side in (new, old):
@@ -141,6 +150,7 @@ class Report(unittest.TestCase):
         self.assertNotIn("TouchLearning", plain)
         self.assertIn("fun load(", plain)
         self.assertIn("fun correction(", plain)
+        self.assertIn("var offered", plain)
 
 
 if __name__ == "__main__":

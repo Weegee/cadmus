@@ -212,7 +212,8 @@ def report(new, old, older, skipped, names, colour):
         lines.append("  " + paint(_("Times not judged: {count} of {needed} replays per version; use --repeat {needed}").format(
             count=runs, needed=RUNS), "33", colour))
     rows = [(_("Word errors"), "wrong", "words"),
-            (_("Errors with the right word offered"), "offered", "words"), (_("False corrections (of typed right)"), "false", "correct"),
+            (_("Errors with the right word offered"), "offered", "words"),
+            (_("False corrections (of typed right)"), "false", "correct"),
             (_("Delete presses per 100 characters"), "delete", None),
             (_("Time per key, median"), "p50", None), (_("Time per key, 19 of 20 below"), "p95", None)]
     for language, n in new.items():
@@ -232,6 +233,8 @@ def report(new, old, older, skipped, names, colour):
                     values.append(f"{usage_report.num(side[key], 2)} ms")
             if key.startswith("p"):
                 tone = "31" if timed(n) and slower(n, o, key) else ""
+            elif key == "offered":  # not judged: at the same number of errors, more of them in reach is better
+                tone = ""
             else:
                 ours, theirs = (false_share(n), false_share(o)) if key == "false" else (n[key], o[key])
                 tone = "31" if ours > theirs else "32" if ours < theirs else ""
@@ -248,6 +251,7 @@ def report(new, old, older, skipped, names, colour):
     words = sum(n["words"] for n in new.values())
     lines.append(paint(_("Lower is better. Keep rule: fewer word errors, no higher share of false corrections, not slower."),
                        "2", colour))
+    lines.append(paint(_("The right word offered is not judged: with equal errors, more is better."), "2", colour))
     lines.append(paint(_("{name} makes the same of {share} % of these words here as the phone did.").format(
         name=names[0], share=usage_report.num(100 * sum(n["same"] for n in new.values()) / words)), "2", colour))
     lines.append(paint(_("The target is the word that stayed, which favours the version it was typed with."),
