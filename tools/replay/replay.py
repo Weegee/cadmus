@@ -326,12 +326,15 @@ def replay(tree, run, cases, library, home):
             done = subprocess.run(command, cwd=tree, env=env, stdout=out, stderr=out, stdin=subprocess.DEVNULL)
         if done.returncode or not (run / "results.tsv").is_file():
             raise ReplayError(_("the build or the replay failed; see {log}").format(log=log))
-        for line in (run / "results.tsv").read_text(encoding="utf-8").splitlines():
-            number, typed, result = line.split("\t")
-            results[int(number)] = (typed, result)
-        for line in (run / "times.tsv").read_text().splitlines():
-            locale, nanos = line.split("\t")
-            times[locale].append(int(nanos))
+        try:
+            for line in (run / "results.tsv").read_text(encoding="utf-8").splitlines():
+                number, typed, result = line.split("\t")
+                results[int(number)] = (typed, result)
+            for line in (run / "times.tsv").read_text().splitlines():
+                locale, nanos = line.split("\t")
+                times[locale].append(int(nanos))
+        except ValueError:  # its message would quote the line, which holds words
+            raise ReplayError(_("the replay wrote an unreadable result; see {log}").format(log=log)) from None
     finally:
         shutil.rmtree(run, ignore_errors=True)
     return results, times
@@ -374,7 +377,8 @@ def main(argv=None):
              [argv[i + 1] for i, a in enumerate(argv[:-1]) if a == "--lang"]
     set_language(chosen[-1] if chosen else None)
     args = parse(argv)
-    signal.signal(signal.SIGTERM, lambda *_args: sys.exit(143))  # so that the words are still removed
+    for number in (signal.SIGTERM, signal.SIGHUP):  # so that the words are still removed
+        signal.signal(number, lambda got, _frame: sys.exit(128 + got))
     try:
         paths = sorted(args.data.glob("cadmus-typing-*.jsonl"))
         if not paths:

@@ -149,3 +149,6 @@ msgstr "Ziel ist das Wort, das stehen blieb; das begünstigt den Stand, mit dem 
 
 msgid "Lower is better. Keep rule: fewer word errors, no more false corrections, not slower."
 msgstr "Weniger ist besser. Behalten-Regel: weniger Wortfehler, nicht mehr falsche Korrekturen, nicht langsamer."
+
+msgid "the replay wrote an unreadable result; see {log}"
+msgstr "das Abspielen hat ein unlesbares Ergebnis geschrieben; siehe {log}"
