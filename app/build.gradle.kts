@@ -84,8 +84,9 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
-            // drawing every page to PNG files needs more memory than testing
-            all { if (!System.getenv("CADMUS_PICTURES").isNullOrEmpty()) it.maxHeapSize = "3g" }
+            // All tests share one JVM, whose default of 512 MB they have outgrown (OutOfMemoryError in SuggestTest).
+            // Drawing every page to PNG files needs even more.
+            all { it.maxHeapSize = if (System.getenv("CADMUS_PICTURES").isNullOrEmpty()) "1536m" else "3g" }
         }
     }
 
