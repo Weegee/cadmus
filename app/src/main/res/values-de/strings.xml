@@ -468,4 +468,5 @@
     <string name="cadmus_debug_log_saved">Debug-Log gespeichert</string>
     <string name="cadmus_debug_log_save_failed">Das Debug-Log wurde nicht gespeichert. Wähle einen anderen Ort.</string>
     <string name="cadmus_debug_log_share_failed">Das Debug-Log ließ sich nicht teilen. Speichere es stattdessen.</string>
+    <string name="cadmus_save_log_summary">Alle Meldungen im Wortlaut. Kann getippte Wörter enthalten.</string>
 </resources>

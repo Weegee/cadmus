@@ -934,4 +934,5 @@ New dictionary:
     <string name="cadmus_debug_log_saved">Debug log saved</string>
     <string name="cadmus_debug_log_save_failed">The debug log was not saved. Choose another place.</string>
     <string name="cadmus_debug_log_share_failed">The debug log could not be shared. Try saving it.</string>
+    <string name="cadmus_save_log_summary">Every message in full. Can contain words you typed.</string>
 </resources>

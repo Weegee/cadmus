@@ -9,6 +9,8 @@ Open the Cadmus settings, **Help and about**.
 - **Delete debug log** removes what was recorded so far.
 - The switch **Debug log** stops the recording.
 
+**Save log** above it is another, older log: it has every message in full and can contain words you typed.
+
 ## What is in it
 
 - Times: how long a key takes until the character and the suggestions are there, how long Cadmus takes to start and to show.
