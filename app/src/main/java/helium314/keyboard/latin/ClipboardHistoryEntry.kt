@@ -2,6 +2,7 @@
 
 package helium314.keyboard.latin
 
+import helium314.keyboard.cadmus.PinnedOrder
 import android.annotation.SuppressLint
 import android.content.ClipDescription
 import android.content.Context
@@ -27,6 +28,8 @@ class ClipboardHistoryEntry(
     // for display order
     override fun compareTo(other: ClipboardHistoryEntry): Int {
         val result = other.isPinned.compareTo(isPinned)
+        // pinned clips stand in the order the user dragged them into, wherever the pinned block is
+        if (result == 0 && isPinned) return PinnedOrder.compare(this, other)
         if (result == 0) return other.timeStamp.compareTo(timeStamp)
         if (Settings.getValues()?.mClipboardHistoryPinnedFirst == false) return -result
         return result

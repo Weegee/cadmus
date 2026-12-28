@@ -19,9 +19,22 @@ class ClipboardHistoryRecyclerView @JvmOverloads constructor(
 
     var placeholderView: View? = null
     val historyManager: ClipboardHistoryManager? get() = (adapter as? ClipboardAdapter?)?.clipboardHistoryManager
-    @Suppress("unused")
     private val touchHelper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
-        override fun onMove(recyclerView: RecyclerView, viewHolder: ViewHolder, target: ViewHolder) = false
+        // only pinned clips move, and only by their handle: a long press on a row stays pinning
+        override fun isLongPressDragEnabled() = false
+        override fun getDragDirs(recyclerView: RecyclerView, viewHolder: ViewHolder) =
+            if (historyManager?.isPinned(viewHolder.absoluteAdapterPosition) == true)
+                ItemTouchHelper.UP or ItemTouchHelper.DOWN or ItemTouchHelper.START or ItemTouchHelper.END
+            else 0
+        override fun canDropOver(recyclerView: RecyclerView, current: ViewHolder, target: ViewHolder) =
+            historyManager?.isPinned(target.absoluteAdapterPosition) == true
+        override fun onMove(recyclerView: RecyclerView, viewHolder: ViewHolder, target: ViewHolder): Boolean {
+            val from = viewHolder.absoluteAdapterPosition
+            val to = target.absoluteAdapterPosition
+            if (historyManager?.movePinned(from, to) != true) return false
+            adapter?.notifyItemMoved(from, to)
+            return true
+        }
         override fun getSwipeDirs(recyclerView: RecyclerView, viewHolder: ViewHolder): Int {
             if (historyManager?.canRemove(viewHolder.absoluteAdapterPosition) == false)
                 return 0 // block swipe for pinned items
@@ -33,7 +46,7 @@ class ClipboardHistoryRecyclerView @JvmOverloads constructor(
         override fun onSwiped(viewHolder: ViewHolder, dir: Int) {
             (viewHolder.itemView.tag as? Long)?.let { (adapter as? ClipboardAdapter)?.keyEventListener?.onDelete(it) }
         }
-    }).attachToRecyclerView(this)
+    }).also { it.attachToRecyclerView(this) }
 
     private val adapterDataObserver: AdapterDataObserver = object : AdapterDataObserver() {
         override fun onChanged() {
@@ -68,6 +81,7 @@ class ClipboardHistoryRecyclerView @JvmOverloads constructor(
     override fun setAdapter(adapter: Adapter<*>?) {
         this.adapter?.unregisterAdapterDataObserver(adapterDataObserver)
         super.setAdapter(adapter)
+        (adapter as? ClipboardAdapter)?.startDrag = touchHelper::startDrag
         checkAdapterContentChange()
         adapter?.registerAdapterDataObserver(adapterDataObserver)
     }

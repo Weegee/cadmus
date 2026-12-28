@@ -26,6 +26,8 @@ class ClipboardAdapter(
 ) : RecyclerView.Adapter<ClipboardAdapter.ViewHolder>() {
 
     var clipboardHistoryManager: ClipboardHistoryManager? = null
+    /** called when a finger lands on the handle of a pinned clip */
+    var startDrag: (RecyclerView.ViewHolder) -> Unit = {}
 
     var pinnedIconResId = 0
     var itemBackgroundId = 0
@@ -55,6 +57,7 @@ class ClipboardAdapter(
         private val contentImageView: ImageView
         private val ageView: TextView
         private val editButton: ImageButton
+        private val handle: ImageView
 
         init {
             view.apply {
@@ -86,6 +89,13 @@ class ClipboardAdapter(
                 setColorFilter(itemTextColor)
                 setOnClickListener { keyEventListener.onDelete(view.tag as Long) }
             }
+            handle = view.findViewById<ImageView>(R.id.clipboard_entry_handle).apply {
+                setColorFilter(itemTextColor)
+                setOnTouchListener { _, event ->
+                    if (event.actionMasked == MotionEvent.ACTION_DOWN) startDrag(this@ViewHolder)
+                    true
+                }
+            }
             clipboardLayoutParams.setItemProperties(view)
             val colors = Settings.getValues().mColors
             colors.setColor(pinnedIconView, ColorType.CLIPBOARD_PIN)
@@ -101,6 +111,7 @@ class ClipboardAdapter(
             }
             ageView.text = ClipFieldActivity.ageOf(itemView.context, historyEntry)
             editButton.visibility = if (ClipSearch.canEdit(historyEntry)) View.VISIBLE else View.GONE
+            handle.visibility = if (historyEntry.isPinned) View.VISIBLE else View.GONE
             pinnedIconView.visibility = if (historyEntry.isPinned) View.VISIBLE else View.GONE
             contentImageView.visibility = if (historyEntry.filename != null) View.VISIBLE else View.GONE
             contentTextView.visibility = if (contentTextView.text.isNullOrEmpty()) View.GONE else View.VISIBLE

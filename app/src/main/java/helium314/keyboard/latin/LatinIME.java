@@ -1461,6 +1461,11 @@ public class LatinIME extends InputMethodService implements
      * inputTransaction to find out what is necessary and updates the state accordingly.
      * @param inputTransaction The transaction that has been executed.
      */
+    public void showPendingSpace() {
+        final MainKeyboardView keyboardView = mKeyboardSwitcher.getMainKeyboardView();
+        if (keyboardView != null) keyboardView.setSpacePending(mInputLogic.isSpacePending());
+    }
+
     private void updateStateAfterInputTransaction(final InputTransaction inputTransaction) {
         switch (inputTransaction.getRequiredShiftUpdate()) {
             case InputTransaction.SHIFT_UPDATE_LATER -> mHandler.postUpdateShiftState();

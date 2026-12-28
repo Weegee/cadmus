@@ -25,6 +25,7 @@ import helium314.keyboard.cadmus.ClipParts
 import helium314.keyboard.cadmus.CleanLinks
 import helium314.keyboard.keyboard.KeyboardTypeface
 import helium314.keyboard.compat.ClipboardManagerCompat
+import helium314.keyboard.cadmus.SeveralClips
 import helium314.keyboard.event.Event
 import helium314.keyboard.event.HapticEvent
 import helium314.keyboard.keyboard.internal.KeyboardIconsSet
@@ -84,7 +85,7 @@ class ClipboardHistoryManager(
         val clipData = clipboardManager.primaryClip ?: return
         val clipItem = clipData.takeIf { it.itemCount > 0 }?.getItemAt(0) ?: return
         if (timeStamp == ClipboardManagerCompat.getClipTimestamp(clipData) || !text.isNullOrEmpty() && text == textOf(clipItem))
-            dontShowCurrentSuggestion = true
+            dismissCurrentClip()
     }
 
     /** also finds a clip that the app pasted by itself */
@@ -104,6 +105,8 @@ class ClipboardHistoryManager(
         val description = clipData.description ?: return
         val timeStamp = ClipboardManagerCompat.getClipTimestamp(clipData)
         if (timeStamp == latinIME.prefs().getLong(PREF_DELETED_CLIP, 0)) return // Android still holds it, but the user does not want to see it
+
+        if (ClipboardManagerCompat.getClipSensitivity(description) == true) SeveralClips.rememberSecret(timeStamp)
 
         if (description.hasMimeType("text/*")) {
             val content = textOf(clipItem)
@@ -187,6 +190,10 @@ class ClipboardHistoryManager(
     }
 
     fun canRemove(index: Int) = clipboardDao?.isPinned(index) == false
+
+    fun isPinned(index: Int) = index >= 0 && clipboardDao?.isPinned(index) == true
+
+    fun movePinned(from: Int, to: Int) = clipboardDao?.movePinned(from, to) == true
 
     /** the clips that were deleted last, until they can't be brought back any more */
     private val removedEntries = mutableListOf<ClipboardHistoryEntry>()
@@ -285,9 +292,16 @@ class ClipboardHistoryManager(
         if (!hasText && !hasImage) return null
         val timeStamp = ClipboardManagerCompat.getClipTimestamp(clipData)
         if (System.currentTimeMillis() - timeStamp > RECENT_TIME_MILLIS) return null
+        if (hasText && latinIME.mSettings.current.mClipboardHistoryEnabled) {
+            val recent = SeveralClips.recentTexts(clipboardDao?.getAll().orEmpty(), System.currentTimeMillis(), RECENT_TIME_MILLIS)
+            if (recent.size > 1) {
+                clipboardSuggestionView = severalClips(recent, editorInfo?.inputType ?: InputType.TYPE_NULL, parent)
+                return clipboardSuggestionView
+            }
+        }
         val content = textOf(clipItem)
         if (hasText && content.isNotEmpty() && isBeforeCursor(content)) {
-            dontShowCurrentSuggestion = true
+            dismissCurrentClip()
             return null
         }
 
@@ -306,7 +320,7 @@ class ClipboardHistoryManager(
             textView.text = (if (isClipSensitive(inputType) || isCodeOrCardNumber(content)) "*".repeat(shortenedContent.length) else shortenedContent)
         }
         val onClickListener = View.OnClickListener {
-            dontShowCurrentSuggestion = true
+            dismissCurrentClip()
             if (hasText) latinIME.onTextInput(content)
             else latinIME.onEvent(Event.createSoftwareKeypressEvent(KeyCode.CLIPBOARD_PASTE, 0,
                 Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false))
@@ -352,6 +366,45 @@ class ClipboardHistoryManager(
         return clipboardSuggestionView
     }
 
+    /** up to three recently copied texts of equal width, a tap pastes one; null if none is left to offer */
+    private fun severalClips(recent: List<ClipboardHistoryEntry>, inputType: Int, parent: ViewGroup): View? {
+        recent.filter { isBeforeCursor(it.text!!) }.forEach(SeveralClips::rememberPasted)
+        val offered = recent.filter { clip ->
+            val text = clip.text!!
+            !SeveralClips.wasPasted(clip)
+                    && (!InputTypeUtils.isNumberInputType(inputType) || text.isValidNumber())
+        }.take(SeveralClips.MAX)
+        if (offered.isEmpty()) return null
+        val row = LinearLayout(latinIME)
+        row.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        val colors = latinIME.mSettings.current.mColors
+        val gap = (6 * latinIME.resources.displayMetrics.density).toInt()
+        for (clip in offered) {
+            val text = clip.text!!
+            val chip = ClipboardSuggestionBinding.inflate(LayoutInflater.from(latinIME), row, false)
+            chip.clipboardSuggestionClose.isGone = true
+            chip.clipboardSuggestionText.apply {
+                KeyboardTypeface.applyToTextView(this)
+                val shown = text.take(200).replace(lineBreak, ", ")
+                val secret = SeveralClips.isSecret(clip) || InputTypeUtils.isPasswordInputType(inputType)
+                        || isCodeOrCardNumber(text)
+                this.text = if (secret) "*".repeat(shown.length) else shown
+                setTextColor(colors.get(ColorType.KEY_TEXT))
+                setOnClickListener {
+                    SeveralClips.rememberPasted(clip) // before the input, which asks for the next suggestion
+                    latinIME.onTextInput(text)
+                    AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, it, HapticEvent.KEY_PRESS)
+                    row.isGone = true
+                }
+            }
+            colors.setBackground(chip.root, ColorType.CLIPBOARD_SUGGESTION_BACKGROUND)
+            val params = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+            if (row.childCount > 0) params.marginStart = gap
+            row.addView(chip.root, params)
+        }
+        return row
+    }
+
     /** the whole clip, and beside it each part that can be pasted alone; the row scrolls */
     private fun withParts(binding: ClipboardSuggestionBinding, parts: List<String>, parent: ViewGroup): View {
         val row = LinearLayout(latinIME)
@@ -386,8 +439,15 @@ class ClipboardHistoryManager(
         return scrollView
     }
 
-    private fun removeClipboardSuggestion() {
+    /** the current clip was pasted or waved away: it is not offered again, also not beside later ones */
+    private fun dismissCurrentClip() {
         dontShowCurrentSuggestion = true
+        val text = getPrimaryClipIfText() ?: return
+        clipboardDao?.getAll()?.filter { it.text == text }?.forEach(SeveralClips::rememberPasted)
+    }
+
+    private fun removeClipboardSuggestion() {
+        dismissCurrentClip()
         val csv = clipboardSuggestionView ?: return
         if (csv.parent != null && !csv.isGone) {
             // clipboard view is shown ->

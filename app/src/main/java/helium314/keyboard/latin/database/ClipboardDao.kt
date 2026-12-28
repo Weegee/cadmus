@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin.database
 
+import helium314.keyboard.cadmus.PinnedOrder
 import android.content.ClipDescription
 import android.content.ContentValues
 import android.content.Context
@@ -141,6 +142,7 @@ class ClipboardDao private constructor(private val db: Database) {
 
     private fun updateTimestampAt(index: Int, timestamp: Long) {
         val entry = cache[index]
+        if (entry.isPinned) PinnedOrder.renamed(entry.timeStamp, timestamp)
         entry.timeStamp = timestamp
         cache.sort()
         listener?.onClipMoved(index, cache.indexOf(entry))
@@ -161,6 +163,7 @@ class ClipboardDao private constructor(private val db: Database) {
 
     fun togglePinned(id: Long) = synchronized(this) {
         val entry = cache.first { it.id == id }
+        PinnedOrder.forget(entry.timeStamp)
         entry.isPinned = !entry.isPinned
         entry.timeStamp = System.currentTimeMillis()
         if (listener != null) {
@@ -175,6 +178,17 @@ class ClipboardDao private constructor(private val db: Database) {
         cv.put(COLUMN_PINNED, entry.isPinned)
         cv.put(COLUMN_TIMESTAMP, entry.timeStamp)
         CadmusLog.io("clips.write") { db.writableDatabase.update(TABLE, cv, "$COLUMN_ID = ${entry.id}", null) }
+    }
+
+    /** moves the pinned clip at [from] to the place of the pinned clip at [to] */
+    fun movePinned(from: Int, to: Int): Boolean = synchronized(this) {
+        if (from !in cache.indices || to !in cache.indices || !cache[from].isPinned || !cache[to].isPinned)
+            return@synchronized false
+        val pinned = cache.filter { it.isPinned }.toMutableList()
+        pinned.add(pinned.indexOf(cache[to]), pinned.removeAt(pinned.indexOf(cache[from])))
+        PinnedOrder.save(pinned)
+        cache.sort()
+        true
     }
 
     /** takes the clip out of the list only, [finishRemoval] deletes it for good and [restore] brings it back */
@@ -321,6 +335,7 @@ class ClipboardDao private constructor(private val db: Database) {
         fun getInstance(context: Context): ClipboardDao? {
             if (instance == null)
                 try {
+                    PinnedOrder.load(context.prefs()) // before the history is read and sorted
                     instance = ClipboardDao(Database.getInstance(context))
                     clipFilesDir = File(context.filesDir, "clipboard")
                     clipFilesDir.mkdirs()

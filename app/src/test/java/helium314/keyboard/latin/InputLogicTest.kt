@@ -134,10 +134,40 @@ class InputLogicTest {
         (latinIME.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("", clip))
     }
 
+    // the history outlives a test
+    private fun forgetClips() = latinIME.clipboardHistoryManager.clearHistory()
+
     private fun isClipSuggested() =
         latinIME.clipboardHistoryManager.getClipboardSuggestionView(null, LinearLayout(latinIME)) != null
 
+    @Test fun `several copied texts stand side by side until each was pasted`() {
+        forgetClips()
+        listOf("Beispielstraße 12", "+49 561 0000", "https://example.org").forEachIndexed { i, clip ->
+            if (i > 0) Thread.sleep(5)
+            copy(clip)
+        }
+        fun chips() = (latinIME.clipboardHistoryManager.getClipboardSuggestionView(null, LinearLayout(latinIME)) as? ViewGroup)
+            ?.children?.toList().orEmpty().map { it.findViewById<TextView>(R.id.clipboard_suggestion_text) }
+        assertEquals(listOf("https://example.org", "+49 561 0000", "Beispielstraße 12"), chips().map { it.text.toString() })
+        chips()[1].performClick()
+        assertEquals("+49 561 0000", text)
+        assertEquals(listOf("https://example.org", "Beispielstraße 12"), chips().map { it.text.toString() })
+    }
+
+    @Test fun `Backspace takes back a pending space and nothing else`() {
+        reset()
+        chainInput("hel")
+        pickSuggestion("hello")
+        assertTrue(latinIME.mInputLogic.isSpacePending)
+        functionalKeyPress(KeyCode.DELETE)
+        assertFalse(latinIME.mInputLogic.isSpacePending)
+        assertEquals("hello", text)
+        chainInput("s")
+        assertEquals("hellos", text)
+    }
+
     @Test fun `a pasted clip is not suggested again`() {
+        forgetClips()
         copy("first clip")
         assertTrue(isClipSuggested())
         functionalKeyPress(KeyCode.CLIPBOARD_PASTE)
@@ -156,6 +186,7 @@ class InputLogicTest {
     }
 
     @Test fun `parts of a clip are offered until they were pasted`() {
+        forgetClips()
         copy("write to erika@example.org or call 030 1234567")
         fun chips(): List<View> {
             val view = latinIME.clipboardHistoryManager.getClipboardSuggestionView(null, LinearLayout(latinIME)) as? HorizontalScrollView
@@ -817,11 +848,11 @@ class InputLogicTest {
     @Test fun `remove glide typing word on delete`() {
         glideTypingInput("hello")
         assertEquals("hello", text)
+        // first the space that waits for the next word, then the swiped word as a whole
+        functionalKeyPress(KeyCode.DELETE)
+        assertEquals("hello", text)
         functionalKeyPress(KeyCode.DELETE)
         assertEquals("", text)
-
-        // todo: now we want some way to disable delete-all on backspace, either per setting or something else
-        //  need to avoid getting into the mWordComposer.isBatchMode() part of handleBackspaceEvent
     }
 
     @Test fun timestamp() {
