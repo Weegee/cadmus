@@ -402,8 +402,6 @@ class KeyboardPictureTest {
             Tour.isRequested = true
             Tour.onKeyboardOpened(view as ViewGroup, false)
             layOut()
-            fun texts(at: View): List<TextView> = if (at is TextView) listOf(at)
-                else (at as? ViewGroup)?.let { group -> (0 until group.childCount).flatMap { texts(group.getChildAt(it)) } }.orEmpty()
             val counter = texts(view.findViewById(R.id.cadmus_tour)).single { it.text.startsWith("1 von ") }
             assertEquals(1, counter.lineCount)
         } finally {
@@ -411,6 +409,49 @@ class KeyboardPictureTest {
             RuntimeEnvironment.setFontScale(1f)
         }
     }
+
+    /** address fields have a point where the emoji key is, so the step about that key waits */
+    @Test fun theStepAboutTheEmojiKeyWaitsForAFieldThatHasIt() {
+        val prefs = RuntimeEnvironment.getApplication().prefs()
+        /** opens a field of [variation], clicks through what is shown and returns the counters seen */
+        fun open(variation: Int): List<String> {
+            val (_, view) = start(PORTRAIT, InputType.TYPE_CLASS_TEXT or variation, strip = true)
+            val screen = onScreen(view)
+            val metrics = view.resources.displayMetrics
+            fun layOut() {
+                shadowOf(Looper.getMainLooper()).idle()
+                screen.measure(View.MeasureSpec.makeMeasureSpec(metrics.widthPixels, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(metrics.heightPixels, View.MeasureSpec.EXACTLY))
+                screen.layout(0, 0, metrics.widthPixels, metrics.heightPixels)
+            }
+            layOut()
+            Tour.onKeyboardOpened(view as ViewGroup, false)
+            layOut()
+            val counters = mutableListOf<String>()
+            while (Tour.isShown(view)) {
+                val card = view.findViewById<View>(R.id.cadmus_tour)
+                counters.add(texts(card).first { it.text.matches(Regex("\\d+ von \\d+")) }.text.toString())
+                texts(card).first { it is Button && it.text.toString() in listOf("Weiter", "Fertig") }.performClick()
+                layOut()
+            }
+            return counters
+        }
+        try {
+            prefs.edit(commit = true) { putInt(Tour.PREF_SEEN, 1) } // saw the introduction of 0.6.0
+            assertEquals(emptyList(), open(InputType.TYPE_TEXT_VARIATION_URI))
+            assertEquals(1, prefs.getInt(Tour.PREF_SEEN, 0))
+            prefs.edit(commit = true) { remove(Tour.PREF_SEEN) } // new: all but the last one
+            assertEquals(listOf("1 von 3", "2 von 3", "3 von 3"), open(InputType.TYPE_TEXT_VARIATION_URI))
+            assertEquals(1, prefs.getInt(Tour.PREF_SEEN, 0))
+            assertEquals(listOf("1 von 1"), open(InputType.TYPE_TEXT_VARIATION_NORMAL))
+            assertEquals(2, prefs.getInt(Tour.PREF_SEEN, 0))
+        } finally { // the preferences outlive a test
+            prefs.edit(commit = true) { remove(Tour.PREF_SEEN) }
+        }
+    }
+
+    private fun texts(at: View): List<TextView> = if (at is TextView) listOf(at)
+        else (at as? ViewGroup)?.let { group -> (0 until group.childCount).flatMap { texts(group.getChildAt(it)) } }.orEmpty()
 
     private fun find(at: View, type: Class<*>): View? = if (type.isInstance(at)) at
         else (at as? ViewGroup)?.let { group -> (0 until group.childCount).firstNotNullOfOrNull { find(group.getChildAt(it), type) } }

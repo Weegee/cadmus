@@ -83,10 +83,16 @@ object Tour {
         inputView.post { // the keys have their places now
             val keyboardView = inputView.findViewById<MainKeyboardView>(R.id.keyboard_view)
             if (isShown(inputView) || keyboardView?.isShown != true || findKey(keyboardView, 'a'.code) == null) return@post
-            inputView.addView(TourView(inputView.context, inputView, steps, stepAt.coerceIn(steps.indices), { stepAt = it }) {
+            // the last step is about the emoji key, which address fields and a setting take away
+            val hasEmojiKey = findKey(keyboardView, KeyCode.EMOJI) != null
+            val shown = steps.filter { it != Step.TOOLBAR || hasEmojiKey }
+            if (shown.isEmpty()) return@post
+            // a step held back stays new and comes in the next field that has its key
+            val seen = if (shown.size < steps.size) Step.TOOLBAR.since - 1 else Step.entries.maxOf { it.since }
+            inputView.addView(TourView(inputView.context, inputView, shown, stepAt.coerceIn(shown.indices), { stepAt = it }) {
                 stepAt = 0
                 isRequested = false
-                prefs.edit { putInt(PREF_SEEN, Step.entries.maxOf { it.since }) }
+                prefs.edit { putInt(PREF_SEEN, seen) }
                 close(inputView)
             })
         }
