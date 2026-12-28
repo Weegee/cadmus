@@ -170,4 +170,6 @@
     <string name="cadmus_reset">Reset</string>
     <string name="cadmus_learned_reset">Learned touch areas reset</string>
     <string name="cadmus_learned_legend">The crosses mark where the middle of each touch area has moved.</string>
+    <!-- label of the text field at the top of the settings -->
+    <string name="cadmus_try_keyboard">Try the keyboard here</string>
 </resources>

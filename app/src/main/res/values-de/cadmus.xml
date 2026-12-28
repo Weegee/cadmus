@@ -170,4 +170,5 @@
     <string name="cadmus_reset">Zurücksetzen</string>
     <string name="cadmus_learned_reset">Gelernte Trefferflächen zurückgesetzt</string>
     <string name="cadmus_learned_legend">Die Kreuze zeigen, wohin die Mitte jeder Trefferfläche gerückt ist.</string>
+    <string name="cadmus_try_keyboard">Hier die Tastatur ausprobieren</string>
 </resources>

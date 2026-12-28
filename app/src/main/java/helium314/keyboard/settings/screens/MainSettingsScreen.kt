@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.screens
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.material3.Text
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
@@ -39,6 +46,8 @@ import helium314.keyboard.settings.preferences.Preference
 fun MainSettingsScreen(onClickBack: () -> Unit) {
     SearchSettingsScreen(onClickBack, stringResource(R.string.english_ime_name), emptyList()) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+            TestField()
+            Spacer(Modifier.height(16.dp))
             SettingsCard(listOf(
                 { Entry(R.string.cadmus_page_languages, languages(),
                     R.drawable.ic_settings_languages, SettingsDestination.Languages) },
@@ -63,6 +72,13 @@ fun MainSettingsScreen(onClickBack: () -> Unit) {
             BottomSpace()
         }
     }
+}
+
+/** to try a changed setting without leaving the app (HeliBoard #2905); the text is gone when the page is left */
+@Composable
+private fun TestField() {
+    var text by remember { mutableStateOf("") }
+    OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.cadmus_try_keyboard)) })
 }
 
 @Composable
