@@ -83,6 +83,17 @@ class NewWordsTest {
         assertEquals("der", similar("nder"))
     }
 
+    @Test fun aWordIsLookedUpOnlyOnce() {
+        val asked = mutableListOf<String>()
+        val marks = TypoMarks { words ->
+            asked.addAll(words)
+            words.filter { it == "hauz" }.associateWith { "Haus" }
+        }
+        assertEquals(mapOf("hauz" to "Haus"), marks.of(listOf("hauz", "blorf")))
+        assertEquals(mapOf("hauz" to "Haus"), marks.of(listOf("hauz", "blorf", "zorp")))
+        assertEquals(listOf("hauz", "blorf", "zorp"), asked)
+    }
+
     @Test fun otherWordsAreNotSimilar() {
         assertNull(similar("nicht"))
         assertNull(similar("blorf"))

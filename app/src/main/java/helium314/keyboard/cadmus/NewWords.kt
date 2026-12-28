@@ -7,6 +7,7 @@ import helium314.keyboard.latin.utils.Log
 import java.io.File
 import java.io.IOException
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * A word no dictionary knows is learned only after it was typed several times, so that typing mistakes do not become
@@ -138,6 +139,22 @@ class NewWords(private val file: File) {
             }
             return best
         }
+    }
+}
+
+/** what [find] said about words, kept while a page is open: looking takes long */
+class TypoMarks(private val find: (Collection<String>) -> Map<String, String>) {
+    /** the frequent word per likely typo, empty for the other words */
+    private val looked = ConcurrentHashMap<String, String>()
+
+    /** asks [find] only about words it has not seen yet */
+    fun of(words: Collection<String>): Map<String, String> {
+        val new = words.filterNot(looked::containsKey)
+        if (new.isNotEmpty()) {
+            val found = find(new)
+            new.forEach { looked[it] = found[it] ?: "" }
+        }
+        return words.mapNotNull { word -> looked[word]?.ifEmpty { null }?.let { word to it } }.toMap()
     }
 }
 

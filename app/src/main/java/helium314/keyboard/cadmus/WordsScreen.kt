@@ -109,7 +109,8 @@ fun WordsScreen(startTab: WordsTab, onClickBack: () -> Unit) {
     var edited: Any? by remember { mutableStateOf(null) }
     var isAdding by rememberSaveable { mutableStateOf(false) }
     var loaded: Pair<WordsTab, List<WordRow>>? by remember { mutableStateOf(null) }
-    LaunchedEffect(tab, changes) { loaded = withContext(Dispatchers.IO) { tab to rowsOf(tab, ctx) } }
+    val typoMarks = remember { TypoMarks { likelyTypos(ctx, usedLocales(), it) } }
+    LaunchedEffect(tab, changes) { loaded = withContext(Dispatchers.IO) { tab to rowsOf(tab, ctx, typoMarks) } }
     BackHandler { if (search.isNotEmpty()) search = "" else onClickBack() }
 
     fun delete(row: WordRow) = scope.launch {
@@ -165,7 +166,7 @@ fun WordsScreen(startTab: WordsTab, onClickBack: () -> Unit) {
     }
 }
 
-private fun rowsOf(tab: WordsTab, context: Context): List<WordRow> = when (tab) {
+private fun rowsOf(tab: WordsTab, context: Context, typoMarks: TypoMarks): List<WordRow> = when (tab) {
     WordsTab.OWN -> getAllWords(context).map { word ->
         val language = word.locale.getLocaleDisplayNameForUserDictSettings(context)
         WordRow(word.word, listOfNotNull(language, word.shortcut?.let { context.getString(R.string.cadmus_word_shortcut, it) }).joinToString(),
@@ -180,7 +181,7 @@ private fun rowsOf(tab: WordsTab, context: Context): List<WordRow> = when (tab) 
         val newWords = NewWords.of(context)
         val own = getAllWords(context).map { it.word }.toSet()
         // seldom used, not proven and close to a frequent word: offered for deletion at the top
-        val typos = likelyTypos(context, usedLocales(), levels.filter { (word, inDictionaries) ->
+        val typos = typoMarks.of(levels.filter { (word, inDictionaries) ->
             howOftenGroup(inDictionaries.values.max()) < 2 && word !in own && newWords.count(word) < NewWords.USES_NEAR
         }.keys)
         levels.map { (word, inDictionaries) ->

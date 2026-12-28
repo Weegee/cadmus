@@ -285,13 +285,16 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
 
         // Add word to user dictionary if it is in no other dictionary except user history dictionary (i.e. typed again).
         val sv = Settings.getValues()
+        // taken now: adjustConfidences below changes it while the word is added in the background
+        val personalGroup = clearlyPreferredDictionaryGroup
         if (sv.mAddToPersonalDictionary // require the opt-in
             && sv.mAutoCorrectEnabled == sv.mAutoCorrectionEnabledPerUserSettings // don't add if user wants autocorrect but input field does not, see https://github.com/HeliBorg/HeliBoard/issues/427#issuecomment-1905438000
             && dictionaryGroups[0].hasDict(Dictionary.TYPE_USER_HISTORY) // require personalized suggestions
             && !wasAutoCapitalized // we can't be 100% sure about what the user intended to type, so better don't add it
             && words.size == 1 // only single words
+            && personalGroup != null // the language has to be clear
         ) {
-            scope.launch(Dispatchers.IO) { addToPersonalDictionaryIfInvalidButInHistory(suggestion) }
+            scope.launch(Dispatchers.IO) { addToPersonalDictionaryIfInvalidButInHistory(suggestion, personalGroup) }
         }
 
         var ngramContextForCurrentWord = ngramContext
@@ -447,9 +450,8 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         synchronized(wordsWaitingForHistory) { wordsWaitingForHistory[word] = addJob }
     }
 
-    private fun addToPersonalDictionaryIfInvalidButInHistory(word: String) {
+    private fun addToPersonalDictionaryIfInvalidButInHistory(word: String, dictionaryGroup: DictionaryGroup) {
         if (word.length <= 1) return
-        val dictionaryGroup = clearlyPreferredDictionaryGroup ?: return
         val userDict = dictionaryGroup.getSubDict(Dictionary.TYPE_USER) ?: return
         val userHistoryDict = dictionaryGroup.getSubDict(Dictionary.TYPE_USER_HISTORY) ?: return
         if (isValidWord(word, DictionaryFacilitator.ALL_DICTIONARY_TYPES, dictionaryGroup))
