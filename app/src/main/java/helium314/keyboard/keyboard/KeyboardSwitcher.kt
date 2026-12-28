@@ -624,7 +624,7 @@ class KeyboardSwitcher private constructor() {
             setMainKeyboardFrame(currentSettingsValues, toggleState)
             // TODO: pass this object to setKeyboard instead of getting the current values.
             val oldKeyboard = inputView.keyboardView.keyboard
-            val newKeyboard = keyboardLayoutSet!!.getKeyboard(keyboardElement)
+            val newKeyboard = CadmusLog.io("layout.load") { keyboardLayoutSet!!.getKeyboard(keyboardElement) }
             inputView.keyboardView.setKeyboard(newKeyboard)
             inputView.root.setKeyboardTopPadding(newKeyboard.mTopPadding)
             inputView.keyboardView.setKeyPreviewPopupEnabled(currentSettingsValues.mKeyPreviewPopupOn)
