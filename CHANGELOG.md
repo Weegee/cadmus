@@ -12,6 +12,7 @@
 - New: a debug log without your words (Help and about), a field to try the keyboard in Settings, tools to compare recorded typing.
 - Fixed: a dictionary could fail to load right after an install or update, leaving you without suggestions.
 - Fixed: the typing record loses no touches when you type fast and knows how long the space bar was held; backups keep words about to be learned; large text no longer cuts off the introduction (shown once again), Words or Backup.
+- Fixed: the first page of the setup shows the Cadmus keyboard, in light and dark, not the old one with comma and period keys.
 
 ## 0.6.0
 

@@ -556,6 +556,24 @@ class KeyboardPictureTest {
         Tour.isRequested = false
     }
 
+    /** the first page of the setup: welcome-light.png and welcome-dark.png are setup_welcome_image.png
+     * in res/drawable-nodpi and res/drawable-night-nodpi; 375 dp at hdpi make them 563 pixels wide */
+    @Test fun drawWelcome() {
+        assumeTrue(!System.getenv("CADMUS_PICTURES").isNullOrEmpty())
+        val prefs = RuntimeEnvironment.getApplication().prefs()
+        // here the languages have no names; this is what the space bar writes where the names don't fit
+        prefs.edit(commit = true) { putString(Settings.PREF_SPACE_BAR_TEXT, "DE - EN") }
+        try {
+            for ((name, night) in listOf("light" to "notnight", "dark" to "night")) {
+                val (switcher, view) = start("en-w375dp-h812dp-port-$night-hdpi")
+                assertEquals(listOf<String?>("123", "emoji", "space", "enter_key"), bottomRow(switcher))
+                draw(view, "welcome-$name")
+            }
+        } finally { // the preferences outlive a test
+            prefs.edit(commit = true) { remove(Settings.PREF_SPACE_BAR_TEXT) }
+        }
+    }
+
     private companion object {
         const val PORTRAIT = "de-w412dp-h915dp-port-notnight-420dpi"
         const val LANDSCAPE = "de-w915dp-h412dp-land-notnight-420dpi"
