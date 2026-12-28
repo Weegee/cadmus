@@ -1,6 +1,6 @@
 # Open HeliBoard reports
 
-Every open report, wish and pull request at [HeliBorg/HeliBoard](https://github.com/HeliBorg/HeliBoard/issues) on 2026-12-28, seen from Cadmus: 878 issues and 36 pull requests. Nothing is changed in the code yet.
+Every open report, wish and pull request at [HeliBorg/HeliBoard](https://github.com/HeliBorg/HeliBoard/issues) on 2026-12-28, seen from Cadmus: 878 issues and 36 pull requests. What has changed in the code since is under "Done, not released yet"; the counts below are those of 2026-12-28 before any change.
 
 Merged at HeliBoard since 4.3-beta2: nothing. Its main branch was still that release (last change 2026-11-15).
 
@@ -14,6 +14,22 @@ Merged at HeliBoard since 4.3-beta2: nothing. Its main branch was still that rel
 | Recognised by the title only, not checked | 145 |
 
 Read in full (description without template parts, very long ones up to about 4000 characters): to take over, not reproducible, wishes not taken over. Read in part: what counted as already done (first 900 characters) and what waits for a choice (first 450 characters). Not read again: the other entries, which keep their earlier verdict or the one from a short excerpt or the title. Comments, screenshots and logs were not read. "Take over" comes from the report text and the code, not from a test on a phone. Code locations name the file and line on 2026-12-28.
+
+## Done, not released yet
+
+Form w5zm98 was answered on 2026-12-28. Build: 551, 818, 890, 908, 1005, 1803, 1805, 2053, 2352, 2483, 2491, 2558, 2695, 2704, 2797, 2905 and removing the floating and split keyboard. Do not build: 771, 1699, 2524, 2964, 2966.
+
+| Report | What | Proof |
+|---|---|---|
+| 1592, 2677, 2678, 2680, 2708, 2709, 2725, 2729, 2849, 2888, 2918, 2950 | Floating and split keyboard removed | `SplitRemovalTest` |
+| 1502, 2797 | Back to the letters after an apostrophe on the symbol page | `InputTest` |
+| 2840 | Cut without a selection takes the whole text | `InputTest` |
+| 908 | Copy ends the selection | `InputTest` |
+| 2491 | Codes and card numbers show as asterisks in the suggestion | `SecretNumbersTest` |
+| 2352 | Words in all capitals keep ẞ | `AllCapsTest` |
+| 1816 | The search field of the settings asks for the interface language | code only |
+| 1833 | No log line per key | code only |
+| 2558 | A black theme with a pure black background exists ("Black") | `colors.xml`, `KeyboardTheme.kt` |
 
 ## To take over
 
@@ -33,8 +49,7 @@ Read in full (description without template parts, very long ones up to about 400
 | 1638 | A word of the personal dictionary that starts with digits ("1000AA") can only be suggested once letters follow the digits. Check on a phone first | `Suggest.kt:95` |
 | 2851 | The spell checker underlines single letters and links | `AndroidWordLevelSpellCheckerSession.kt:266`, `:287` |
 | 989 | A key pressed while a long-press popup is open may get lost. Check on a phone first | `PointerTracker.java:709` |
-| 2840 | Cut without a selection takes the whole text, like Copy | `InputLogic.java:760` |
-| 2916 | A slash ends a word in address fields | `InputLogic.java:941` |
+| 2916 | A slash ends a word in address fields. Read the report first: `InputLogicTest` holds that the whole address stays one word | `InputLogic.java:941` |
 | 1078, 2959 | § and a real minus sign are easier to reach | `symbols/symbols.json` (§ sits on `&`, no real minus yet) |
 
 ### 3. Keys, toolbar, clipboard
@@ -42,7 +57,6 @@ Read in full (description without template parts, very long ones up to about 400
 | Report | What | Where |
 |---|---|---|
 | 2796, 2826, 2843 | The space bar keeps its width on the symbol page (the number pad key moves) | `functional_keys.json:11` |
-| 1816 | The search field of the settings asks for the interface language (`hintLocales`, pull request) | `SearchScreen.kt:244` |
 | 2936 | The D-pad switch in the settings does nothing: repair or remove it | `functional_keys.json:18`, `SettingsPages.kt:183` |
 | 2693 | Closing the number pad or D-pad returns to the letters (pull request) | `KeyboardState.kt:171` |
 | 2446, 2447 | An emoji picked in the search can get lost (pull request). Check on a phone first | `StuffReceiver.kt:50` |
@@ -76,17 +90,13 @@ Read in full (description without template parts, very long ones up to about 400
 | Report | What | Where |
 |---|---|---|
 | 1257, 1724, 2076, 2274 | Speed, memory and energy: part of the audit | `LatinIME.java:90` |
-| 1833 | Two log lines are written for every key on every keyboard load while debug mode is on: remove them (pull request) | `KeyboardBuilder.kt:121`, `KeyboardParser.kt:144` |
 
-### 8. Matters of taste, chosen for now
+### 8. Matters of taste
 
-An AI assistant made these choices for now, not the maintainer. Asked in form w5zm98, which stays open: an answer there overrules this table.
+Confirmed in form w5zm98.
 
 | Report | What | Where |
 |---|---|---|
-| 1592, 2677, 2678, 2680, 2708, 2709, 2725, 2729, 2849, 2888, 2918, 2950 | Remove the floating and split keyboard, in a commit of its own so it can be taken back | `ToolbarUtils.kt:92`, `KeyboardSwitcher.kt:234` |
-| 1502, 2797 | Back to the letters after an apostrophe on the symbol page | `KeyboardState.kt:455` |
-| 2491 | Codes and card numbers from the clipboard show as asterisks | `ClipboardHistoryManager.kt:235` |
 | 2695 | Toolbar keys that are switched on stand out | `ToolbarUtils.kt:115` |
 
 ### 9. Counted as done before, without proof
@@ -107,16 +117,20 @@ No change in the code or the changelog shows that these are fixed.
 | 2339 | With the theme "Dynamic", a grey phone palette gives a grey keyboard | `Colors.kt:105` |
 | 2782 | Toolbar keys vibrate. The report says the phone's own duration, the only one Cadmus has, was silent there | `SuggestionStripView.kt:340` |
 
-## Waiting for your choice
+## Chosen in form w5zm98, not built yet
 
-The other wishes of form w5zm98. Nothing of this is built without an answer there.
-
-| Report | Question |
+| Report | What |
 |---|---|
-| 551, 1803, 1805, 2352 | Small typing habits |
-| 771, 818, 1005, 1699, 2053, 2964, 2966 | Clipboard, suggestions and words |
-| 2230, 2304 | Not named in the form. The same wish as its toolbar key that adds the last word to the dictionary (771, 1699, 2966) |
-| 890, 908, 2483, 2524, 2558, 2704, 2905 | Look and view |
+| 551 | Caps lock off after sending |
+| 1803, 1805 | A pending space is visible and can be deleted on its own |
+| 1005 | Offer several copied texts at once |
+| 818, 2053 | Sort pinned entries yourself |
+| 890 | Suggestions for a selected word |
+| 2483 | Quotes and brackets close by themselves |
+| 2704 | An emoji goes next to the word, not in its place |
+| 2905 | A test field in the settings |
+
+2230 and 2304 are the same wish as 771, 1699 and 2966, which is not built.
 
 ## Already done
 
