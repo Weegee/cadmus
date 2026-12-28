@@ -180,6 +180,12 @@ msgstr "Dieselben Berührungen auf anderen Anordnungen"
 msgid "Too few letter touches: %d, needed at least %d."
 msgstr "Zu wenige Buchstaben-Berührungen: %d, nötig sind mindestens %d."
 
+msgid "With 0 % lower, touches count as in the app: the gap below a key belongs to it, and the letters take touches a tenth of a key further left than drawn."
+msgstr "Bei 0 % tiefer zählen Berührungen wie in der App: Die Lücke unter einer Taste gehört zu ihr, und die Buchstaben nehmen Berührungen ein Zehntel Taste weiter links an als gezeichnet."
+
+msgid "With 0 % lower, touches count as in the app: the gap below a key belongs to it."
+msgstr "Bei 0 % tiefer zählen Berührungen wie in der App: Die Lücke unter einer Taste gehört zu ihr."
+
 msgid "A calculation, not a test: fingers adapt to other keys."
 msgstr "Eine Rechnung, kein Test: Finger stellen sich auf andere Tasten ein."
 

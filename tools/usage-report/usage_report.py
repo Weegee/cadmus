@@ -25,6 +25,7 @@ BORROW = {"ü": "p", "ö": "l", "ä": "l"}  # a new key in column 11 is reached 
 BASE_LETTER = {"ä": "a", "ö": "o", "ü": "u", "ß": "s"}
 HEIGHTS = (0.9, 1.0, 1.1, 1.2)
 SHIFTS = (0.0, 0.1, 0.2)     # hit areas moved down, in row heights
+LETTERS_LEFT = 0.1           # as in cadmus/TouchAreas.kt: letters in portrait reach further left, in key widths
 MARKS = ".,"                 # recorded in lines of their own
 LONG_SIDE_PER_SHORT = 2992 / 1344  # Pixel 8 Pro, for data recorded only in landscape
 NEEDED_FOR_LAYOUTS = 4000    # touches to tell miss rates one point apart (about 5 percent, 95 percent)
@@ -142,6 +143,9 @@ class Layout:
         any_key = next(iter(self.keys.values()), (0, 0, 0, 0, self.w / 10, self.h / 4))
         self.pitch = statistics.median(steps) if steps else any_key[4]
         self.row = statistics.median(heights) if heights else any_key[5]
+        # the drawn key is lower than the row by the gap
+        self.key = statistics.median(k[5] for c, k in self.keys.items() if c.isalpha()) if rows else any_key[5]
+        self.columns = len(rows[tops[0]]) if rows else max(1, round(self.w / self.pitch))
         self.edge = {char for row in rows.values() for _x, char in (min(row), max(row))}
         self.orientation = "landscape" if self.w >= 2.2 * self.h else "portrait"
 
@@ -411,7 +415,7 @@ class Sample:
         self.near = (abs(x - cx) <= max(1.5 * layout.pitch, layout.keys[meant][4] / 2 + 0.5 * layout.pitch)
                      and abs(self.height) <= 1.5)
         self.x_mm, self.y_mm = (x - cx) / scale, (y - cy) / scale
-        self.row_mm = layout.row / scale
+        self.row_mm, self.key_mm = layout.row / scale, layout.key / scale
         self.edge = meant in layout.edge
         self.left = cx < layout.w / 2
         self.held, self.pause, self.travel = held, pause, travel
@@ -573,14 +577,17 @@ def umlaut_report(words, samples):
     return rows
 
 
-def miss_share(residuals, row_mm, pitch_mm, height, shift, outer_left, outer_right, top):
-    """share of the touches that fall outside the cell of their key"""
-    row = row_mm * height
+def miss_share(residuals, key_mm, row_mm, pitch_mm, height, shift, left, outer_left, outer_right, top):
+    """share of the touches for which the app would take another key; the residuals are from the middle of the
+    drawn key. As hitBox in Key.java: a key takes the whole gap below it and half of the gap on each side.
+    left: how far the areas lie further left than the keys are drawn, in key widths"""
+    row, key = row_mm * height, key_mm * height
     missed = 0
     for x, y in residuals:
-        x_wrong = (x < -pitch_mm / 2 and not outer_left) or (x > pitch_mm / 2 and not outer_right)
+        x += left * pitch_mm
+        x_wrong = (x < -pitch_mm / 2 and not outer_left) or (x >= pitch_mm / 2 and not outer_right)
         y -= shift * row
-        y_wrong = (y < -row / 2 and not top) or y > row / 2
+        y_wrong = (y < -key / 2 and not top) or y >= row - key / 2
         missed += x_wrong or y_wrong
     return missed / len(residuals)
 
@@ -592,8 +599,10 @@ def simulate(words, samples, language, orientation, min_n, scale):
     if not layouts or len(near) < min_n:
         return None, len(near)
     widest = max((w.layout for w in words if w.layout), key=lambda lay: lay.w)
-    width_mm = widest.w / scale(widest)
+    width_mm = widest.columns * widest.pitch / scale(widest)  # of the letters, without a margin at the sides
     row_mm = statistics.median(s.row_mm for s in near)
+    key_mm = statistics.median(s.key_mm for s in near)
+    left = LETTERS_LEFT if orientation == "portrait" else 0
     residuals = defaultdict(list)
     for sample in near:
         residuals[sample.meant].append((sample.x_mm, sample.y_mm))
@@ -613,7 +622,7 @@ def simulate(words, samples, language, orientation, min_n, scale):
                     source = key if len(residuals[key]) >= min_n else BORROW.get(key, key)
                     values = residuals[source] if len(residuals[source]) >= min_n else pooled
                     outer = row < 2  # the lowest row has shift and delete beside it
-                    missed += count * miss_share(values, row_mm, width_mm / columns, height, shift,
+                    missed += count * miss_share(values, key_mm, row_mm, width_mm / columns, height, shift, left,
                                                  outer and key == rows[row][0], outer and key == rows[row][-1],
                                                  row == 0)
                     total += count
@@ -799,7 +808,11 @@ def build_reports(data, screen_mm, min_n):
                     row[5 if columns == 10 else 6] = f"{num(100 * miss)} % ({interval(miss, n)})"
             main += layout_table([row for row in result if row[1] == 1.0 or row[2] == 0], n)
             detail += "### " + _("The same touches on other layouts") + "\n\n" + layout_table(result, n) + "\n"
-            main += "\n" + _("A calculation, not a test: fingers adapt to other keys.")
+            areas = (_("With 0 % lower, touches count as in the app: the gap below a key belongs to it, "
+                       "and the letters take touches a tenth of a key further left than drawn.")
+                     if orientation == "portrait" else
+                     _("With 0 % lower, touches count as in the app: the gap below a key belongs to it."))
+            main += "\n" + areas + " " + _("A calculation, not a test: fingers adapt to other keys.")
             if n < NEEDED_FOR_LAYOUTS:
                 main += " " + _("To tell layouts one point apart, about %d touches are needed; there are %d.") % (
                     NEEDED_FOR_LAYOUTS, n)

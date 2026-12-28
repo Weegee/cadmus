@@ -158,6 +158,47 @@ class Reading(unittest.TestCase):
         self.assertEqual(800, n)
         self.assertGreater(miss[11, 1.0, 0.0], miss[10, 1.0, 0.0])
 
+    def missed_as_in_the_app(self, width, margin, left, orientation):
+        """invented touches all over the keys, counted with boxes built like those of the app and by simulate"""
+        random.seed(2)
+        keys = [[ord(c), margin + centre(c)[0] - 45, row * ROW + 10, 90, 130]
+                for row, letters in enumerate(ROWS) for c in letters]
+        rows, missed, total = [{"day": "2030-01-01", "v": "0", "layout": {"w": width, "h": HEIGHT, "keys": keys}}], 0, 0
+        for i in range(60):
+            touches = []
+            for row, letters in enumerate(ROWS):
+                for c in letters:
+                    start = margin + centre(c)[0] - 50
+                    x = start + 50 + random.randrange(-99, 100, 2)
+                    y = row * ROW + 75 + random.randrange(-100, 101, 2)
+                    # the box: from the top of the key to the top of the next row, the letters further left
+                    at_x, at_y = x + left, y
+                    wrong_x = ((at_x < start and not (row < 2 and c == letters[0]))
+                               or (at_x >= start + KEY and not (row < 2 and c == letters[-1])))
+                    wrong_y = (at_y < row * ROW + 10 and row > 0) or at_y >= (row + 1) * ROW + 10
+                    missed += wrong_x or wrong_y
+                    total += 1
+                    touches.append([ord(c), x, y, x, y, 200, 80, 50, 40, 0, 500])
+            rows.append(word("".join(ROWS), touches=touches, b=str(i)))
+        words = self.read(folder_with(self.directory.name, rows)).words
+        samples = [s for w in words for s in report.samples_of(w, 10)]
+        result, n = report.simulate(words, samples, "de", orientation, 30, lambda _layout: 10)
+        self.assertEqual(total, n)
+        miss = {(columns, height, shift): value for columns, height, shift, value, _long in result}
+        self.assertAlmostEqual(missed / total, miss[10, 1.0, 0.0])
+
+    def test_portrait_counts_the_gap_below_and_the_shift_to_the_left(self):
+        self.missed_as_in_the_app(width=WIDTH, margin=0, left=KEY // 10, orientation="portrait")
+
+    def test_landscape_with_margins_takes_the_width_from_the_keys(self):
+        self.missed_as_in_the_app(width=1400, margin=200, left=0, orientation="landscape")
+
+    def test_shift_to_the_left_is_the_one_of_the_app(self):
+        source = HERE.parents[1] / "app/src/main/java/helium314/keyboard/cadmus/TouchAreas.kt"
+        if not source.exists():
+            self.skipTest("the app in this checkout shifts no touch areas")
+        self.assertIn(f"LETTERS_LEFT = {report.LETTERS_LEFT}f", source.read_text(encoding="utf-8"))
+
     def test_heliboard_traces_as_lines_and_as_export(self):
         for text in ("".join(json.dumps(t) + "\n" for t in (trace("a"), trace("a"), trace("b"))),
                      json.dumps([trace("a"), trace("b")]),
