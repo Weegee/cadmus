@@ -2,15 +2,15 @@
 
 ## Unreleased
 
+- A new word is learned after typing it twice (four times if it looks like a typo), also with two languages, though not from a capital at a sentence start. Possible typos are marked at the top of Learned.
 - New under Writing, both off from the start: "Learn where I tap" moves the touch areas, "Learn from my slips" weighs confused letters in the correction and stops what you keep taking back. Numbers only, no words.
 - The 123 and #+= pages are arranged as on the iPhone and lost the number pad key; mail and web address fields show keys such as @ or .com. Clipboard and settings: hold the emoji key.
 - The bottom row is the iPhone's (123, emoji, space, enter), and the 123 and #+= pages are arranged as on the iPhone. Mail and web address fields show keys such as @ or .com.
 - Clipboard and settings are on the emoji key: hold it. The floating and the split keyboard are gone.
 - Brackets and quotes close by themselves (switch it off under Writing). Caps lock ends once a message is sent. An emoji from the suggestions goes next to the word.
 - The toolbar stays open while you use arrows, undo and redo, switched-on keys are coloured, and closing the number pad or D-pad returns to the letters.
-- A new word is learned only after you typed it twice, four times if it looks like a typo of a common word. With two languages, new words are no longer lost.
-- Learned words that may be typos are marked at the top of the list, so you can delete them.
 - Cut without a selection takes the whole text, Copy ends the selection, and words in all capitals keep ß as ẞ.
+- Fixed: your typing record no longer loses touches when fingers overlap or you swipe the next word, and it knows how long the space bar was held.
 - A copied one-time code or card number shows as asterisks in the suggestion. The settings search asks for the language of the settings.
 - Fewer wrong letters: higher keys in landscape (a height you set stays), edge touches hit a key, and in portrait the letters react a little further left.
 - New: a debug log, on from the start, records speed and faults, never what you type. It is under Help and about.

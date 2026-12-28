@@ -11,6 +11,8 @@ Open the Cadmus settings, **Words**.
 
 A word no dictionary knows is learned once you have typed it twice. One that looks like a typing mistake of a common word takes four times. Taking it back or deleting it counts against it.
 
+Until a word is learned, a use with a capital at the start of a sentence does not count: Cadmus cannot tell whether the capital belongs to the word.
+
 **Maybe a typo, close to “…”** at the top of **Learned** marks words Cadmus may have picked up by mistake. Delete the ones you do not want.
 
 The bin deletes a word, **Undo** brings it back. The search field finds a word in the open tab.
