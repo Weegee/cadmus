@@ -1899,10 +1899,12 @@ public final class InputLogic {
         final WordComposer composer = new WordComposer();
         final int[] codePoints = StringUtils.toCodePointArray(word);
         composer.setComposingWord(codePoints, getCoordinatesForCurrentKeyboard(codePoints));
-        doShowSuggestionsAndClearAutoCorrectionIndicator(mSuggest.getSuggestedWords(composer, null,
-                getNgramContextFromNthPreviousWordForSuggestion(settingsValues.mSpacingAndPunctuations, 1),
-                keyboard, settingsValues.mSettingsValuesForSuggestion, false /* isCorrectionEnabled */,
-                InputStyle.RECORRECTION, SuggestedWords.NOT_A_SEQUENCE_NUMBER));
+        // looked up off the main thread; a tap replaces the selection only while it still is this word
+        mInputLogicHandler.getSuggestedWords(() -> doShowSuggestionsAndClearAutoCorrectionIndicator(
+                mSuggest.getSuggestedWords(composer, null,
+                        getNgramContextFromNthPreviousWordForSuggestion(settingsValues.mSpacingAndPunctuations, 1),
+                        keyboard, settingsValues.mSettingsValuesForSuggestion, false /* isCorrectionEnabled */,
+                        InputStyle.RECORRECTION, SuggestedWords.NOT_A_SEQUENCE_NUMBER)));
     }
 
     private void restartSuggestions(TextAtCursor.WordAtCursor word) {
