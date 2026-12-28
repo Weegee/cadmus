@@ -2,6 +2,7 @@
 package helium314.keyboard.keyboard.internal.keyboard_parser
 
 import android.content.Context
+import helium314.keyboard.cadmus.CadmusLog
 import helium314.keyboard.cadmus.Emoticons
 import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.Key.KeyParams
@@ -147,7 +148,7 @@ private fun getEmojiFileName(category: KeyboardElement) = when (category) {
 }
 
 private fun loadEmojiFile(emojiFileName: String, context: Context): List<String> =
-    context.assets.open("emoji/$emojiFileName").reader().use { it.readLines() }
+    CadmusLog.io("emoji.read") { context.assets.open("emoji/$emojiFileName").reader().use { it.readLines() } }
 
 const val EMOJI_HINT_LABEL = "◥"
 
