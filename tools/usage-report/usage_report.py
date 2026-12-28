@@ -262,7 +262,8 @@ def correct_earlier(data, before, after):
 
 
 def read_traces(path, data):
-    """swipes collected by HeliBoard: one object per line, or the array of its export"""
+    """swipes collected by HeliBoard: one object per line, or the array of its export. A line of the database
+    holds the object as data, with the word beside it"""
     text = path.read_text(encoding="utf-8", errors="replace")
     if text.lstrip().startswith("["):
         try:
@@ -280,6 +281,8 @@ def read_traces(path, data):
     seen = set()
     for item in items:
         try:
+            outer_word = item.get("word")
+            item = item.get("data", item)
             uuid = item.get("uuid")
             if uuid and uuid in seen:
                 continue
@@ -294,7 +297,7 @@ def read_traces(path, data):
             path_px = sum(math.hypot(b["x"] - a["x"], b["y"] - a["y"])
                           for a, b in zip(points, points[1:]) if a["id"] == b["id"])
             dictionaries = sorted(item.get("dictionaries", []), key=lambda d: d.get("type") != "main")
-            word = item.get("targetWord") or ""
+            word = item.get("targetWord") or outer_word or ""
             data.traces.append({
                 "language": next((language_of(d["language"]) for d in dictionaries if d.get("language")), "?"),
                 "orientation": "landscape" if board["width"] >= 2.2 * board["height"] else "portrait",
