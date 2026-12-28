@@ -15,6 +15,7 @@ import android.content.pm.PackageManager;
 import android.content.res.TypedArray;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.drawable.Drawable;
 import android.graphics.Paint;
 import android.graphics.Paint.Align;
 import android.graphics.Typeface;
@@ -57,6 +58,7 @@ import helium314.keyboard.latin.settings.Settings;
 import helium314.keyboard.latin.suggestions.SuggestedWords;
 import helium314.keyboard.latin.utils.KtxKt;
 import helium314.keyboard.latin.utils.LanguageOnSpacebarUtils;
+import helium314.keyboard.cadmus.PendingSpace;
 import helium314.keyboard.latin.utils.Log;
 import helium314.keyboard.latin.utils.TypefaceUtils;
 
@@ -75,6 +77,8 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
 
     /* Space key and its icon and background. */
     private Key mSpaceKey;
+    private boolean mSpacePending;
+    private PendingSpace mPendingSpace;
     // Stuff to draw language name on spacebar.
     private final int mLanguageOnSpacebarFinalAlpha;
     private final ObjectAnimator mLanguageOnSpacebarFadeoutAnimator;
@@ -169,6 +173,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
                 * Settings.getValues().mFontSizeMultiplier;
         final Colors colors = Settings.getValues().mColors;
         mLanguageOnSpacebarTextColor = colors.get(ColorType.SPACE_BAR_TEXT);
+        mPendingSpace = new PendingSpace(colors.get(ColorType.ACTION_KEY_BACKGROUND));
         mLanguageOnSpacebarTextShadowRadius = mainKeyboardViewAttr.getFloat(
                 R.styleable.MainKeyboardView_languageOnSpacebarTextShadowRadius,
                 LANGUAGE_ON_SPACEBAR_TEXT_SHADOW_RADIUS_DISABLED);
@@ -701,6 +706,20 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         invalidateKey(mSpaceKey);
     }
 
+    /** Lights up the space bar while a space is waiting for the next word. */
+    public void setSpacePending(final boolean pending) {
+        if (mSpacePending == pending) return;
+        mSpacePending = pending;
+        invalidateKey(mSpaceKey);
+    }
+
+    @Override
+    protected void onDrawKeyBackground(@NonNull final Key key, @NonNull final Canvas canvas,
+            @NonNull final Drawable background) {
+        super.onDrawKeyBackground(key, canvas, mSpacePending && key.getCode() == Constants.CODE_SPACE
+                ? mPendingSpace.background(background) : background);
+    }
+
     @Override
     protected void onDrawKeyTopVisuals(@NonNull final Key key, @NonNull final Canvas canvas,
             @NonNull final Paint paint, @NonNull final KeyDrawParams params) {
@@ -709,7 +728,10 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         }
         super.onDrawKeyTopVisuals(key, canvas, paint, params);
         final int code = key.getCode();
-        if (code == Constants.CODE_SPACE) {
+        if (code == Constants.CODE_SPACE && mSpacePending) {
+            mPendingSpace.drawLabel(getContext().getString(R.string.pending_space), key, canvas, paint,
+                    mLanguageOnSpacebarTextSize, mLanguageOnSpacebarHorizontalMargin);
+        } else if (code == Constants.CODE_SPACE) {
             // If input language are explicitly selected.
             if (mLanguageOnSpacebarFormatType != LanguageOnSpacebarUtils.FORMAT_TYPE_NONE) {
                 drawLanguageOnSpacebar(key, canvas, paint);

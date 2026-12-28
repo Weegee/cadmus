@@ -165,7 +165,7 @@ public final class InputLogic {
         mConnection.onStartInput();
         resetComposingState(true /* alsoResetLastComposedWord */);
         mDeleteCount = 0;
-        mSpaceState = SpaceState.NONE;
+        setSpaceState(SpaceState.NONE);
         mRecapitalizeStatus.disable(); // Do not perform recapitalize until the cursor is moved once
         mSuggestedWords = SuggestedWords.getEmptyInstance();
         // In some cases (e.g. after rotation of the device, or when scrolling the text before bringing up keyboard)
@@ -214,7 +214,7 @@ public final class InputLogic {
         resetComposingState(true);
         mInputLogicHandler.reset();
         TypingRecorder.INSTANCE.onSwipeDropped(); // a result still pending will not come
-        mSpaceState = SpaceState.NONE;
+        setSpaceState(SpaceState.NONE);
     }
 
     /**
@@ -254,7 +254,7 @@ public final class InputLogic {
         mConnection.commitText(text, 1);
         mConnection.endBatchEdit();
         // Space state must be updated before calling updateShiftState
-        mSpaceState = SpaceState.NONE;
+        setSpaceState(SpaceState.NONE);
         inputTransaction.setDidAffectContents();
         inputTransaction.requireShiftUpdate(InputTransaction.SHIFT_UPDATE_NOW);
         return inputTransaction;
@@ -353,7 +353,7 @@ public final class InputLogic {
 
         // Space state must be updated before calling updateShiftState
         if (settingsValues.mAutospaceAfterSuggestion)
-            mSpaceState = SpaceState.PHANTOM;
+            setSpaceState(SpaceState.PHANTOM);
         inputTransaction.requireShiftUpdate(InputTransaction.SHIFT_UPDATE_NOW);
         setInlineEmojiSearchAction(false);
 
@@ -403,7 +403,7 @@ public final class InputLogic {
         // the call to updateShiftState.
         // We set this to NONE because after a cursor move, we don't want the space
         // state-related special processing to kick in.
-        mSpaceState = SpaceState.NONE;
+        setSpaceState(SpaceState.NONE);
         mAutoClose.forget();
 
         final boolean selectionChangedOrSafeToReset =
@@ -566,7 +566,7 @@ public final class InputLogic {
             boolean autoShiftHasBeenOverridden =
                 (keyboardSwitcher.getKeyboardCapsMode() == CapsMode.OFF) != (getCurrentAutoCapsState(settingsValues) == 0);
             if (settingsValues.mAutospaceBeforeGestureTyping)
-                mSpaceState = SpaceState.PHANTOM; // influences autoCapsState
+                setSpaceState(SpaceState.PHANTOM); // influences autoCapsState
             if (!autoShiftHasBeenOverridden) {
                 // When we change the space state, we need to update the shift state of the
                 // keyboard unless it has been overridden manually. This is happening for example
@@ -721,7 +721,7 @@ public final class InputLogic {
                 inputTransaction.requireShiftUpdate(InputTransaction.SHIFT_UPDATE_NOW);
                 inputTransaction.setRequiresUpdateSuggestions();
                 if (mSpaceState == SpaceState.PHANTOM && sv.mShiftRemovesAutospace)
-                    mSpaceState = SpaceState.NONE;
+                    setSpaceState(SpaceState.NONE);
                 break;
             }
             case KeyCode.CAPS_LOCK: {
@@ -951,7 +951,7 @@ public final class InputLogic {
             final InputTransaction inputTransaction,
             final LatinIME.UIHandler handler) {
         final int codePoint = event.getCodePoint();
-        mSpaceState = SpaceState.NONE;
+        setSpaceState(SpaceState.NONE);
         final SettingsValues sv = inputTransaction.getSettingsValues();
 
         // wrap / unwrap selected text in codepoint pairs
@@ -1100,7 +1100,7 @@ public final class InputLogic {
             final boolean swapWeakSpace = tryStripSpaceAndReturnWhetherShouldSwapInstead(event, inputTransaction);
 
             if (swapWeakSpace && trySwapSwapperAndSpace(event, inputTransaction)) {
-                mSpaceState = SpaceState.WEAK;
+                setSpaceState(SpaceState.WEAK);
             } else if ((settingsValues.mInputAttributes.mInputType & InputType.TYPE_MASK_CLASS) != InputType.TYPE_CLASS_TEXT
                     && codePoint >= '0' && codePoint <= '9') {
                 // weird issue when committing text: https://github.com/HeliBorg/HeliBoard/issues/585
@@ -1182,14 +1182,14 @@ public final class InputLogic {
         }
 
         if (tryPerformDoubleSpacePeriod(event, inputTransaction)) {
-            mSpaceState = SpaceState.DOUBLE;
+            setSpaceState(SpaceState.DOUBLE);
             inputTransaction.setRequiresUpdateSuggestions();
         } else if (swapWeakSpace && trySwapSwapperAndSpace(event, inputTransaction)) {
-            mSpaceState = SpaceState.SWAP_PUNCTUATION;
+            setSpaceState(SpaceState.SWAP_PUNCTUATION);
             mSuggestionStripViewAccessor.setNeutralSuggestionStrip();
         } else if (Constants.CODE_SPACE == codePoint) {
             if (!(mSuggestedWords instanceof PunctuationSuggestions)) {
-                mSpaceState = SpaceState.WEAK;
+                setSpaceState(SpaceState.WEAK);
             }
 
             startDoubleSpacePeriodCountdown(inputTransaction);
@@ -1213,7 +1213,7 @@ public final class InputLogic {
                 // separator does not normally need a space on the right (that's the difference
                 // between swappers and strippers), so we should not stay in phantom space state if
                 // the separator is a stripper. Hence the additional test above.
-                mSpaceState = SpaceState.PHANTOM;
+                setSpaceState(SpaceState.PHANTOM);
             } else {
                 // mSpaceState is still SpaceState.NONE, but some characters should typically
                 // be followed by space. Set phantom space state for such characters if the user
@@ -1229,7 +1229,7 @@ public final class InputLogic {
                         && settingsValues.isWordCodePoint(mConnection.getCodePointBeforeCursor())))
                         && settingsValues.mAutospaceAfterPunctuation
                         && (settingsValues.isUsuallyFollowedBySpace(codePoint) || isInsideDoubleQuoteOrAfterDigit)) {
-                    mSpaceState = SpaceState.PHANTOM;
+                    setSpaceState(SpaceState.PHANTOM);
                 }
             }
 
@@ -1279,7 +1279,7 @@ public final class InputLogic {
 
     /** Deletes the selection, or the character after the cursor. Does not touch the shift state, it would end deleting forward. */
     private void deleteForward(InputTransaction inputTransaction) {
-        mSpaceState = SpaceState.NONE;
+        setSpaceState(SpaceState.NONE);
         if (mWordComposer.isComposingWord()) finishInput();
         if (mConnection.hasSelection()) {
             mConnection.replaceSelectionWithNothing();
@@ -1299,9 +1299,18 @@ public final class InputLogic {
      * @param inputTransaction The transaction in progress.
      */
     private void handleBackspaceEvent(Event event, InputTransaction inputTransaction, boolean deleteWord) {
-        mSpaceState = SpaceState.NONE;
-        mDeleteCount++;
         SettingsValues sv = inputTransaction.getSettingsValues();
+        // A pending space can be taken back on its own, the text stays. Undoing a correction comes first.
+        final boolean dropsPendingSpace = SpaceState.PHANTOM == inputTransaction.getSpaceState() && !deleteWord
+                && !mConnection.hasSelection() && !mWordComposer.isCursorFrontOrMiddleOfComposingWord()
+                && (mWordComposer.isComposingWord() || !(mLastComposedWord.canRevertCommit() && sv.mBackspaceRevertsAutocorrect))
+                && showsAsPendingSpace(sv);
+        setSpaceState(SpaceState.NONE);
+        if (dropsPendingSpace) {
+            inputTransaction.requireShiftUpdate(InputTransaction.SHIFT_UPDATE_NOW);
+            return;
+        }
+        mDeleteCount++;
 
         // In many cases after backspace, we need to update the shift state. Normally we need
         // to do this right away to avoid the shift state being out of date in case the user types
@@ -1459,7 +1468,7 @@ public final class InputLogic {
         if (mConnection.hasSelection()) return;
         int spaceState = mSpaceState;
         finishInput();
-        mSpaceState = spaceState; // the space after a swiped word is still to come
+        setSpaceState(spaceState); // the space after a swiped word is still to come
         JoinWords.Edit edit = JoinWords.join(mConnection.getTextBeforeCursor(MAX_JOINED_LENGTH, 0));
         if (edit != null) {
             mConnection.beginBatchEdit();
@@ -2037,7 +2046,7 @@ public final class InputLogic {
             mConnection.commitText(textToCommit, 1);
             if (usePhantomSpace) {
                 mJustRevertedACommit = true;
-                mSpaceState = SpaceState.PHANTOM;
+                setSpaceState(SpaceState.PHANTOM);
             }
         } else {
             // For languages without spaces, we revert the typed string but the cursor is flush
@@ -2176,7 +2185,7 @@ public final class InputLogic {
         }
         // We have a TLD (or something that looks like this): make sure we don't add
         // a space even if currently in phantom mode.
-        mSpaceState = SpaceState.NONE;
+        setSpaceState(SpaceState.NONE);
         final int codePointBeforeCursor = mConnection.getCodePointBeforeCursor();
         // If no code point, #getCodePointBeforeCursor returns NOT_A_CODE_POINT.
         if (Constants.CODE_PERIOD == codePointBeforeCursor) {
@@ -2316,15 +2325,36 @@ public final class InputLogic {
      * @param settingsValues the current values of the settings.
      */
     private void insertAutomaticSpaceIfOptionsAndTextAllow(final SettingsValues settingsValues) {
-        if (settingsValues.shouldInsertSpacesAutomatically()
-                && settingsValues.mSpacingAndPunctuations.mCurrentLanguageHasSpaces
-                && !textBeforeCursorMayBeUrlOrSimilar(settingsValues, true)
-                && !mConnection.textBeforeCursorLooksLikeURL() // adding this check to textBeforeCursorMayBeUrlOrSimilar might not be wanted for word continuation (see effect on unit tests)
-                && !(mConnection.getCodePointBeforeCursor() == Constants.CODE_PERIOD && mConnection.wordBeforeCursorMayBeEmail())
-        ) {
+        if (textAllowsAutomaticSpace(settingsValues)) {
             mConnection.commitCodePoint(Constants.CODE_SPACE);
             // todo: why not remove phantom space state?
         }
+    }
+
+    private boolean textAllowsAutomaticSpace(final SettingsValues settingsValues) {
+        return settingsValues.shouldInsertSpacesAutomatically()
+                && settingsValues.mSpacingAndPunctuations.mCurrentLanguageHasSpaces
+                && !textBeforeCursorMayBeUrlOrSimilar(settingsValues, true)
+                && !mConnection.textBeforeCursorLooksLikeURL() // adding this check to textBeforeCursorMayBeUrlOrSimilar might not be wanted for word continuation (see effect on unit tests)
+                && !(mConnection.getCodePointBeforeCursor() == Constants.CODE_PERIOD && mConnection.wordBeforeCursorMayBeEmail());
+    }
+
+    /** Whether a space is waiting that the next word would get in front of it. */
+    public boolean isSpacePending() {
+        return SpaceState.PHANTOM == mSpaceState && showsAsPendingSpace(Settings.getValues());
+    }
+
+    private boolean showsAsPendingSpace(final SettingsValues settingsValues) {
+        final int before = mConnection.getCodePointBeforeCursor();
+        return before != Constants.NOT_A_CODE && !Character.isWhitespace(before)
+                && textAllowsAutomaticSpace(settingsValues);
+    }
+
+    private void setSpaceState(final int spaceState) {
+        final boolean changesPendingSpace = SpaceState.PHANTOM == mSpaceState || SpaceState.PHANTOM == spaceState;
+        mSpaceState = spaceState;
+        // posted, so that the text of the running input step is in place when it is looked at
+        if (changesPendingSpace && mLatinIME.mHandler != null) mLatinIME.mHandler.post(mLatinIME::showPendingSpace);
     }
 
     private boolean textBeforeCursorMayBeUrlOrSimilar(final SettingsValues settingsValues, final Boolean forAutoSpace) {
@@ -2366,13 +2396,13 @@ public final class InputLogic {
             swipe.copy(mWordComposer.getInputPointers());
             mWordComposer.dropSwipe();
             commitTyped(settingsValues, LastComposedWord.NOT_A_SEPARATOR);
-            if (settingsValues.mAutospaceBeforeGestureTyping) mSpaceState = SpaceState.PHANTOM;
+            if (settingsValues.mAutospaceBeforeGestureTyping) setSpaceState(SpaceState.PHANTOM);
             mWordComposer.setBatchInputPointers(swipe);
         }
         TypingRecorder.INSTANCE.onSwipeRecognised(); // after the tapped word is finished, without the swiping finger
         if (SpaceState.PHANTOM == mSpaceState) {
             insertAutomaticSpaceIfOptionsAndTextAllow(settingsValues);
-            mSpaceState = SpaceState.NONE;
+            setSpaceState(SpaceState.NONE);
         }
         mWordComposer.setBatchInputWord(batchInputText);
         if (goesOn) mWordComposer.setHasTappedStart();
@@ -2381,7 +2411,7 @@ public final class InputLogic {
         mConnection.endBatchEdit();
         // Space state must be updated before calling updateShiftState
         if (settingsValues.mAutospaceAfterGestureTyping)
-            mSpaceState = SpaceState.PHANTOM;
+            setSpaceState(SpaceState.PHANTOM);
         keyboardSwitcher.updateShiftState(getCurrentAutoCapsState(settingsValues), getCurrentRecapitalizeState());
 
         if (isInlineEmojiSearchAction()) {
