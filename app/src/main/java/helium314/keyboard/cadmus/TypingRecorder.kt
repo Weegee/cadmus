@@ -151,6 +151,13 @@ object TypingRecorder {
         if (code == '.'.code || code == ','.code) recordMark(recent.getOrNull(at - 1), recent[at])
     }
 
+    /** The press on the delete key only took back a pending space: it deleted no letter of the next word. */
+    fun onPendingSpaceDropped() {
+        // another finger may have landed since
+        val at = touches.indexOfLast { it.code == KeyCode.DELETE }
+        if (at >= 0 && at >= touches.size - 2) touches.removeAt(at)
+    }
+
     /**
      * Takes away the touches of what is finished now. A finger may land before the one on the space bar has left,
      * so what came after the key that ended it stays for the next word. Without such a key, all go.
