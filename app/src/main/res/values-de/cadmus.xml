@@ -91,6 +91,7 @@
     <string name="cadmus_typed_rarely">selten geschrieben</string>
     <string name="cadmus_typed_sometimes">manchmal geschrieben</string>
     <string name="cadmus_typed_often">oft geschrieben</string>
+    <string name="cadmus_maybe_typo">Vielleicht vertippt, ähnlich wie „%s“</string>
     <string name="cadmus_backup_weekly">Jede Woche sichern</string>
     <string name="cadmus_backup_folder">Ordner</string>
     <string name="cadmus_backup_folder_summary">%1$s, die neuesten %2$d bleiben</string>

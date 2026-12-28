@@ -6,6 +6,7 @@
 package helium314.keyboard.latin
 
 import helium314.keyboard.cadmus.BlockedWords
+import helium314.keyboard.cadmus.NewWords
 import helium314.keyboard.latin.utils.backgroundScope
 import android.content.Context
 import android.provider.UserDictionary
@@ -290,7 +291,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
             && !wasAutoCapitalized // we can't be 100% sure about what the user intended to type, so better don't add it
             && words.size == 1 // only single words
         ) {
-            addToPersonalDictionaryIfInvalidButInHistory(suggestion)
+            scope.launch(Dispatchers.IO) { addToPersonalDictionaryIfInvalidButInHistory(suggestion) }
         }
 
         var ngramContextForCurrentWord = ngramContext
@@ -323,11 +324,38 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         // this will could be unwanted if we're changing language, but also the user might want a foreign word for that language
         if (maybe.size == 1) return maybe[0]
 
+        // a new word belongs to the language being written; NewWords sees to it that typing mistakes are not learned
+        if (!isKnownWord(word)) return maybe.maxBy { it.confidence }
+
         // we could try finding the most suitable dict group if the word was capitalized too,
         // but that's a lot of effort and danger of adding words incorrectly for little gain (todo: maybe later)
         return if ((wasAutoCapitalized || isBeginningOfSentence) && Character.isUpperCase(word.codePointAt(0))) null
         else maybe.filter { isValidWord(word, DictionaryFacilitator.ALL_DICTIONARY_TYPES, it) }
             .maxByOrNull { it.confidence }
+    }
+
+    /** whether any language has this word, with or without its capital, in a dictionary other than the history */
+    private fun isKnownWord(word: String): Boolean = dictionaryGroups.any {
+        isValidWord(word, DictionaryFacilitator.ALL_DICTIONARY_TYPES, it)
+                || isValidWord(word.lowercase(it.locale), DictionaryFacilitator.ALL_DICTIONARY_TYPES, it)
+    }
+
+    /**
+     * How often a use of [word] goes into the user history: once, but a word no dictionary knows stays out until it was
+     * typed often enough, and then goes in with all its uses.
+     */
+    private fun timesToLearn(history: ExpandableBinaryDictionary, word: String): Int {
+        if (word.none { it.isLetter() } || isKnownWord(word)) return 1 // emojis need no proof
+        return NewWords.of(history.mContext).timesToLearn(word, usesNeeded(word), history.isInDictionary(word))
+    }
+
+    /** more for a word that looks like a typing mistake */
+    private fun usesNeeded(word: String): Int {
+        val isLikeAFrequentWord = dictionaryGroups.any { group ->
+            val main = group.getDict(Dictionary.TYPE_MAIN) ?: return@any false
+            NewWords.similarFrequentWord(word) { main.getFrequency(it) } != null
+        }
+        return if (isLikeAFrequentWord) NewWords.USES_NEAR else NewWords.USES
     }
 
     private fun determineWordToUse(word: String, wasAutoCapitalizedOrIsBeginningOfSentence: Boolean, dictionaryGroup: DictionaryGroup): String? {
@@ -411,7 +439,9 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
                 it.removeFromBlacklist(word)
             }
 
-            UserHistoryDictionary.addToDictionary(userHistoryDictionary, ngramContext, wordToUse, isValid, timeStampInSeconds)
+            repeat(timesToLearn(userHistoryDictionary, wordToUse)) {
+                UserHistoryDictionary.addToDictionary(userHistoryDictionary, ngramContext, wordToUse, isValid, timeStampInSeconds)
+            }
         }
         // we use the original word, because that's the one that is "unlearned" when the user corrects the word
         synchronized(wordsWaitingForHistory) { wordsWaitingForHistory[word] = addJob }
@@ -426,6 +456,8 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
             return // valid word, no reason to auto-add it to personal dict
         if (userDict.isInDictionary(word))
             return // should never happen, but better be safe
+        if (NewWords.of(userDict.mContext).count(word) < usesNeeded(word))
+            return // the history may hold typing mistakes from before
 
         // User history always reports words as invalid, so we check the frequency instead.
         // Testing shows that after 2 times adding, the frequency is 111, and then rises slowly with usage (values vary slightly).
@@ -433,12 +465,10 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         // Words added to dictionaries (user and history) seem to be found only after some delay.
         // This is not too bad, but it delays adding in case a user wants to fill a dictionary using this functionality
         if (userHistoryDict.getFrequency(word) > 120) {
-            scope.launch(Dispatchers.IO) {
-                // adding can throw IllegalArgumentException: Unknown URL content://user_dictionary/words
-                // https://stackoverflow.com/q/41474623 https://github.com/AnySoftKeyboard/AnySoftKeyboard/issues/490
-                // apparently some devices don't have a dictionary? or it's just sporadic hiccups?
-                runCatching { UserDictionary.Words.addWord(userDict.mContext, word, 250, null, dictionaryGroup.locale) }
-            }
+            // adding can throw IllegalArgumentException: Unknown URL content://user_dictionary/words
+            // https://stackoverflow.com/q/41474623 https://github.com/AnySoftKeyboard/AnySoftKeyboard/issues/490
+            // apparently some devices don't have a dictionary? or it's just sporadic hiccups?
+            runCatching { UserDictionary.Words.addWord(userDict.mContext, word, 250, null, dictionaryGroup.locale) }
         }
     }
 
@@ -487,8 +517,14 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
 
     override fun unlearnFromUserHistory(word: String, ngramContext: NgramContext,
                     timeStampInSeconds: Long, event: DictionaryFacilitator.UnlearnEvent) {
-        val job = synchronized(wordsWaitingForHistory) { wordsWaitingForHistory.remove(word) } ?: return
-        job.cancel()
+        val job = synchronized(wordsWaitingForHistory) { wordsWaitingForHistory.remove(word) }
+        job?.cancel()
+        // taking a word back or deleting it counts against learning it
+        val history = dictionaryGroups[0].getSubDict(Dictionary.TYPE_USER_HISTORY) ?: return
+        scope.launch(Dispatchers.IO) {
+            if (word.any { it.isLetter() } && !isKnownWord(word))
+                NewWords.of(history.mContext).takenBack(word, job != null)
+        }
     }
 
     // TODO: Revise the way to fusion suggestion results.
@@ -591,12 +627,15 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         for (dictionaryGroup in dictionaryGroups) {
             dictionaryGroup.removeWord(word)
         }
+        val history = dictionaryGroups[0].getSubDict(Dictionary.TYPE_USER_HISTORY) ?: return
+        scope.launch(Dispatchers.IO) { if (!isKnownWord(word)) NewWords.of(history.mContext).deleted(word) }
     }
 
     override fun clearUserHistoryDictionary(context: Context) {
         for (dictionaryGroup in dictionaryGroups) {
             dictionaryGroup.getSubDict(Dictionary.TYPE_USER_HISTORY)?.clear()
         }
+        NewWords.of(context).clear()
     }
 
     override fun localesAndConfidences(): String? {

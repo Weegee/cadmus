@@ -177,11 +177,24 @@ private fun rowsOf(tab: WordsTab, context: Context): List<WordRow> = when (tab) 
             val dictionary = UserHistoryDictionary.getDictionary(context, locale)
             dictionary.wordLevels.forEach { (word, level) -> levels.getOrPut(word) { LinkedHashMap() }[dictionary] = level }
         }
-        levels.map { (word, inDictionaries) -> WordRow(word, context.getString(howOften(inDictionaries.values.max())), word, {
-            inDictionaries.keys.forEach { it.removeUnigramEntryDynamically(word); it.onFinishInput() }
-        }, {
-            inDictionaries.forEach { (dictionary, level) -> learnAgain(dictionary, word, level) }
-        }) to inDictionaries.values.max() }.sortedByDescending { howOftenGroup(it.second) }.map { it.first }
+        val newWords = NewWords.of(context)
+        val own = getAllWords(context).map { it.word }.toSet()
+        // seldom used, not proven and close to a frequent word: offered for deletion at the top
+        val typos = likelyTypos(context, usedLocales(), levels.filter { (word, inDictionaries) ->
+            howOftenGroup(inDictionaries.values.max()) < 2 && word !in own && newWords.count(word) < NewWords.USES_NEAR
+        }.keys)
+        levels.map { (word, inDictionaries) ->
+            val detail = typos[word]?.let { context.getString(R.string.cadmus_maybe_typo, it) }
+                ?: context.getString(howOften(inDictionaries.values.max()))
+            var counted = 0
+            WordRow(word, detail, word, {
+                inDictionaries.keys.forEach { it.removeUnigramEntryDynamically(word); it.onFinishInput() }
+                counted = newWords.deleted(word)
+            }, {
+                inDictionaries.forEach { (dictionary, level) -> learnAgain(dictionary, word, level) }
+                newWords.set(word, counted)
+            }) to if (word in typos) 3 else howOftenGroup(inDictionaries.values.max())
+        }.sortedByDescending { it.second }.map { it.first }
     }
     WordsTab.BLOCKED -> usedLocales().flatMap { locale ->
         val blocked = BlockedWords.of(locale, context)
