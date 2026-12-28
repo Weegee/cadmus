@@ -43,8 +43,11 @@ class SettingsPictureTest {
     private val folder = System.getenv("CADMUS_PICTURES").orEmpty()
 
     private fun draw(name: String, heightDp: Int = 860, page: @Composable () -> Unit) {
-        listOf("light" to false, "dark" to true).forEach { (style, isDark) ->
-            RuntimeEnvironment.setQualifiers("de-w412dp-h${heightDp}dp-${if (isDark) "night" else "notnight"}-xhdpi")
+        listOf("light", "dark", "large", "landscape").forEach { style ->
+            val isDark = style == "dark"
+            val size = if (style == "landscape") "w915dp-h${if (heightDp > 860) heightDp else 412}dp" else "w412dp-h${if (style == "large") heightDp * 2 else heightDp}dp"
+            RuntimeEnvironment.setQualifiers("de-$size-${if (isDark) "night" else "notnight"}-xhdpi")
+            RuntimeEnvironment.setFontScale(if (style == "large") 2f else 1f)
             val activity = Robolectric.buildActivity(ComponentActivity::class.java).create()
             initPreview(activity.get())
             AudioAndHapticFeedbackManager.init(activity.get())
@@ -75,12 +78,13 @@ class SettingsPictureTest {
         draw("start") { MainSettingsScreen { } }
         SettingsPage.entries.forEach { page -> draw(page.route, 2400) { SettingsPageScreen(page) { } } }
         draw("page_writing_top") { SettingsPageScreen(SettingsPage.WRITING) { } }
+        draw("tour_field") { TourScreen { } }
         draw("backup", 1000) { BackupScreen { } }
         SettingsActivity.settingsContainer = SettingsContainer(context)
         draw("help", 1500) { AboutScreen { } }
         listOf("dass", "Seplfing", "vieleicht").forEach { BlockedWords.of(Locale.GERMANY, context).add(it) }
         Snippets.write(context.prefs(), mapOf("mfg" to "Mit freundlichen Grüßen\nKim", "adr" to "Musterweg 2, 12345 Musterstadt"))
-        WordsTab.entries.filter { it != WordsTab.LEARNED }.forEach { draw("words_" + it.name.lowercase()) { WordsScreen(it) { } } }
+        WordsTab.entries.forEach { draw("words_" + it.name.lowercase()) { WordsScreen(it) { } } }
         draw("hit_map") { HitMapContent(sampleMap(), false) { } }
         draw("hit_map_empty") { HitMapContent(null, false) { } }
         learnFrom(context, sampleMap())

@@ -1,14 +1,25 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard
 
+import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.os.Looper
 import android.text.InputType
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.CompletionInfo
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.view.inputmethod.EditorInfo
 import androidx.core.content.edit
 import helium314.keyboard.cadmus.TouchAreas
+import helium314.keyboard.cadmus.Tour
+import helium314.keyboard.latin.database.ClipboardDao
+import helium314.keyboard.latin.suggestions.SuggestedWords
+import helium314.keyboard.latin.suggestions.SuggestionStripView
+import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.keyboard.KeyDetector
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.MainKeyboardView
@@ -20,6 +31,8 @@ import helium314.keyboard.keyboard.emoji.EmojiPalettesView
 import helium314.keyboard.keyboard.internal.LayoutDirective
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.LatinIME
+import helium314.keyboard.latin.InputStyle
+import helium314.keyboard.latin.suggestions.SuggestedWordInfo
 import helium314.keyboard.latin.common.LocaleUtils.constructLocale
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.SettingsSubtype.Companion.toSettingsSubtype
@@ -39,6 +52,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -55,7 +69,8 @@ import kotlin.test.assertTrue
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(shadows = [ShadowInputMethodManager2::class, ShadowProximityInfo::class])
 class KeyboardPictureTest {
-    private fun start(qualifiers: String, inputType: Int? = null, layout: String? = null): Pair<KeyboardSwitcher, View> {
+    /** with [strip] the service also gets the suggestion strip, as when the system takes the input view */
+    private fun start(qualifiers: String, inputType: Int? = null, layout: String? = null, strip: Boolean = false): Pair<KeyboardSwitcher, View> {
         RuntimeEnvironment.setQualifiers(qualifiers)
         System.getenv("CADMUS_SETTINGS")?.takeIf { it.isNotEmpty() }?.let { restore(File(it).readLines()) }
         val ime = Robolectric.setupService(LatinIME::class.java)
@@ -66,6 +81,7 @@ class KeyboardPictureTest {
             else SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, layout, true))
         val switcher = KeyboardSwitcher.getInstance()
         val view = switcher.onCreateInputView(ime, false)
+        if (strip) ime.updateSuggestionStripView(view)
         switcher.reloadMainKeyboard()
         if (inputType != null) { // the kind of text field, as the app would report it
             val info = EditorInfo().apply { this.inputType = inputType }
@@ -88,12 +104,13 @@ class KeyboardPictureTest {
         }
     }
 
-    private fun draw(view: View, name: String) {
+    /** [screen] draws a whole window, otherwise the view takes the height it needs */
+    private fun draw(view: View, name: String, screen: Boolean = false) {
         val dir = System.getenv("CADMUS_PICTURES")
         if (dir.isNullOrEmpty()) return
         val width = view.resources.displayMetrics.widthPixels
         view.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(view.resources.displayMetrics.heightPixels, View.MeasureSpec.AT_MOST))
+            View.MeasureSpec.makeMeasureSpec(view.resources.displayMetrics.heightPixels, if (screen) View.MeasureSpec.EXACTLY else View.MeasureSpec.AT_MOST))
         view.layout(0, 0, view.measuredWidth, view.measuredHeight)
         val bitmap = Bitmap.createBitmap(view.measuredWidth, view.measuredHeight, Bitmap.Config.ARGB_8888)
         view.draw(Canvas(bitmap))
@@ -323,6 +340,114 @@ class KeyboardPictureTest {
                 draw(fieldView, "$field-$name")
             }
         }
+    }
+
+    /** clipboard, emoji page, filled strip and introduction, also landscape and with 200 % font */
+    @Config(shadows = [ShadowInputMethodManager2::class, ShadowProximityInfo::class, ShadowInputMethodService::class,
+        ShadowDictionaryFacilitatorImpl::class, ShadowBinaryDictionaryUtils::class, ShadowBinaryDictionary::class])
+    @Test fun drawViews() {
+        assumeTrue(!System.getenv("CADMUS_PICTURES").isNullOrEmpty())
+        val gestures = JniUtils.sHaveGestureLib
+        JniUtils.sHaveGestureLib = true // the introduction has a step for swiping
+        for ((name, qualifiers, font) in listOf(Triple("light", PORTRAIT, 1f), Triple("dark", PORTRAIT.replace("notnight", "night"), 1f),
+            Triple("landscape", LANDSCAPE, 1f), Triple("large", PORTRAIT, 2f))) {
+            RuntimeEnvironment.setFontScale(font)
+            val (switcher, view) = start(qualifiers, InputType.TYPE_CLASS_TEXT, strip = true)
+            fillClipboard()
+            val screen = onScreen(view)
+            val words = listOf("Donaudampfschifffahrt", "Donnerstag", "Donner").mapIndexed { i, word ->
+                SuggestedWordInfo(CompletionInfo(i.toLong(), i, word)) }
+            (find(view, SuggestionStripView::class.java) as SuggestionStripView).setSuggestions(SuggestedWords(words,
+                null, null, false, false, false, InputStyle.TYPING, SuggestedWords.NOT_A_SEQUENCE_NUMBER))
+            fun shoot(what: String) { shadowOf(Looper.getMainLooper()).idle(); draw(screen, "$what-$name", true) }
+            shoot("strip")
+            switcher.toggleLayout(LayoutDirective.Utility.NUMPAD, 0, null); shoot("numpad2")
+            switcher.setEmojiKeyboard(); shoot("emoji")
+            switcher.setClipboardKeyboard(); shoot("clips")
+            drawTour(qualifiers, name)
+            ClipboardDao.getInstance(RuntimeEnvironment.getApplication())!!.let { dao ->
+                dao.listener = null // the window of this round is done with
+                dao.clear()
+            }
+        }
+        RuntimeEnvironment.setFontScale(1f)
+        JniUtils.sHaveGestureLib = gestures
+    }
+
+    /** puts the input view at the bottom of a window as large as the screen, as the service does */
+    private fun onScreen(view: View): View {
+        val controller = Robolectric.buildActivity(Activity::class.java)
+        controller.get().setTheme(android.R.style.Theme_Material_Light_NoActionBar)
+        val activity = controller.setup().get()
+        activity.setContentView(view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        shadowOf(Looper.getMainLooper()).idle()
+        return activity.window.decorView
+    }
+
+    @Test fun theStepCounterOfTheIntroductionStaysOnOneLineInLargeFont() {
+        RuntimeEnvironment.setFontScale(2f)
+        try {
+            val (_, view) = start(PORTRAIT, InputType.TYPE_CLASS_TEXT, strip = true)
+            val screen = onScreen(view)
+            // whoever saw the introduction of 0.6.0 is told only where the settings went
+            assertEquals(listOf(Tour.Step.TOOLBAR), Tour.steps(Settings.getInstance().current, 1))
+            val metrics = view.resources.displayMetrics
+            fun layOut() {
+                shadowOf(Looper.getMainLooper()).idle()
+                screen.measure(View.MeasureSpec.makeMeasureSpec(metrics.widthPixels, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(metrics.heightPixels, View.MeasureSpec.EXACTLY))
+                screen.layout(0, 0, metrics.widthPixels, metrics.heightPixels)
+            }
+            layOut()
+            Tour.isRequested = true
+            Tour.onKeyboardOpened(view as ViewGroup, false)
+            layOut()
+            fun texts(at: View): List<TextView> = if (at is TextView) listOf(at)
+                else (at as? ViewGroup)?.let { group -> (0 until group.childCount).flatMap { texts(group.getChildAt(it)) } }.orEmpty()
+            val counter = texts(view.findViewById(R.id.cadmus_tour)).single { it.text.startsWith("1 von ") }
+            assertEquals(1, counter.lineCount)
+        } finally {
+            Tour.isRequested = false
+            RuntimeEnvironment.setFontScale(1f)
+        }
+    }
+
+    private fun find(at: View, type: Class<*>): View? = if (type.isInstance(at)) at
+        else (at as? ViewGroup)?.let { group -> (0 until group.childCount).firstNotNullOfOrNull { find(group.getChildAt(it), type) } }
+
+    private fun fillClipboard() {
+        val context = RuntimeEnvironment.getApplication()
+        val dao = ClipboardDao.getInstance(context)!!
+        val now = System.currentTimeMillis()
+        dao.addClip(now - 40_000, true, "Angeheftet: DE00 0000 0000 0000 0000 00")
+        dao.addClip(now - 30_000, false, "Ein sehr langer kopierter Text. ".repeat(12_000))
+        dao.addClip(now - 20_000, false, "Treffen am Freitag um 18 Uhr, https://example.org/ort")
+        File(context.filesDir, "clipboard").mkdirs()
+        val picture = Bitmap.createBitmap(600, 300, Bitmap.Config.ARGB_8888).apply { eraseColor(0xff3377bb.toInt()) }
+        File(context.filesDir, "clipboard/bild.png").outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        dao.insertNewEntry(now - 10_000, false, null, "bild.png", listOf("image/png"), context)
+    }
+
+    /** one picture per step of the introduction, on a screen as tall as the phone */
+    private fun drawTour(qualifiers: String, name: String) {
+        val (_, view) = start(qualifiers, InputType.TYPE_CLASS_TEXT, strip = true)
+        val screen = onScreen(view)
+        val looper = shadowOf(Looper.getMainLooper())
+        Tour.isRequested = true
+        Tour.onKeyboardOpened(view as ViewGroup, false)
+        looper.idle()
+        for (step in 1..Tour.Step.entries.size) {
+            if (!Tour.isShown(view)) break
+            looper.idle()
+            draw(screen, "tour$step-$name", true)
+            val buttons = find(view.findViewById(R.id.cadmus_tour), LinearLayout::class.java)!!
+            fun press(at: View): Boolean = if (at is Button && at.text.toString() in listOf("Weiter", "Fertig")) at.performClick()
+                else at is ViewGroup && (0 until at.childCount).any { press(at.getChildAt(it)) }
+            assertTrue(press(buttons))
+            looper.idle()
+        }
+        Tour.close(view)
+        Tour.isRequested = false
     }
 
     private companion object {

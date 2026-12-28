@@ -84,6 +84,8 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
+            // drawing every page to PNG files needs more memory than testing
+            all { if (!System.getenv("CADMUS_PICTURES").isNullOrEmpty()) it.maxHeapSize = "3g" }
         }
     }
 

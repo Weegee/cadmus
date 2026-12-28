@@ -154,12 +154,12 @@
     <string name="cadmus_tour_cursor">Bewege den Cursor</string>
     <string name="cadmus_tour_cursor_text">Wische auf der Leertaste zur Seite, dann geht der Cursor mit.</string>
     <string name="cadmus_tour_hold">Halten kann mehr</string>
-    <string name="cadmus_tour_hold_text">Halte Löschen, dann verschwinden ganze Wörter. Halte einen Vorschlag und tippe auf den Papierkorb, dann kommt er nicht wieder.</string>
+    <string name="cadmus_tour_hold_text">Halte Löschen ⌫, dann verschwinden ganze Wörter. Halte einen Vorschlag und tippe auf den Papierkorb, dann kommt er nicht wieder.</string>
     <string name="cadmus_tour_capital">Großbuchstaben ohne Umschalt</string>
     <string name="cadmus_tour_capital_text">Wische von einem Buchstaben kurz nach oben, dann wird er groß.</string>
-    <string name="cadmus_tour_toolbar">Zwischenablage und Knöpfe</string>
-    <string name="cadmus_tour_toolbar_text">Das Klemmbrett zeigt, was du kopiert hast. Der Pfeil links öffnet weitere Knöpfe. Diese Einführung findest du unter „Hilfe und Info“ wieder.</string>
-    <string name="cadmus_tour_two_rows_text">Das Klemmbrett zeigt, was du kopiert hast. Daneben stehen weitere Knöpfe. Diese Einführung findest du unter „Hilfe und Info“ wieder.</string>
+    <string name="cadmus_tour_toolbar">Zwischenablage und Einstellungen</string>
+    <string name="cadmus_tour_toolbar_text">Das Klemmbrett zeigt, was du kopiert hast, der Pfeil ganz links weitere Knöpfe. Halte die Emoji-Taste für die Einstellungen; unter „Hilfe und Info“ findest du diese Einführung wieder.</string>
+    <string name="cadmus_tour_two_rows_text">Das Klemmbrett zeigt, was du kopiert hast. Daneben stehen weitere Knöpfe. Halte die Emoji-Taste für die Einstellungen; unter „Hilfe und Info“ findest du diese Einführung wieder.</string>
     <string name="cadmus_tour_count">%1$d von %2$d</string>
     <string name="cadmus_tour_skip">Überspringen</string>
     <string name="cadmus_tour_next">Weiter</string>

@@ -26,6 +26,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -53,6 +54,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -62,14 +64,14 @@ import androidx.compose.ui.unit.dp
 import helium314.keyboard.latin.NgramContext
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.dictionary.history.UserHistoryDictionary
+import helium314.keyboard.latin.utils.BackButton
+import helium314.keyboard.latin.utils.CloseIcon
+import helium314.keyboard.latin.utils.SearchIcon
 import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.getSecondaryLocales
 import helium314.keyboard.latin.utils.locale
 import helium314.keyboard.latin.utils.prefs
-import helium314.keyboard.latin.utils.BackButton
-import helium314.keyboard.latin.utils.CloseIcon
 import helium314.keyboard.settings.DropDownField
-import helium314.keyboard.latin.utils.SearchIcon
 import helium314.keyboard.settings.dialogs.ThreeButtonAlertDialog
 import helium314.keyboard.settings.screens.EditWordDialog
 import helium314.keyboard.settings.screens.PersonalWord
@@ -77,11 +79,11 @@ import helium314.keyboard.settings.screens.addWord
 import helium314.keyboard.settings.screens.deleteWord
 import helium314.keyboard.settings.screens.getAllWords
 import helium314.keyboard.settings.screens.getLocaleDisplayNameForUserDictSettings
+import java.util.Locale
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.Locale
-import java.util.concurrent.TimeUnit
 
 enum class WordsTab(@StringRes val title: Int, @PluralsRes val search: Int, @StringRes val empty: Int, @StringRes val add: Int?) {
     OWN(R.string.cadmus_words_own, R.plurals.cadmus_search_words, R.string.cadmus_no_own_words, R.string.user_dict_add_word_button),
@@ -137,12 +139,15 @@ fun WordsScreen(startTab: WordsTab, onClickBack: () -> Unit) {
             bottom = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom).asPaddingValues().calculateBottomPadding())) }
     ) { innerPadding ->
         Column(Modifier.padding(innerPadding)) {
-            PrimaryTabRow(tab.ordinal, divider = { }) {
+            val tabs: @Composable () -> Unit = {
                 WordsTab.entries.forEach {
                     Tab(it == tab, { tab = it; search = "" }, text = {
                         Text(stringResource(it.title), maxLines = 1, overflow = TextOverflow.Ellipsis) })
                 }
             }
+            // in large font four equal tabs would cut their names off, so they scroll
+            if (LocalDensity.current.fontScale > 1.3f) PrimaryScrollableTabRow(tab.ordinal, edgePadding = 0.dp, divider = { }, tabs = tabs)
+            else PrimaryTabRow(tab.ordinal, divider = { }, tabs = tabs)
             val rows = loaded?.takeIf { it.first == tab }?.second ?: return@Column // still reading
             if (rows.isEmpty()) return@Column Hint(stringResource(tab.empty))
             SearchField(search, pluralStringResource(tab.search, rows.size, rows.size)) { search = it }

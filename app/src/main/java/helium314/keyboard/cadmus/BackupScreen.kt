@@ -41,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -51,20 +52,20 @@ import helium314.keyboard.keyboard.emoji.SupportedEmojis
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.checkVersionUpgrade
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.utils.BackButton
 import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.latin.utils.LayoutUtilsCustom
 import helium314.keyboard.latin.utils.Log
+import helium314.keyboard.latin.utils.NextScreenIcon
 import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.getActivity
-import helium314.keyboard.latin.utils.BackButton
-import helium314.keyboard.latin.utils.NextScreenIcon
 import helium314.keyboard.settings.SettingsActivity
 import helium314.keyboard.settings.dialogs.ThreeButtonAlertDialog
 import helium314.keyboard.settings.preferences.Preference
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.IOException
 
 /** when the last backup ran, or why there is none */
 @Composable
@@ -158,17 +159,27 @@ fun BackupScreen(onClickBack: () -> Unit) {
             ))
             SettingsHeading(stringResource(R.string.cadmus_backup_what))
             PartsCard(availableParts(ctx), parts) { WeeklyBackup.setParts(prefs, it) }
-            Row(Modifier.padding(top = 18.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+            val save: @Composable (Modifier) -> Unit = { modifier ->
                 Button(
                     onClick = { fileCreator.launch("Cadmus_${WeeklyBackup.today()}.zip") },
                     enabled = !isBusy && parts.isNotEmpty(),
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                    modifier = modifier.heightIn(min = 48.dp)
                 ) { Text(stringResource(R.string.cadmus_backup_now)) }
+            }
+            val restore: @Composable (Modifier) -> Unit = { modifier ->
                 FilledTonalButton(
                     onClick = { fileOpener.launch(arrayOf("application/zip", "application/octet-stream")) },
                     enabled = !isBusy,
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                    modifier = modifier.heightIn(min = 48.dp)
                 ) { Text(stringResource(R.string.cadmus_backup_restore)) }
+            }
+            // side by side, large font would break the labels apart
+            if (LocalDensity.current.fontScale > 1.3f) Column(Modifier.padding(top = 18.dp), Arrangement.spacedBy(8.dp)) {
+                save(Modifier.fillMaxWidth())
+                restore(Modifier.fillMaxWidth())
+            } else Row(Modifier.padding(top = 18.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+                save(Modifier.weight(1f))
+                restore(Modifier.weight(1f))
             }
             if (isBusy) CircularProgressIndicator(Modifier.padding(top = 16.dp).align(Alignment.CenterHorizontally))
             BottomSpace()

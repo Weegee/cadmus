@@ -51,7 +51,7 @@ object Tour {
         CURSOR(1, R.string.cadmus_tour_cursor, R.string.cadmus_tour_cursor_text),
         HOLD(1, R.string.cadmus_tour_hold, R.string.cadmus_tour_hold_text),
         CAPITAL(1, R.string.cadmus_tour_capital, R.string.cadmus_tour_capital_text),
-        TOOLBAR(1, R.string.cadmus_tour_toolbar, R.string.cadmus_tour_toolbar_text),
+        TOOLBAR(2, R.string.cadmus_tour_toolbar, R.string.cadmus_tour_toolbar_text),
     }
 
     /** opened from the settings: all steps, seen before or not */
@@ -138,9 +138,12 @@ private class TourView(
         setPadding(dp(16), dp(16), dp(12), dp(8))
         addView(title)
         addView(body, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4); bottomMargin = dp(6) })
+        // beside two buttons in large font the counter would break apart
+        val stacked = resources.configuration.fontScale > 1.3f
+        if (stacked) addView(counter)
         addView(LinearLayout(context).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            addView(counter, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+            gravity = Gravity.CENTER_VERTICAL or Gravity.END
+            if (!stacked) addView(counter, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
             addView(skip)
             addView(next)
         })
@@ -188,8 +191,10 @@ private class TourView(
         canvas.clipOutPath(holes)
         canvas.drawColor(0x99000000.toInt())
         line.strokeWidth = (if (steps[at] == Tour.Step.SWIPE) 9 else 5) * density
-        canvas.drawPath(trail, line)
+        val onKey = steps[at] == Tour.Step.CURSOR // its arrows lie inside the highlighted space bar
+        if (!onKey) canvas.drawPath(trail, line)
         canvas.restore()
+        if (onKey) canvas.drawPath(trail, line)
         line.strokeWidth = 3 * density
         canvas.drawPath(holes, line)
     }
@@ -202,8 +207,8 @@ private class TourView(
             keys.distinct()
         }
         Tour.Step.CURSOR -> listOfNotNull(boundsOf(Constants.CODE_SPACE)?.also { key ->
-            arrow(key.left - 16 * density, key.centerY(), -1f, 0f)
-            arrow(key.right + 16 * density, key.centerY(), 1f, 0f)
+            arrow(key.left + 12 * density, key.centerY(), -1f, 0f) // inside, the keys beside it stay free
+            arrow(key.right - 12 * density, key.centerY(), 1f, 0f)
         })
         Tour.Step.HOLD -> listOfNotNull(boundsOf(KeyCode.DELETE),
             inputView.findViewById<View>(R.id.suggestions_strip)?.takeIf { it.isShown && it.width > 0 }?.let { boundsOf(it) })
@@ -212,7 +217,7 @@ private class TourView(
             trail.lineTo(key.centerX(), key.top - key.height() * .7f)
             arrow(key.centerX(), key.top - key.height() * .7f, 0f, -1f)
         })
-        Tour.Step.TOOLBAR -> listOf(boundsOf(strip))
+        Tour.Step.TOOLBAR -> listOfNotNull(boundsOf(strip), boundsOf(KeyCode.EMOJI))
     }
 
     /** a tip at x, y that points to dx, dy */

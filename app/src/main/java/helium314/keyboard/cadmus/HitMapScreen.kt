@@ -101,7 +101,8 @@ fun HitMapContent(map: HitMap?, isLoading: Boolean, onClickBack: () -> Unit) = S
     var showsTaps by rememberSaveable { mutableStateOf(false) }
     BoxWithConstraints(Modifier.padding(innerPadding)) {
         // sideways the keyboard would leave no room for the text
-        val keyboardWidth = min(maxWidth, maxHeight * 0.6f * (map.width.toFloat() / map.height))
+        val share = if (maxWidth > maxHeight) 0.45f else 0.6f
+        val keyboardWidth = min(maxWidth, maxHeight * share * (map.width.toFloat() / map.height))
         Column(Modifier.fillMaxSize()) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
                 SettingsCard(listOf {

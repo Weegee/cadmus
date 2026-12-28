@@ -154,12 +154,12 @@
     <string name="cadmus_tour_cursor">Move the cursor</string>
     <string name="cadmus_tour_cursor_text">Swipe sideways on the space bar, and the cursor moves along.</string>
     <string name="cadmus_tour_hold">Holding does more</string>
-    <string name="cadmus_tour_hold_text">Hold Delete to remove whole words. Hold a suggestion and tap the bin, and it does not come back.</string>
+    <string name="cadmus_tour_hold_text">Hold Delete ⌫ to remove whole words. Hold a suggestion and tap the bin, and it does not come back.</string>
     <string name="cadmus_tour_capital">Capitals without Shift</string>
     <string name="cadmus_tour_capital_text">Flick up from a letter to write it as a capital.</string>
-    <string name="cadmus_tour_toolbar">Clipboard and buttons</string>
-    <string name="cadmus_tour_toolbar_text">The clipboard shows what you copied. The arrow on the left opens more buttons. You find this introduction again under Help and about.</string>
-    <string name="cadmus_tour_two_rows_text">The clipboard shows what you copied. More buttons are beside it. You find this introduction again under Help and about.</string>
+    <string name="cadmus_tour_toolbar">Clipboard and settings</string>
+    <string name="cadmus_tour_toolbar_text">The clipboard shows what you copied, the arrow at the far left more buttons. Hold the emoji key for the settings; this introduction is there again under Help and about.</string>
+    <string name="cadmus_tour_two_rows_text">The clipboard shows what you copied. More buttons are beside it. Hold the emoji key for the settings; this introduction is there again under Help and about.</string>
     <string name="cadmus_tour_count">%1$d of %2$d</string>
     <string name="cadmus_tour_skip">Skip</string>
     <string name="cadmus_tour_next">Next</string>
