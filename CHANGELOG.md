@@ -7,7 +7,7 @@
 - New: select a word and tap a suggestion to replace it; brackets and quotes close by themselves; clearing the clipboard in its view can be undone.
 - New, both off: "Learn where I tap" and "Learn from my slips" (numbers only). A new word is learned after two uses, four if it looks like a typo.
 - Keys: fewer wrong letters at edges and in landscape; Cut takes the whole text, Copy ends the selection; the toolbar stays open for arrows and undo.
-- Text: ẞ in all capitals, codes and card numbers suggested as asterisks, links not underlined, spell check in all keyboard languages.
+- Text: ẞ in all capitals, codes and card numbers suggested as asterisks, links not underlined, spell check in all keyboard languages, Emoji 18 once your phone can draw it.
 - New: a debug log without your words (Help and about), a field to try the keyboard in Settings, tools to compare recorded typing.
 - Fixed: the typing record loses no touches when you type fast and knows how long the space bar was held.
 

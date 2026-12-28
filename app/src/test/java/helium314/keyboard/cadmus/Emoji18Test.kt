@@ -1,0 +1,39 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard.cadmus
+
+import androidx.core.content.edit
+import androidx.test.core.app.ApplicationProvider
+import helium314.keyboard.keyboard.emoji.SupportedEmojis
+import helium314.keyboard.latin.App
+import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.utils.prefs
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+// HeliBoard #2799
+@RunWith(RobolectricTestRunner::class)
+class Emoji18Test {
+    private val dir = File("src/main/assets/emoji")
+    private val new = File(dir, "minApi.txt").readLines().first { it.startsWith("38 ") }.split(" ").drop(1)
+
+    @Test fun `every Emoji 18 entry is in a category`() {
+        val listed = dir.listFiles()!!.filter { it.name.first().isUpperCase() }.flatMap { file -> file.readLines().flatMap { it.split(" ") } }
+        assertEquals(19, new.size)
+        assertEquals(emptyList(), new - listed.toSet())
+    }
+
+    @Test fun `they are hidden until the phone can draw them`() {
+        val context = ApplicationProvider.getApplicationContext<App>()
+        for ((maxSdk, hidden) in listOf(37 to true, 38 to false)) {
+            context.prefs().edit { putInt(Settings.PREF_EMOJI_MAX_SDK, maxSdk) }
+            SupportedEmojis.load(context)
+            if (hidden) assertTrue(new.all { SupportedEmojis.isUnsupported(it) })
+            else assertFalse(new.any { SupportedEmojis.isUnsupported(it) })
+        }
+    }
+}
