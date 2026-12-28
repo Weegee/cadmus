@@ -22,7 +22,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.net.toUri
+import helium314.keyboard.cadmus.DEBUG_LOG_ROWS
 import helium314.keyboard.cadmus.TOUR
+import helium314.keyboard.cadmus.createDebugLogSettings
 import helium314.keyboard.cadmus.createTourSetting
 import helium314.keyboard.cadmus.changingPrefs
 import helium314.keyboard.cadmus.showsDebugSettings
@@ -64,6 +66,7 @@ fun AboutScreen(
         SettingsWithoutKey.GITHUB_WIKI,
         SettingsWithoutKey.GITHUB,
         SettingsWithoutKey.SAVE_LOG,
+    ) + DEBUG_LOG_ROWS + listOfNotNull(
         if (showsDebugSettings(changingPrefs())) SettingsWithoutKey.DEBUG_SETTINGS else null,
     )
     SearchSettingsScreen(
@@ -200,7 +203,7 @@ fun createAboutSettings(context: Context) = listOf(
             icon = R.drawable.ic_settings_about_log
         )
     },
-)
+) + createDebugLogSettings(context)
 
 @Preview
 @Composable

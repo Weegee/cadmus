@@ -8,6 +8,7 @@ Eine schlanke Android-Tastatur für Deutsch und Englisch, die lernt, wie du tipp
 - [Textbausteine](docs/snippets.md) hinter einem Kürzel, [Text markieren](docs/select-text.md) mit den Cursortasten
 - [Deine Wörter](docs/words.md) auf einer Seite, eine [Sicherung jede Woche](docs/backup.md) und eine Seite, die zeigt, [welche Tasten du verfehlst](docs/hit-map.md)
 - Auf Wunsch eine Aufzeichnung deines Tippens, nur auf deinem Telefon, aus der die nächsten Versionen lernen
+- Ein [Debug-Log](docs/debug-log.md) ohne deine Wörter, ab Werk an und abschaltbar
 
 ## Installieren
 

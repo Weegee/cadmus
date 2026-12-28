@@ -18,6 +18,7 @@ import androidx.annotation.Nullable;
 
 import helium314.keyboard.cadmus.FlickUp;
 import helium314.keyboard.cadmus.KeySwipe;
+import helium314.keyboard.cadmus.CadmusLog;
 import helium314.keyboard.cadmus.TypingRecorder;
 import helium314.keyboard.event.HapticEvent;
 import helium314.keyboard.keyboard.internal.BatchInputArbiter;
@@ -673,6 +674,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
                     Log.w(TAG, String.format(Locale.US, "[%d] onDownEvent:"
                             + " ignore potential noise: time=%d distance=%d",
                             mPointerId, deltaT, distance));
+                CadmusLog.dropped("noise");
                 cancelTrackingForAction();
                 return;
             }

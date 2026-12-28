@@ -1,5 +1,6 @@
 package helium314.keyboard.latin.utils
 
+import helium314.keyboard.cadmus.CadmusLog
 import java.time.LocalDateTime
 
 /**
@@ -10,30 +11,35 @@ import java.time.LocalDateTime
 object Log {
     @JvmStatic
     fun wtf(tag: String?, message: String) {
+        CadmusLog.caught(true, tag, null)
         log(LogLine('F', tag, message))
         android.util.Log.wtf(tag, message)
     }
 
     @JvmStatic
     fun e(tag: String?, message: String, e: Throwable?) {
+        CadmusLog.caught(true, tag, e)
         log(LogLine('E', tag, "$message\n${e?.stackTraceToString()}"))
         android.util.Log.e(tag, message, e)
     }
 
     @JvmStatic
     fun e(tag: String?, message: String) {
+        CadmusLog.caught(true, tag, null)
         log(LogLine('E', tag, message))
         android.util.Log.e(tag, message)
     }
 
     @JvmStatic
     fun w(tag: String?, message: String, e: Throwable?) {
+        CadmusLog.caught(false, tag, e)
         log(LogLine('W', tag, "$message\n${e?.stackTraceToString()}"))
         android.util.Log.w(tag, message, e)
     }
 
     @JvmStatic
     fun w(tag: String?, message: String) {
+        CadmusLog.caught(false, tag, null)
         log(LogLine('W', tag, message))
         android.util.Log.w(tag, message)
     }

@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-only
 package helium314.keyboard.latin
 
+import helium314.keyboard.cadmus.CadmusLog
 import helium314.keyboard.cadmus.WeeklyBackup
 import helium314.keyboard.latin.utils.backgroundScope
 import android.app.Application
 import android.content.Context
 import android.os.Build
+import android.os.SystemClock
 import helium314.keyboard.keyboard.emoji.SupportedEmojis
 import helium314.keyboard.latin.define.DebugFlags
 import helium314.keyboard.latin.dictionary.ExpandableDictionaryUtils
@@ -25,10 +27,13 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         app = this
+        val started = SystemClock.elapsedRealtime()
+        CadmusLog.start(this)
         val ctx: Context = this
         DebugFlags.init(this) // needed by several other inits, so do it first
 
         Settings.init(this) // the languages need it, so it can't run beside them
+        CadmusLog.watch(prefs())
 
         // must be finished before anything else is started, and a failure must not leave the app waiting forever
         runBlocking(Dispatchers.Default) {
@@ -43,6 +48,7 @@ class App : Application() {
             launch { if (BuildConfig.DEBUG) upgradeToolbarPrefs(prefs()) }
             launch { Defaults.initDynamicDefaults(ctx) }
         }
+        CadmusLog.log.info("app", "app.start", "dur_ms" to SystemClock.elapsedRealtime() - started)
 
         backgroundScope(Dispatchers.Default).launch { // do some uncritical work in background for faster startup
             SupportedEmojis.load(this@App)
