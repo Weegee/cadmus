@@ -177,6 +177,7 @@ class ClipboardHistoryManager(
         if (removed.isNotEmpty() && dao?.listener != null) {
             removedEntries.addAll(removed)
             historyCleared = true
+            primaryAtClear = primaryMark()
             dao?.removeNonPinned()
         } else {
             dao?.clearNonPinned()
@@ -192,6 +193,11 @@ class ClipboardHistoryManager(
     val hasRemovedEntries: Boolean get() = removedEntries.isNotEmpty()
     var historyCleared = false
         private set
+
+    private var primaryAtClear: Pair<Long, String?>? = null
+
+    /** tells one primary clip from the next */
+    private fun primaryMark() = clipboardManager.primaryClip?.let { it.description.timestamp to getPrimaryClipIfText() }
 
     fun removeWithUndo(id: Long) {
         finishRemoval()
@@ -212,7 +218,8 @@ class ClipboardHistoryManager(
         historyCleared = false
         clipboardDao?.finishRemoval(entries)
         if (clearPrimary) {
-            ClipboardManagerCompat.clearPrimaryClip(clipboardManager)
+            // whatever was copied since the clearing stays in the system clipboard
+            if (primaryMark() == primaryAtClear) ClipboardManagerCompat.clearPrimaryClip(clipboardManager)
             return
         }
         val primary = clipboardManager.primaryClip ?: return
