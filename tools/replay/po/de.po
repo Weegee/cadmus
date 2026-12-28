@@ -1,0 +1,151 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: de\n"
+
+msgid "options"
+msgstr "Optionen"
+
+msgid "Replay your recorded typing through this checkout (uncommitted changes count) and through HeliBoard 4.2 on this computer, and compare word errors, false corrections and time per key."
+msgstr "Spielt dein aufgezeichnetes Tippen auf diesem Rechner durch diesen Stand (auch Uncommittetes zählt) und durch HeliBoard 4.2 und vergleicht Wortfehler, falsche Korrekturen und Zeit je Taste."
+
+msgid "more word errors"
+msgstr "mehr Wortfehler"
+
+msgid "more false corrections"
+msgstr "mehr falsche Korrekturen"
+
+msgid "slower"
+msgstr "langsamer"
+
+msgid "German"
+msgstr "Deutsch"
+
+msgid "English"
+msgstr "Englisch"
+
+msgid "swiped"
+msgstr "gewischt"
+
+msgid "other view"
+msgstr "andere Ansicht"
+
+msgid "without touches"
+msgstr "ohne Berührungen"
+
+msgid "completed by a tap"
+msgstr "per Vorschlag vervollständigt"
+
+msgid "touches do not fit"
+msgstr "Berührungen passen nicht"
+
+msgid "other language"
+msgstr "andere Sprache"
+
+msgid "no Java development kit with jni.h found; set JAVA_HOME"
+msgstr "kein Java-Entwicklungspaket mit jni.h gefunden; JAVA_HOME setzen"
+
+msgid "Word errors"
+msgstr "Wortfehler"
+
+msgid "False corrections"
+msgstr "Falsche Korrekturen"
+
+msgid "Delete presses per 100 characters"
+msgstr "Rücktasten je 100 Zeichen"
+
+msgid "Time per key, median"
+msgstr "Zeit je Taste, Median"
+
+msgid "Time per key, 19 of 20 below"
+msgstr "Zeit je Taste, 19 von 20 unter"
+
+msgid "Times are from this computer: compare the columns, not with the phone."
+msgstr "Zeiten stammen von diesem Rechner: die Spalten vergleichen, nicht mit dem Handy."
+
+msgid "no C++ compiler found; install g++"
+msgstr "kein C++-Compiler gefunden; g++ installieren"
+
+msgid "folder with the exports cadmus-typing-*.jsonl"
+msgstr "Ordner mit den Exporten cadmus-typing-*.jsonl"
+
+msgid "version to compare with; default HeliBoard 4.2"
+msgstr "Stand zum Vergleich; Vorgabe HeliBoard 4.2"
+
+msgid "also save the result as Markdown"
+msgstr "Ergebnis zusätzlich als Markdown speichern"
+
+msgid "replays per version, for the times"
+msgstr "Durchläufe je Stand, für die Zeiten"
+
+msgid "folder for builds; typed words are removed from it again"
+msgstr "Ordner für Zwischenstände; getippte Wörter werden wieder gelöscht"
+
+msgid "language of the output"
+msgstr "Sprache der Ausgabe"
+
+msgid "show this help"
+msgstr "diese Hilfe zeigen"
+
+msgid "Examples:\n  Compare with HeliBoard 4.2:\n    {prog}\n  Did the last change help?\n    {prog} --against HEAD~1\n  Keep the baseline:\n    {prog} -o ~/.local/state/cadmus/usage/baseline.md"
+msgstr "Beispiele:\n  Mit HeliBoard 4.2 vergleichen:\n    {prog}\n  Hat die letzte Änderung geholfen?\n    {prog} --against HEAD~1\n  Ausgangswert festhalten:\n    {prog} -o ~/.local/state/cadmus/usage/baseline.md"
+
+msgid "--repeat needs at least 1"
+msgstr "--repeat braucht mindestens 1"
+
+msgid "Cadmus passes the keep rule: fewer word errors, nothing worse"
+msgstr "Cadmus erfüllt die Behalten-Regel: weniger Wortfehler, nichts schlechter"
+
+msgid "Cadmus fails the keep rule: word errors did not fall"
+msgstr "Cadmus erfüllt die Behalten-Regel nicht: Wortfehler sind nicht gesunken"
+
+msgid "unknown commit {ref}; fetch it first with git fetch"
+msgstr "Commit {ref} unbekannt; zuerst mit git fetch holen"
+
+msgid "# Replay: {date}, Cadmus {new} against {old}"
+msgstr "# Abspielen: {date}, Cadmus {new} gegen {old}"
+
+msgid "{count} words came back without a result"
+msgstr "{count} Wörter kamen ohne Ergebnis zurück"
+
+msgid "{language}, {count} newer words replayed ({correct} typed right); {older} older kept for learning"
+msgstr "{language}, {count} neuere Wörter abgespielt ({correct} richtig getippt); {older} ältere fürs Lernen zurückgelegt"
+
+msgid "Left out: {list}"
+msgstr "Ausgelassen: {list}"
+
+msgid "git archive failed for {ref}"
+msgstr "git archive ist für {ref} gescheitert"
+
+msgid "no cadmus-typing-*.jsonl in {folder}; export the recording first"
+msgstr "keine cadmus-typing-*.jsonl in {folder}; zuerst die Aufzeichnung exportieren"
+
+msgid "no tapped German or English word with touches in {folder}"
+msgstr "kein getipptes deutsches oder englisches Wort mit Berührungen in {folder}"
+
+msgid "Replaying through {name}, run {turn} of {count} ..."
+msgstr "Abspielen mit {name}, Durchlauf {turn} von {count} ..."
+
+msgid "Saved to {file}"
+msgstr "Gespeichert in {file}"
+
+msgid "error"
+msgstr "Fehler"
+
+msgid "Cadmus fails the keep rule: {why}"
+msgstr "Cadmus erfüllt die Behalten-Regel nicht: {why}"
+
+msgid "the build or the replay failed; see {log}"
+msgstr "Bauen oder Abspielen ist gescheitert; siehe {log}"
+
+msgid "Too few words for a statement, {count} needed"
+msgstr "Zu wenige Wörter für eine Aussage, {count} nötig"
+
+msgid "{name} makes the same of {share} % of these words here as the phone did."
+msgstr "{name} macht hier aus {share} % dieser Wörter dasselbe wie das Handy."
+
+msgid "The target is the word that stayed, which favours the version it was typed with."
+msgstr "Ziel ist das Wort, das stehen blieb; das begünstigt den Stand, mit dem getippt wurde."
+
+msgid "Lower is better. Keep rule: fewer word errors, no more false corrections, not slower."
+msgstr "Weniger ist besser. Behalten-Regel: weniger Wortfehler, nicht mehr falsche Korrekturen, nicht langsamer."

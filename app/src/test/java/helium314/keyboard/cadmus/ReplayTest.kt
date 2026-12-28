@@ -1,0 +1,148 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard.cadmus
+
+import android.os.Looper
+import android.text.InputType
+import android.view.inputmethod.EditorInfo
+import helium314.keyboard.ShadowInputMethodManager2
+import helium314.keyboard.ShadowLocaleManagerCompat
+import helium314.keyboard.event.Event
+import helium314.keyboard.keyboard.Key
+import helium314.keyboard.keyboard.KeyDetector
+import helium314.keyboard.keyboard.Keyboard
+import helium314.keyboard.keyboard.KeyboardSwitcher
+import helium314.keyboard.latin.DictionaryFacilitator
+import helium314.keyboard.latin.InputAttributes
+import helium314.keyboard.latin.LatinIME
+import helium314.keyboard.latin.NgramContext
+import helium314.keyboard.latin.WordComposer
+import helium314.keyboard.latin.common.Constants
+import helium314.keyboard.latin.common.LocaleUtils.constructLocale
+import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.utils.SubtypeSettings
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLog
+import org.robolectric.util.ReflectionHelpers
+import java.io.File
+import java.io.OutputStream
+import java.io.PrintStream
+import java.util.Locale
+import java.util.concurrent.TimeUnit
+import kotlin.math.roundToInt
+import kotlin.test.Test
+
+/**
+ * Replays recorded words for `tools/replay`, which sets CADMUS_REPLAY to a private folder with `cases.tsv` and
+ * CADMUS_REPLAY_LIB to the native library built for this computer. Does nothing in a normal test run.
+ * The lines hold typed words: nothing here may print or log one. It also runs inside a HeliBoard 4.2 tree,
+ * so what differs between the two belongs in [ReplayEngine].
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(shadows = [ShadowInputMethodManager2::class, ShadowLocaleManagerCompat::class])
+class ReplayTest {
+    private class Case(line: List<String>) {
+        val locale = line[0]
+        val split = line[1]
+        val id = line[2]
+        val before = line[3]
+        /** per touch: the recorded character, then the offset from the centre of its key in key widths and heights */
+        val touches = line[5].split(' ').map { it.split(':') }
+    }
+
+    @Test fun replay() {
+        val dir = System.getenv("CADMUS_REPLAY")?.takeIf { it.isNotEmpty() }?.let(::File) ?: return
+        ShadowLog.stream = PrintStream(OutputStream.nullOutputStream())
+        System.load(System.getenv("CADMUS_REPLAY_LIB")!!)
+        // the screen of the Pixel 8 Pro
+        RuntimeEnvironment.setQualifiers("de-rDE-w448dp-h997dp-port-xxhdpi")
+        val ime = Robolectric.setupService(LatinIME::class.java)
+        SubtypeSettings.reloadEnabledSubtypes(ime)
+        val switcher = KeyboardSwitcher.getInstance()
+        switcher.onCreateInputView(ime, false)
+        val engine = ReplayEngine(ime)
+        // no app has opened a text field here, and HeliBoard 4.2 asks for it when the language changes
+        val field = EditorInfo().apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT
+            packageName = ime.packageName
+        }
+        ReflectionHelpers.setField(ime, "mInputEditorInfo", field)
+        // older words ("train") are for a stage that learns from them; none does yet
+        val cases = File(dir, "cases.tsv").readLines().map { Case(it.split('\t')) }.filter { it.split == "test" }
+        val results = StringBuilder()
+        val times = StringBuilder()
+        for ((tag, words) in cases.groupBy { it.locale }) {
+            val locale = tag.replace('_', '-').constructLocale()
+            ime.switchToSubtype(SubtypeSettings.getResourceSubtypesForLocale(locale).first())
+            switcher.reloadMainKeyboard()
+            shadowOf(Looper.getMainLooper()).idle()
+            Settings.getInstance().loadSettings(ime, locale, InputAttributes(field, false, ime.packageName))
+            check(Settings.getValues().mAutoCorrectEnabled) { "autocorrect is off" }
+            // the keyboard loads the same dictionary into the same files, so it has to be done first
+            (ReflectionHelpers.getField<Any>(ime, "mDictionaryFacilitator") as DictionaryFacilitator)
+                .waitForLoadingMainDictionaries(60, TimeUnit.SECONDS)
+            engine.load(locale)
+            val keyboard = switcher.keyboard!!
+            val detector = KeyDetector().apply { setKeyboard(keyboard, 0f, 0f) }
+            var warm = 0
+            var next = 0
+            while (warm < WARM_UP_KEYS) {
+                val word = words[next++ % words.size]
+                type(engine, keyboard, detector, word, null)
+                warm += word.touches.size
+            }
+            for (word in words) {
+                val (typed, out) = try {
+                    type(engine, keyboard, detector, word) { times.append(tag).append('\t').appendLine(it) }
+                } catch (e: Exception) { // its message may hold the word, which must not reach a log
+                    throw AssertionError("case ${word.id}: ${e.javaClass.name} at ${e.stackTrace.firstOrNull()}")
+                }
+                results.appendLine("${word.id}\t$typed\t$out")
+            }
+        }
+        File(dir, "results.tsv").writeText(results.toString())
+        File(dir, "times.tsv").writeText(times.toString())
+    }
+
+    /** types one word and returns what was typed and what the keyboard makes of it at the space bar */
+    private fun type(engine: ReplayEngine, keyboard: Keyboard, detector: KeyDetector, word: Case,
+                     time: ((Long) -> Unit)?): Pair<String, String> {
+        val composer = WordComposer()
+        val context = if (word.before.isEmpty()) NgramContext.BEGINNING_OF_SENTENCE
+            else NgramContext(NgramContext.WordInfo(word.before))
+        var correction: String? = null
+        for (touch in word.touches) {
+            var code = touch[0].toInt()
+            var x = Constants.NOT_A_COORDINATE
+            var y = Constants.NOT_A_COORDINATE
+            val key = if (touch.size < 3) null else keyFor(keyboard, code)
+            if (key != null) {
+                x = (key.x + key.width * (0.5f + touch[1].toFloat())).roundToInt()
+                y = (key.y + key.height * (0.5f + touch[2].toFloat())).roundToInt()
+                // the key this version finds at the touch, which need not be the one recorded
+                val hit = detector.detectHitKey(x, y)
+                if (hit != null && Character.isLetter(hit.code) && Character.isLetter(code)) {
+                    code = if (Character.isUpperCase(code)) String(Character.toChars(hit.code)).uppercase(Locale.GERMAN)
+                        .codePointAt(0) else hit.code
+                }
+            }
+            val event = Event.createSoftwareKeypressEvent(code, 0, x, y, false)
+            composer.applyProcessedEvent(composer.processEvent(event))
+            val start = System.nanoTime()
+            correction = engine.correction(composer, context, keyboard)
+            time?.invoke(System.nanoTime() - start)
+        }
+        return composer.typedWord to (correction ?: composer.typedWord)
+    }
+
+    private fun keyFor(keyboard: Keyboard, code: Int): Key? =
+        keyboard.sortedKeys.firstOrNull { !it.isSpacer && it.code == Character.toLowerCase(code) }
+
+    private companion object {
+        const val WARM_UP_KEYS = 2000 // keys typed per language before times count, so that the JVM has compiled the code
+    }
+}
