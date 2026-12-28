@@ -107,7 +107,9 @@ class ReplayTest {
                 val (typed, out) = quietly(word) {
                     type(engine, keyboard, detector, word) { times.append(tag).append('\t').appendLine(it) }
                 }
-                results.appendLine("${word.id}\t$typed\t$out")
+                // could a better order alone have given the right word?
+                val onHand = engine.offered.any { it.equals(word.target, ignoreCase = true) }
+                results.appendLine("${word.id}\t$typed\t$out\t${if (onHand) 1 else 0}")
             }
         }
         File(dir, "results.tsv").writeText(results.toString())

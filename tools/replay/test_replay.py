@@ -19,7 +19,7 @@ def word(typed, final=None, touches=None, language="de", **more):
 
 
 def numbers(**change):
-    values = {"words": 100, "correct": 80, "wrong": 10, "false": 2, "runs": 3, "p50": 1.0, "p50_low": 0.9, "p50_high": 1.1,
+    values = {"words": 100, "correct": 80, "wrong": 10, "offered": 5, "false": 2, "runs": 3, "p50": 1.0, "p50_low": 0.9, "p50_high": 1.1,
               "p95": 2.0, "p95_low": 1.9, "p95_high": 2.1}
     return {"de": dict(values, **change)}
 
@@ -53,12 +53,18 @@ class Cases(unittest.TestCase):
 class Numbers(unittest.TestCase):
     def test_counts(self):
         cases, _skipped = replay.cases_of([word("ab"), word("aa", "ab")], 1.0)
-        results = {0: ("ab", "ba"), 1: ("aa", "ab")}
+        results = {0: ("ab", "ba", False), 1: ("aa", "ab", True)}
         found = replay.measure(cases, results, [{"de_DE": [1_000_000, 3_000_000]}])["de"]
         self.assertEqual((found["words"], found["correct"], found["wrong"], found["false"]), (2, 1, 1, 1))
         self.assertEqual((found["p50"], found["p95"]), (1.0, 3.0))
         self.assertEqual(found["delete"], 50.0)  # 3 presses for "ba" in 6 characters with spaces
+        self.assertEqual(found["offered"], 1)  # "ab" was typed right and then changed
         self.assertEqual(found["runs"], 1)
+
+    def test_a_word_neither_typed_nor_offered_is_out_of_reach(self):
+        cases, _skipped = replay.cases_of([word("aa", "ab")], 1.0)
+        found = replay.measure(cases, {0: ("aa", "aa", False)}, [{"de_DE": [1000]}])["de"]
+        self.assertEqual((found["wrong"], found["offered"]), (1, 0))
 
     def test_missing_result_is_an_error(self):
         cases, _skipped = replay.cases_of([word("ab")], 1.0)
@@ -96,7 +102,7 @@ class Numbers(unittest.TestCase):
 class Report(unittest.TestCase):
     def test_report_holds_numbers_and_no_word(self):
         cases, skipped = replay.cases_of([word("abab") for _ in range(3)], 1.0)
-        results = {c["id"]: ("abab", "baba") for c in cases}
+        results = {c["id"]: ("abab", "baba", True) for c in cases}
         found = replay.measure(cases, results, [{"de_DE": [1000]}])
         for language in ("en", "de"):
             replay.set_language(language)

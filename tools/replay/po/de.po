@@ -48,6 +48,9 @@ msgstr "kein Java-Entwicklungspaket mit jni.h gefunden; JAVA_HOME setzen"
 msgid "Word errors"
 msgstr "Wortfehler"
 
+msgid "Errors with the right word offered"
+msgstr "davon richtiges Wort angeboten"
+
 msgid "False corrections (of typed right)"
 msgstr "Falsche Korrekturen (von richtigen)"
 
