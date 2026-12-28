@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin
 
+import helium314.keyboard.cadmus.SelectedWord
+import helium314.keyboard.keyboard.KeyboardLayoutSet
+import helium314.keyboard.keyboard.KeyboardElement
+import com.android.inputmethod.keyboard.ProximityInfo
+import helium314.keyboard.latin.common.CoordinateUtils
+import helium314.keyboard.keyboard.Keyboard
 import androidx.core.view.children
 import android.widget.TextView
 import android.widget.LinearLayout
@@ -1041,6 +1047,35 @@ class InputLogicTest {
 
     private val dict = Dictionary.PhonyDictionary("null")
     // like selecting a suggestion from strip
+    @Test fun `a picked suggestion replaces the selected word`() {
+        // suggestions are only computed with a keyboard on screen
+        val keyboard = Mockito.mock(Keyboard::class.java)
+        Mockito.`when`(keyboard.getCoordinates(Mockito.any())).thenAnswer {
+            CoordinateUtils.newCoordinateArray((it.arguments[0] as IntArray).size, -1, -1)
+        }
+        val proximity = Mockito.mock(ProximityInfo::class.java)
+        Mockito.`when`(keyboard.proximityInfo).thenReturn(proximity)
+        Keyboard::class.java.getField("mId").apply { isAccessible = true }.set(keyboard, KeyboardLayoutSet.getFakeKeyboardId(KeyboardElement.ALPHABET))
+        setText("teh cat")
+        setCursorPosition(0, 3)
+        ShadowKeyboardSwitcher.keyboard = keyboard
+        latinIME.mInputLogic.restartSuggestionsOnWordTouchedByCursor(settingsValues)
+        handleMessages()
+        ShadowKeyboardSwitcher.keyboard = null
+        assertEquals("teh", latinIME.mInputLogic.mSuggestedWords.typedWordInfo?.word)
+        pickSuggestion("the")
+        assertEquals("the cat", text)
+    }
+
+    @Test fun `only a single selected word gets suggestions`() {
+        fun single(text: String) = SelectedWord.isSingleWord(text, settingsValues.mSpacingAndPunctuations)
+        assertTrue(single("teh"))
+        assertTrue(single("can't"))
+        assertFalse(single("teh cat"))
+        assertFalse(single("teh."))
+        assertFalse(single("42"))
+    }
+
     @Test fun emojiFromTheStripGoesNextToTheWord() {
         chainInput("pizza")
         pickSuggestion("\uD83C\uDF55")
@@ -1195,6 +1230,12 @@ class ShadowHandler {
 
 @Implements(KeyboardSwitcher::class)
 class ShadowKeyboardSwitcher {
+    companion object {
+        /** null unless a test needs suggestions to be computed */
+        var keyboard: Keyboard? = null
+    }
+    @Implementation
+    fun getKeyboard(): Keyboard? = keyboard
     @Implementation
     // basically only needed for null check
     fun getMainKeyboardView(): MainKeyboardView = Mockito.mock(MainKeyboardView::class.java)

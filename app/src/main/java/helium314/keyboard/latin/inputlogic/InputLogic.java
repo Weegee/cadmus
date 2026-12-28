@@ -24,6 +24,7 @@ import android.view.inputmethod.EditorInfo;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import helium314.keyboard.cadmus.SelectedWord;
 import helium314.keyboard.cadmus.EmojiDictionaries;
 import helium314.keyboard.compat.AppWorkarounds;
 import helium314.keyboard.cadmus.JoinWords;
@@ -280,6 +281,17 @@ public final class InputLogic {
 
         SuggestedWords suggestedWords = mSuggestedWords;
         String suggestion = suggestionInfo.getWord();
+        // a suggestion for the selected word takes its place, without a space and without learning
+        if (!mWordComposer.isComposingWord() && mConnection.hasSelection() && suggestedWords.getTypedWordInfo() != null
+                && TextUtils.equals(mConnection.getSelectedText(0), suggestedWords.getTypedWordInfo().getWord())) {
+            final InputTransaction replacement = new InputTransaction(settingsValues,
+                    Event.createSuggestionPickedEvent(suggestionInfo), SystemClock.uptimeMillis(), mSpaceState,
+                    keyboardCapsMode);
+            replacement.setDidAffectContents();
+            mConnection.commitText(suggestion, 1);
+            mSuggestionStripViewAccessor.setNeutralSuggestionStrip();
+            return replacement;
+        }
         // If this is a punctuation picked from the suggestion strip, pass it to onCodeInput
         if (suggestion.length() == 1 && suggestedWords instanceof PunctuationSuggestions) {
             // Word separators are suggested before the user inputs something.
@@ -1829,11 +1841,14 @@ public final class InputLogic {
                 // of the batch input will replace the new composition. This may happen in the corner case
                 // that the app moves the cursor on its own accord during a batch input.
                 || mInputLogicHandler.isInBatchInput()
-                // If the cursor is not touching a word, or if there is a selection, return right away.
-                || mConnection.hasSelection()
                 // If we don't know the cursor location, return.
                 || mConnection.getExpectedSelectionStart() < 0) {
             mSuggestionStripViewAccessor.setNeutralSuggestionStrip();
+            return;
+        }
+
+        if (mConnection.hasSelection()) {
+            suggestForSelectedWord(settingsValues);
             return;
         }
 
@@ -1869,6 +1884,25 @@ public final class InputLogic {
         // we just do not resume because it's safer.
         if (word.getHasUrlSpans()) return;
         restartSuggestions(word);
+    }
+
+    /** Offers other words for a selected word (HeliBoard #890). Nothing is composed, the selection stays. */
+    private void suggestForSelectedWord(final SettingsValues settingsValues) {
+        mSuggestionStripViewAccessor.setNeutralSuggestionStrip();
+        final CharSequence selected = mConnection.getSelectedText(0);
+        final Keyboard keyboard = KeyboardSwitcher.getInstance().getKeyboard();
+        if (keyboard == null || selected == null || mWordComposer.isComposingWord()
+                || !SelectedWord.isSingleWord(selected, settingsValues.mSpacingAndPunctuations)) {
+            return;
+        }
+        final String word = selected.toString();
+        final WordComposer composer = new WordComposer();
+        final int[] codePoints = StringUtils.toCodePointArray(word);
+        composer.setComposingWord(codePoints, getCoordinatesForCurrentKeyboard(codePoints));
+        doShowSuggestionsAndClearAutoCorrectionIndicator(mSuggest.getSuggestedWords(composer, null,
+                getNgramContextFromNthPreviousWordForSuggestion(settingsValues.mSpacingAndPunctuations, 1),
+                keyboard, settingsValues.mSettingsValuesForSuggestion, false /* isCorrectionEnabled */,
+                InputStyle.RECORRECTION, SuggestedWords.NOT_A_SEQUENCE_NUMBER));
     }
 
     private void restartSuggestions(TextAtCursor.WordAtCursor word) {
