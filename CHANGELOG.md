@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- The 123 and #+= pages are arranged as on the iPhone, an apostrophe there returns to the letters, and mail and web address fields show keys such as @ or .com. The number pad key is gone from there; clipboard and settings are on the emoji key (hold it).
+- The 123 and #+= pages are arranged as on the iPhone, an apostrophe there returns to the letters, and mail and web address fields show keys such as @ or .com. The number pad key is gone from the 123 page; clipboard and settings are on the emoji key (hold it).
 - Cut without a selection takes the whole text, Copy ends the selection, words in all capitals keep ß as ẞ, and a copied one-time code or card number is suggested as asterisks (a tap still pastes it).
 - Fixed: your typing record no longer loses touches when fingers overlap, when you type fast or swipe the next word, and it knows how long the space bar was held.
 - A new word is learned after typing it twice (four times if it looks like a typo), also with two languages, though not from a capital at a sentence start. Possible typos are marked at the top of Learned.
