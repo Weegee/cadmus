@@ -781,6 +781,22 @@ class InputLogicTest {
         assertFalse("example" in lastAddedWord, lastAddedWord)
     }
 
+    // HeliBoard #1627, still to take over: this is how it behaves today
+    @Test fun `after a full stop and a space Backspace does not undo the correction`() {
+        setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT)
+        chainInput("hullo")
+        prepareAutocorrect("hello", "hullo")
+        // without the checks of input(), the correction changes the text before the period
+        latinIME.onEvent(Event.createEventForCodePointFromUnknownSource('.'.code))
+        handleMessages()
+        input(' ')
+        assertEquals("hello. ", text)
+        functionalKeyPress(KeyCode.DELETE)
+        assertEquals("hello.", text)
+        functionalKeyPress(KeyCode.DELETE)
+        assertEquals("hello", text)
+    }
+
     @Test fun `revert autocorrect on delete`() {
         setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT)
         chainInput("hullo")

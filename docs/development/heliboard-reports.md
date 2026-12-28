@@ -81,6 +81,7 @@ Form w5zm98 was answered on 2026-12-28. Build: 551, 818, 890, 908, 1005, 1803, 1
 | 135, 552, 780, 1043, 1131, 1584, 1739, 2045, 2490, 2510, 2561 | Capitals in suggestions and corrections (German nouns, a random "The"); measure with the typing recording | `CorrectionRules.kt`, `DictionaryFacilitatorImpl.kt`, `DictionaryFacilitatorImpl` |
 | 1736, 2475 | A typed word is replaced ("to" by "two"), and near typos stay: measure with the typing recording | `Suggest.kt`, `shouldBeAutoCorrected` |
 | 2124, 2149 | With two languages on one layout, suggest and correct only from the language being typed (2149 is a pull request) | `DictionaryFacilitatorImpl.kt`, `getSuggestions` |
+| 1627 | After a full stop and a space, Backspace does not undo the correction: the second press deletes the full stop (`InputLogicTest` holds today's behaviour) | `InputLogic.java`, `handleBackspaceEvent` |
 
 ### 8. Counted as done before, without proof
 
@@ -91,7 +92,6 @@ No change in the code or the changelog shows that these are fixed.
 | 1870, 2830 | Capitals are lost after the emoji page or a language switch | `KeyboardState.kt`, `loadLayout` |
 | 2203, 2212, 2262 | Swipe trail after the emoji page, pinned keys with "suggestions only", preselected letter on long press | `SuggestionStripView.kt` |
 | 2436, 2804 | Imported dictionary words cannot be deleted, shortcuts fail now and then | `WordsScreen.kt` |
-| 1627 | After a full stop and a space, the correction can still be undone with Backspace. A test on 2026-12-28 showed it cannot: the second Backspace deletes the full stop | `InputLogic.java`, `handleBackspaceEvent` |
 | 1773 | With swipe typing and the swipe library, Shift before a word does not repeat the previous word | `Settings.java` |
 | 2339 | With the theme "Dynamic", a grey phone palette gives a grey keyboard | `Colors.kt`, `getAccent` |
 | 2782 | Toolbar keys vibrate. The report says the phone's own duration, the only one Cadmus has, was silent there | `SuggestionStripView.kt`, `onClick` |
