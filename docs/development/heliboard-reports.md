@@ -6,14 +6,14 @@ Merged at HeliBoard since 4.3-beta2: nothing. Its main branch was still that rel
 
 | Verdict | Entries |
 |---|---|
-| Take over | 80 |
-| Waiting for your choice | 19 |
-| Already done | 179 |
-| Does not affect Cadmus (text or earlier verdict) | 339 |
+| Take over | 89 |
+| Waiting for your choice | 20 |
+| Already done | 165 |
+| Does not affect Cadmus (text or earlier verdict) | 343 |
 | Not reproducible without a certain app or phone | 152 |
 | Recognised by the title only, not checked | 145 |
 
-Read in full (description without template parts, very long ones up to about 4000 characters): to take over, not reproducible, wishes not taken over. Read in part (first 450 characters): waiting for a choice, and what counted as done by features built on 2026-12-26 or was new in this pass. Not read again: the other entries, which keep their earlier verdict or the one from a short excerpt or the title. Comments, screenshots and logs were not read. "Take over" comes from the report text and the code, not from a test on a phone. Code locations name the file and line on 2026-12-28.
+Read in full (description without template parts, very long ones up to about 4000 characters): to take over, not reproducible, wishes not taken over. Read in part: what counted as already done (first 900 characters) and what waits for a choice (first 450 characters). Not read again: the other entries, which keep their earlier verdict or the one from a short excerpt or the title. Comments, screenshots and logs were not read. "Take over" comes from the report text and the code, not from a test on a phone. Code locations name the file and line on 2026-12-28.
 
 ## To take over
 
@@ -30,7 +30,7 @@ Read in full (description without template parts, very long ones up to about 400
 | Report | What | Where |
 |---|---|---|
 | 1915 | No space after punctuation when a field has suggestions off | `InputLogic.java:1193` |
-| 1638, 2598, 2800, 2892 | A digit at the start is not part of the word: "2nd" can become "2and", and such words are not suggested. Check first | `Suggest.kt:234` |
+| 1638 | A word of the personal dictionary that starts with digits ("1000AA") can only be suggested once letters follow the digits. Check on a phone first | `Suggest.kt:95` |
 | 2851 | The spell checker underlines single letters and links | `AndroidWordLevelSpellCheckerSession.kt:266`, `:287` |
 | 989 | A key pressed while a long-press popup is open may get lost. Check on a phone first | `PointerTracker.java:709` |
 | 2840 | Cut without a selection takes the whole text, like Copy | `InputLogic.java:760` |
@@ -42,6 +42,7 @@ Read in full (description without template parts, very long ones up to about 400
 | Report | What | Where |
 |---|---|---|
 | 2796, 2826, 2843 | The space bar keeps its width on the symbol page (the number pad key moves) | `functional_keys.json:11` |
+| 1816 | The search field of the settings asks for the interface language (`hintLocales`, pull request) | `SearchScreen.kt:244` |
 | 2936 | The D-pad switch in the settings does nothing: repair or remove it | `functional_keys.json:18`, `SettingsPages.kt:183` |
 | 2693 | Closing the number pad or D-pad returns to the letters (pull request) | `KeyboardState.kt:171` |
 | 2446, 2447 | An emoji picked in the search can get lost (pull request). Check on a phone first | `StuffReceiver.kt:50` |
@@ -62,6 +63,7 @@ Read in full (description without template parts, very long ones up to about 400
 | 135, 552, 780, 1043, 1131, 1584, 1739, 2045, 2490, 2510, 2561 | Capitals in suggestions and corrections (German nouns, a random "The"); measure with the typing recording | `CorrectionRules.kt:7`, `DictionaryFacilitatorImpl.kt:59` |
 | 1736, 2475 | A typed word is replaced ("to" by "two"), and near typos stay: measure with the typing recording | `Suggest.kt:254` |
 | 93, 2504 | The spell checker underlines words of the other language | `AndroidWordLevelSpellCheckerSession.kt:264` |
+| 2124, 2149 | With two languages on one layout, suggest and correct only from the language being typed (2149 is a pull request) | `DictionaryFacilitatorImpl.kt:534` |
 
 ### 6. Data
 
@@ -74,10 +76,11 @@ Read in full (description without template parts, very long ones up to about 400
 | Report | What | Where |
 |---|---|---|
 | 1257, 1724, 2076, 2274 | Speed, memory and energy: part of the audit | `LatinIME.java:90` |
+| 1833 | Two log lines are written for every key on every keyboard load while debug mode is on: remove them (pull request) | `KeyboardBuilder.kt:121`, `KeyboardParser.kt:144` |
 
 ### 8. Matters of taste, chosen for now
 
-Asked in form w5zm98, which stays open: an answer there overrules this table.
+An AI assistant made these choices for now, not the maintainer. Asked in form w5zm98, which stays open: an answer there overrules this table.
 
 | Report | What | Where |
 |---|---|---|
@@ -95,6 +98,14 @@ No change in the code or the changelog shows that these are fixed.
 | 1870, 2830 | Capitals are lost after the emoji page or a language switch | `KeyboardState.kt:168` |
 | 2203, 2212, 2262 | Swipe trail after the emoji page, pinned keys with "suggestions only", preselected letter on long press | `SuggestionStripView.kt:166` |
 | 2436, 2804 | Imported dictionary words cannot be deleted, shortcuts fail now and then | `WordsScreen.kt:102` |
+| 427 | Misspellings still reach the personal dictionary after repeated use while the setting is on. Capitals set automatically no longer do | `DictionaryFacilitatorImpl.kt:435` |
+| 2935 | New words reach the personal dictionary while the setting is on. With two languages none is added until one is clearly ahead | `DictionaryFacilitatorImpl.kt:422`, `:435` |
+| 1559 | A short word such as "btw" from the personal dictionary stays as typed. Mail addresses are not learned | `CHANGELOG.md:62` |
+| 2963 | "mw" is no longer corrected to "MW". A removed abbreviation staying away does not show that | `CorrectionRules.kt:12` |
+| 1627 | After a full stop and a space, the correction can still be undone with Backspace | `InputLogic.java:1288` |
+| 1773 | With swipe typing and the swipe library, Shift before a word does not repeat the previous word | `Settings.java:131` |
+| 2339 | With the theme "Dynamic", a grey phone palette gives a grey keyboard | `Colors.kt:105` |
+| 2782 | Toolbar keys vibrate. The report says the phone's own duration, the only one Cadmus has, was silent there | `SuggestionStripView.kt:340` |
 
 ## Waiting for your choice
 
@@ -103,7 +114,8 @@ The other wishes of form w5zm98. Nothing of this is built without an answer ther
 | Report | Question |
 |---|---|
 | 551, 1803, 1805, 2352 | Small typing habits |
-| 771, 818, 1005, 1699, 2053, 2304, 2964, 2966 | Clipboard, suggestions and words |
+| 771, 818, 1005, 1699, 2053, 2964, 2966 | Clipboard, suggestions and words |
+| 2230, 2304 | Not named in the form. The same wish as its toolbar key that adds the last word to the dictionary (771, 1699, 2966) |
 | 890, 908, 2483, 2524, 2558, 2704, 2905 | Look and view |
 
 ## Already done
@@ -113,13 +125,11 @@ The other wishes of form w5zm98. Nothing of this is built without an answer ther
 | Report | Why |
 |---|---|
 | 1793 | Emojis are deleted one by one |
-| 427 | Words are only added to the personal dictionary when the setting is on, and never when their capital letter was set automatically |
 | 1247, 1615, 2146 | A new word goes to the dictionary whose page is open |
 | 1499, 1521 | Languages are loaded before anything can use them |
 | 2171, 2185 | The emoji dictionaries come with the app |
 | 2177 | The space after a suggestion is on by default |
 | 2156 | Fields can switch off the correction, a setting overrules them |
-| 2963 | A removed abbreviation stays away now |
 
 ### Fixed
 
@@ -149,41 +159,37 @@ Found on the way, without a report: swiping on the delete key counted words twic
 | 1102, 1637 | The spell checker does not underline numbers and symbols | `AndroidWordLevelSpellCheckerSession.kt:197` |
 | 1474 | Emoji search and skin tones | `Settings.java:115` |
 | 879 | The emoji page has a key back to the letters | `emoji_bottom_row.json:1` |
-| 1113 | New words are only added when the setting is on | `Settings.java:178` |
+| 1113 | New words are only added when the setting is on, and never one whose capital was set automatically | `Settings.java:178` |
 | 2636 | The doubled digit of a picked suggestion was fixed in 0.3.0 (pull request) | `CHANGELOG.md:57` |
+| 2800 | A word with a digit is not corrected, also with the digit first (0.3.0) | `Suggest.kt:130` |
 | 510, 535, 653, 695, 725, 768, 819, 917, 1057, 1136, 1170, 1178, 1292, 1313, 1479, 1639, 1841, 1858, 1882, 1941, 2143, 2263, 2402, 2448, 2477, 2506, 2529, 2576, 2590, 2591, 2595, 2736, 2832, 2836, 2854, 2868, 2875, 2927, 2952, 2968, 2985 | Built from the wishes chosen on 2026-12-26 (0.3.0 to 0.6.0) | `CHANGELOG.md:24` |
-| 1090, 1485, 1673, 1730, 1853, 2258, 2407, 2767, 2780 | Snippets (0.5.0) | `Snippets.kt:17` |
+| 1090, 1485, 1673, 1730, 1853, 2258, 2407, 2767, 2780 | Snippets (0.5.0) do this. The personal dictionary keeps its own limits | `Snippets.kt:17` |
 | 1033, 1252, 1270, 1512, 1616, 1932, 2427 | Selecting text with the keyboard (0.5.0) | `SelectionMode.kt:18` |
 | 1708, 2328, 2706 | Arrow keys, D-pad and cursor on the space bar | `dpad.json:1` |
 | 1755, 2150, 2820, 2970 | One page for your words, blocked words (0.6.0) | `WordsScreen.kt:102` |
-| 1559, 1955, 2585 | Backup, also every week (0.6.0) | `Backup.kt:36` |
+| 1955, 2585 | Backup, also every week (0.6.0) | `Backup.kt:36` |
 | 1109, 2238 | Settings sorted anew with jump marks (0.6.0) | `SettingsPages.kt:69` |
 | 736, 2041, 2089, 2141, 2211, 2577 | Clipboard history as a list with search, edit and a time limit; it survives a restart | `Settings.java:171` |
 | 1454, 1570, 2229 | Images and files are kept in the clipboard history | `Settings.java:175` |
 | 211, 857, 2151, 2589, 2791 | Emoji page: most used first, smileys, search by word | `EmojiCounts.kt:1` |
-| 1394, 1718, 1767, 1922, 2443 | Emoji suggestions while typing | `Settings.java:73` |
+| 1394, 1718, 1767, 1922 | Emoji suggestions while typing | `Settings.java:73` |
 | 633, 2523 | Toolbar above the suggestions, as its own row | `Settings.java:198` |
 | 433, 816, 1106, 2286 | Space after a picked suggestion, written with the next word | `Settings.java:128` |
-| 1773 | Shift before typing removes the space | `Settings.java:131` |
 | 1032, 1289, 1446, 1747, 2556 | Deleting whole words and forward | `Settings.java:123` |
 | 408, 1041 | Swipe from the delete key selects, moving back undoes it | `Settings.java:118` |
 | 2165 | Flick up for capitals, flick on delete joins words | `FlickUp.kt:7` |
-| 1627 | Backspace undoes a correction | `Settings.java:81` |
 | 927 | Correcting to shortcuts can be switched off | `Settings.java:80` |
 | 2395, 2753 | The typed word can always be picked | `CHANGELOG.md:36` |
-| 1103, 2230, 2935 | New words are not added unless the setting is on | `Settings.java:178` |
+| 1103 | New words are not added unless the setting is on | `Settings.java:178` |
 | 820 | Shift+Enter sends a line break (toolbar or custom key) | `InputLogic.java:727` |
 | 319 | Copy, paste and select as toolbar keys | `ToolbarUtils.kt:115` |
 | 22 | Zero-width joiner emojis are deleted as one | `InputLogic.java:1237` |
 | 997, 2801 | Long press on s gives ß, there is no key of its own; umlauts on long press | `de.txt:5` |
 | 998 | A number row in the symbols can be switched off | `Settings.java:154` |
-| 2124, 2149, 2498 | Two languages typed on one layout | `SubtypeScreen.kt:106` |
+| 2498 | Two languages typed on one layout | `SubtypeScreen.kt:106` |
 | 2210 | Language switch by swiping the space bar | `Settings.java:116` |
-| 2339, 3000 | Keyboard height and look can be changed | `Settings.java:101` |
-| 2782 | Vibration follows the phone's setting; no own duration exists any more | `AudioAndHapticFeedbackManager.java:102` |
 | 465 | A short introduction that does not block | `Tour.kt:1` |
 | 784, 2904 | Two rows, blocked words, umlauts and the new menus (0.4.0 to 0.6.0) | `CHANGELOG.md:14` |
-| 1048, 2597 | A word with a digit inside is never corrected (0.3.0) | `CHANGELOG.md:62` |
 | 2079, 2435 | Snippet shortcuts take digits and symbols | `Snippets.kt:17` |
 | 2668 | Clips show their age and can be edited and deleted (0.5.0) | `CHANGELOG.md:20` |
 
@@ -200,6 +206,7 @@ Found on the way, without a report: swiping on the delete key counted words twic
 | 1971 | A swipe from the delete key only selects until the finger is lifted, moving back undoes it |
 | 1357 | Toolbar keys use the long press delay of Android |
 | 2213 | Only affects a setting that is off by default |
+| 1048, 2597, 2598, 2892 | They want a word with a mistyped digit corrected. Cadmus never corrects a word with a digit, on purpose since 0.3.0 (`Suggest.kt:130`, `:234`) |
 
 ### Outside what Cadmus is
 
@@ -218,20 +225,21 @@ Found on the way, without a report: swiping on the delete key counted words twic
 | 660, 1026, 1130, 1171, 1322, 1377, 1385, 1388, 1752, 1757, 1780, 1830, 1856, 1898, 2279, 2285, 2298, 2378, 2535, 2555, 2572 | Own custom layouts or key codes | `functional_keys.json:1` |
 | 1684 | Android before 12 | `build.gradle.kts:14` |
 | 1450, 2412, 2735, 2939 | Android gives the button or the setting, not the keyboard | - |
-| 733, 1541, 1816, 1833, 2476 | Questions about the HeliBoard project, its code or its releases | - |
+| 733 | HeliBoard's own build and dependency updates (pull request) | - |
+| 1541 | Only changes how the code reads the system bars, no symptom is reported | `KeyboardView.java:150` |
 | 1547, 1704, 2433, 2560, 2584, 2829 | Offered on 2026-12-26 and not chosen | - |
 | 2766, 2917 | Keys that only an own layout has | `functional_keys.json:1` |
 | 290, 999, 1886, 2125, 2338, 2406, 2512, 2531, 2670, 2681, 2775 | Pull requests for other languages, physical keyboards, Tasker or the HeliBoard project | `method.xml:45` |
 
 ### Wishes not taken over
 
-Read in full. Each would add a setting, a key or a feature that a lean keyboard does not need, or polishes a detail nobody here has asked for. No code involved.
+Read in full. Each would add a setting, a key or a feature that a lean keyboard does not need, or polishes a detail nobody here has asked for. No code involved. One reason covers the whole list: the entries have no reason of their own and no code location.
 
-14, 137, 306, 376, 487, 498, 532, 536, 547, 572, 667, 709, 720, 732, 742, 751, 772, 775, 802, 834, 835, 839, 849, 861, 904, 915, 920, 938, 940, 949, 951, 960, 962, 963, 967, 968, 978, 982, 985, 987, 993, 1021, 1055, 1064, 1079, 1086, 1088, 1112, 1119, 1122, 1128, 1135, 1140, 1142, 1143, 1152, 1165, 1185, 1195, 1222, 1227, 1295, 1297, 1311, 1312, 1316, 1317, 1320, 1339, 1349, 1350, 1403, 1412, 1427, 1431, 1432, 1437, 1448, 1453, 1459, 1478, 1489, 1492, 1495, 1509, 1524, 1539, 1558, 1563, 1566, 1585, 1590, 1625, 1626, 1628, 1629, 1630, 1634, 1654, 1658, 1664, 1688, 1709, 1725, 1733, 1746, 1770, 1779, 1782, 1794, 1795, 1827, 1834, 1843, 1846, 1848, 1875, 1891, 1923, 1925, 1933, 1945, 1952, 1961, 1991, 1998, 2007, 2015, 2016, 2018, 2060, 2067, 2070, 2077, 2078, 2088, 2115, 2129, 2131, 2138, 2144, 2145, 2172, 2183, 2184, 2193, 2196, 2197, 2198, 2207, 2219, 2223, 2259, 2273, 2276, 2278, 2281, 2282, 2290, 2325, 2369, 2391, 2419, 2440, 2441, 2511, 2513, 2525, 2526, 2528, 2534, 2547, 2559, 2567, 2571, 2581, 2596, 2615, 2623, 2662, 2666, 2667, 2671, 2719, 2734, 2740, 2741, 2744, 2748, 2750, 2755, 2807, 2809, 2811, 2859, 2860, 2865, 2871, 2874, 2876, 2878, 2899, 2900, 2921, 2951, 2961, 2967, 2973, 2989, 2992
+14, 137, 306, 376, 487, 498, 532, 536, 547, 572, 667, 709, 720, 732, 742, 751, 772, 775, 802, 834, 835, 839, 849, 861, 904, 915, 920, 938, 940, 949, 951, 960, 962, 963, 967, 968, 978, 982, 985, 987, 993, 1021, 1055, 1064, 1079, 1086, 1088, 1112, 1119, 1122, 1128, 1135, 1140, 1142, 1143, 1152, 1165, 1185, 1195, 1222, 1227, 1295, 1297, 1311, 1312, 1316, 1317, 1320, 1339, 1349, 1350, 1403, 1412, 1427, 1431, 1432, 1437, 1448, 1453, 1459, 1478, 1489, 1492, 1495, 1509, 1524, 1539, 1558, 1563, 1566, 1585, 1590, 1625, 1626, 1628, 1629, 1630, 1634, 1654, 1658, 1664, 1688, 1709, 1725, 1733, 1746, 1770, 1779, 1782, 1794, 1795, 1827, 1834, 1843, 1846, 1848, 1875, 1891, 1923, 1925, 1933, 1945, 1952, 1961, 1991, 1998, 2007, 2015, 2016, 2018, 2060, 2067, 2070, 2077, 2078, 2088, 2115, 2129, 2131, 2138, 2144, 2145, 2172, 2183, 2184, 2193, 2196, 2197, 2198, 2207, 2219, 2223, 2259, 2273, 2276, 2278, 2281, 2282, 2290, 2325, 2369, 2391, 2419, 2440, 2441, 2443, 2476, 2511, 2513, 2525, 2526, 2528, 2534, 2547, 2559, 2567, 2571, 2581, 2596, 2615, 2623, 2662, 2666, 2667, 2671, 2719, 2734, 2740, 2741, 2744, 2748, 2750, 2755, 2807, 2809, 2811, 2859, 2860, 2865, 2871, 2874, 2876, 2878, 2899, 2900, 2921, 2951, 2961, 2967, 2973, 2989, 2992, 3000
 
 ## Not reproducible
 
-Needs a certain app, phone or state, or the report does not say enough. Read in full, not tried.
+Needs a certain app, phone or state, or the report does not say enough. Read in full, not tried. One reason covers the whole list: the entries have no reason of their own and no code location.
 
 55, 208, 406, 426, 631, 662, 685, 697, 718, 723, 795, 796, 801, 813, 841, 843, 994, 995, 1084, 1100, 1168, 1260, 1276, 1282, 1293, 1305, 1326, 1335, 1359, 1367, 1375, 1404, 1415, 1420, 1440, 1471, 1472, 1535, 1538, 1545, 1586, 1587, 1609, 1623, 1649, 1697, 1710, 1732, 1740, 1751, 1763, 1772, 1778, 1792, 1796, 1806, 1809, 1818, 1823, 1832, 1854, 1864, 1890, 1918, 1928, 1929, 1939, 1944, 1953, 1962, 1968, 1974, 2013, 2014, 2038, 2075, 2111, 2112, 2122, 2152, 2161, 2190, 2206, 2215, 2216, 2235, 2243, 2244, 2246, 2248, 2275, 2280, 2287, 2296, 2297, 2320, 2345, 2359, 2379, 2399, 2408, 2417, 2420, 2434, 2444, 2451, 2496, 2497, 2532, 2545, 2565, 2602, 2628, 2635, 2637, 2639, 2640, 2661, 2679, 2721, 2757, 2781, 2794, 2802, 2805, 2823, 2825, 2827, 2831, 2837, 2838, 2850, 2869, 2883, 2895, 2896, 2907, 2910, 2922, 2938, 2944, 2948, 2949, 2954, 2955, 2956, 2962, 2965
 
