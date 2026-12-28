@@ -81,21 +81,21 @@ Prevention:
 - VERIFIED: AOSP waits 300 ms by default, adjustable from 100 to 700 ms ([config][t14]). This keyboard uses 200 ms ([Defaults.kt](../../app/src/main/java/helium314/keyboard/latin/settings/Defaults.kt)).
 - UNVERIFIED: no measured cost against a dedicated key, and no official Gboard or iOS keyboard default.
 
-[h1]: <https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:29549890+OR+EXT_ID:37974168+OR+EXT_ID:41702664+OR+EXT_ID:42079486+OR+%28AUTH:Gustafsson+AND+%22texting%22+AND+%22young+adults%22%29&format=json&resultType=core&pageSize=8>
-[h2]: <https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:42443531+OR+EXT_ID:42087099+OR+EXT_ID:41885377+OR+EXT_ID:27743608+OR+EXT_ID:33667881&format=json&resultType=core&pageSize=5>
-[h3]: <https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=%28TITLE:%22Ultrasonographic%22+AND+TITLE:%22texting%22%29+OR+%28TITLE:%22thumb%22+AND+TITLE:%22mobile+phone%22+AND+TITLE:%22ultraso%22%29+OR+EXT_ID:25170777+OR+DOI:%2210.1142/S2424835520300029%22+OR+PMCID:PMC13229606+OR+DOI:%2210.1007/s00264-026-06950-9%22&format=json&resultType=core&pageSize=8>
-[h4]: <https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=%28AUTH:%22Inal+EE%22+AND+smartphone%29+OR+EXT_ID:24018448+OR+%28TITLE:%22de+Quervain%22+AND+TITLE:%22work-related%22+AND+TITLE:%22meta-analysis%22%29+OR+%28TITLE:guideline+AND+%28TITLE:%22de+Quervain%22+OR+TITLE:%22thumb+base%22%29%29&format=json&resultType=core&pageSize=7>
-[h6]: <https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID%3A22858316%20OR%20PMCID%3APMC4967054%20OR%20PMCID%3APMC4161376%20OR%20DOI%3A%2210.1016%2Fj.apergo.2023.103988%22%20OR%20TITLE%3A%22curved%20keyboard%20design%20on%20the%20large%20smartphone%22%20OR%20EXT_ID%3A29866313%20OR%20PMCID%3APMC7641204&format=json&resultType=core&pageSize=8>
-[h7]: <https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4967054/fullTextXML>
-[h11]: <https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:22317659%20OR%20EXT_ID:21547792%20OR%20TITLE:%22muscle%20activity%20in%20using%20touchscreen%20smartphone%22%20OR%20TITLE:%22smartphone%20use%20on%20upper%20extremity%20muscle%20activity%22%20OR%20(TITLE:smartphone%20AND%20TITLE:size%20AND%20TITLE:muscle)&format=json&resultType=core&pageSize=8>
-[h14]: <https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=PMCID:PMC7641204%20OR%20PMCID:PMC4967054%20OR%20PMCID:PMC7045664%20OR%20(TITLE:%22texting%22%20AND%20AUTH:%22Xie%20Y%22)%20OR%20(TITLE:%22texting%22%20AND%20AUTH:%22Gustafsson%20E%22)&format=json&resultType=core&pageSize=10>
+[h1]: <https://pubmed.ncbi.nlm.nih.gov/27633215/>
+[h2]: <https://pubmed.ncbi.nlm.nih.gov/33667881/>
+[h3]: <https://pubmed.ncbi.nlm.nih.gov/32312208/>
+[h4]: <https://pubmed.ncbi.nlm.nih.gov/24005369/>
+[h6]: <https://pubmed.ncbi.nlm.nih.gov/22858316/>
+[h7]: <https://pmc.ncbi.nlm.nih.gov/articles/PMC4967054/>
+[h11]: <https://pubmed.ncbi.nlm.nih.gov/26180311/>
+[h14]: <https://pubmed.ncbi.nlm.nih.gov/29409630/>
 [h15]: <https://www.mdpi.com/2306-5354/12/11/1145>
 [h17]: <https://www.cochrane.org/evidence/CD012886_work-break-schedules-preventing-musculoskeletal-symptoms-and-disorders-healthy-workers>
-[h18]: <https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=PMCID%3APMC7045664%20OR%20PMCID%3APMC11064880%20OR%20EXT_ID%3A29866313%20OR%20PMCID%3APMC6517177&format=json&resultType=core&pageSize=4>
+[h18]: <https://pmc.ncbi.nlm.nih.gov/articles/PMC6517177/>
 [h19]: <https://pmc.ncbi.nlm.nih.gov/articles/PMC7045664>
 [h20]: <https://pmc.ncbi.nlm.nih.gov/articles/PMC6385141>
 [h21]: <https://research.google/pubs/pub45731>
-[h22]: <https://api.crossref.org/works?query=Typing+Behavior+is+About+More+than+Speed+word+suggestions+Lehmann&rows=1&select=title,abstract,DOI,issued>
+[h22]: <https://doi.org/10.1145/3604276>
 [h23]: <https://uknow.uky.edu/uk-healthcare/texting-thumb-real-there-are-ways-find-relief>
 [k7]: <https://de.wikipedia.org/wiki/Buchstabenh%C3%A4ufigkeit>
 [k8]: <https://www.techbone.de/android/tastatur-umlaute-deaktivieren-oder-aktivieren>
@@ -113,7 +113,7 @@ Prevention:
 [k32]: <https://github.com/VibeVoice/VibeVoiceBoard/pull/26>
 [k38]: <https://www.giga.de/smartphones/iphone-3gs-apple/tipps/ipad-iphone-tastatur-umlaute-anzeigen-und-ausblenden/>
 [s1]: <https://research-repository.st-andrews.ac.uk/handle/10023/6882?show=full>
-[s4]: <https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=28314216&rettype=abstract&retmode=text>
+[s4]: <https://pubmed.ncbi.nlm.nih.gov/28314216/>
 [t1]: <https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/refs/heads/main/java/src/com/android/inputmethod/keyboard/Key.java>
 [t3]: <https://patents.google.com/patent/US8232973B2/en>
 [t5]: <https://developer.android.com/develop/ui/views/touch-and-input/gestures/gesturenav>
