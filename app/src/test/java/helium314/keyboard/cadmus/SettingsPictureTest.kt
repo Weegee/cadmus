@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.cadmus
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Looper
@@ -81,6 +82,18 @@ class SettingsPictureTest {
         WordsTab.entries.filter { it != WordsTab.LEARNED }.forEach { draw("words_" + it.name.lowercase()) { WordsScreen(it) { } } }
         draw("hit_map") { HitMapContent(sampleMap(), false) { } }
         draw("hit_map_empty") { HitMapContent(null, false) { } }
+        learnFrom(context, sampleMap())
+        draw("hit_map_learned") { HitMapContent(sampleMap(), false) { } }
+    }
+
+    /** what the learning would keep after the taps of [map] */
+    private fun learnFrom(context: Context, map: HitMap) {
+        val letters = map.keys.filterKeys { Character.isLetter(it) }
+        val model = TouchModel()
+        val profile = model.learnOn(TouchLearning.layoutId(letters, false))
+        map.taps.filter { it.meant in letters }.forEach { profile.add(it.meant, it.x, it.y) }
+        File(context.filesDir, TouchLearning.FILE).writeText(model.toJson())
+        TouchLearning.init(context)
     }
 
     private fun sampleMap(): HitMap {

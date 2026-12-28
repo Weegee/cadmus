@@ -8,6 +8,7 @@ import datetime
 import glob
 import math
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -312,9 +313,16 @@ def reference_tree(ref, work):
     # a commit that has the replay brings the adapter that fits its own code
     if subprocess.run(["git", "-C", str(REPO), "cat-file", "-e", f"{commit}:{TESTS}/ReplayEngine.kt"],
                       capture_output=True).returncode:
-        shutil.copy(HERE / "ReplayEngine-4.2.kt" if old else REPO / TESTS / "ReplayEngine.kt",
-                    tree / TESTS / "ReplayEngine.kt")
+        engine = (HERE / "ReplayEngine-4.2.kt" if old else REPO / TESTS / "ReplayEngine.kt").read_text(encoding="utf-8")
+        if not (tree / "app/src/main/java/helium314/keyboard/cadmus/TouchLearning.kt").is_file():
+            engine = without_learning(engine)
+        (tree / TESTS / "ReplayEngine.kt").write_text(engine, encoding="utf-8")
     return tree, "HeliBoard 4.2" if commit == HELIBOARD_42 else commit[:10]
+
+
+def without_learning(text):
+    """the replay adapter without its part for versions that learn"""
+    return re.sub(r"(?ms)^ *// region learning.*?^ *// endregion\n", "", text)
 
 
 def drop_block(text, name):

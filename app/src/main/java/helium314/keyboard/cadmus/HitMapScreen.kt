@@ -62,9 +62,11 @@ import helium314.keyboard.settings.SettingsDestination
 import helium314.keyboard.settings.preferences.Preference
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlin.math.abs
 
 const val HIT_MAP = "cadmus_hit_map"
 private const val MAX_POINTS = 3000
+private const val MIN_SHOWN = 0.05f // of a key; less cannot be seen
 
 fun createHitMapSetting(context: Context) =
     Setting(context, HIT_MAP, R.string.cadmus_hit_map, R.string.cadmus_hit_map_summary) {
@@ -111,7 +113,9 @@ fun HitMapContent(map: HitMap?, isLoading: Boolean, onClickBack: () -> Unit) = S
                     SettingsHeading(stringResource(R.string.cadmus_misses))
                     SettingsCard(map.misses.map { { MissRow(it) } })
                 }
-                if (learned != null) Text(stringResource(R.string.cadmus_learned_legend), Modifier.padding(horizontal = 16.dp))
+                if (learned != null) Text(stringResource(R.string.cadmus_learned_legend),
+                    Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp),
+                    MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 Text(pluralStringResource(R.plurals.cadmus_hit_map_taps, map.taps.size, map.taps.size), Modifier.padding(16.dp),
                     MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             }
@@ -191,11 +195,15 @@ private fun KeyboardWithTaps(map: HitMap, learned: TouchModel.Profile?, showsTap
         }
         learned?.keys?.keys?.forEach { code -> // crosses, so that they differ from taps and ovals by shape
             val key = map.keys[code] ?: return@forEach
-            val at = Offset(map.positionX(key, learned.offsetX(code, 0f)) * scale,
-                map.positionY(key, learned.offsetY(code, 0f)) * scale)
-            val arm = 5.dp.toPx()
-            drawLine(colors.onSurface, at - Offset(arm, 0f), at + Offset(arm, 0f), 2.dp.toPx())
-            drawLine(colors.onSurface, at - Offset(0f, arm), at + Offset(0f, arm), 2.dp.toPx())
+            val x = learned.offsetX(code, 0f)
+            val y = learned.offsetY(code, 0f)
+            if (abs(x) < MIN_SHOWN && abs(y) < MIN_SHOWN) return@forEach
+            val at = Offset(map.positionX(key, x) * scale, map.positionY(key, y) * scale)
+            val inner = 7.dp.toPx() // open in the middle, where the letter stands
+            val outer = 13.dp.toPx()
+            listOf(Offset(1f, 0f), Offset(-1f, 0f), Offset(0f, 1f), Offset(0f, -1f)).forEach {
+                drawLine(colors.onSurface, at + it * inner, at + it * outer, 2.dp.toPx())
+            }
         }
     }
 }

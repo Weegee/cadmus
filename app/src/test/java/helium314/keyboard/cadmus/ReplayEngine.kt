@@ -21,6 +21,7 @@ import java.util.concurrent.TimeUnit
 internal class ReplayEngine(private val context: Context) {
     private val facilitator = DictionaryFacilitatorImpl()
     private val suggest = Suggest(facilitator)
+    // region learning: replay.py leaves this out for a version that cannot learn
     private val learns = System.getenv("CADMUS_REPLAY_LEARN") == "1"
 
     init {
@@ -35,6 +36,7 @@ internal class ReplayEngine(private val context: Context) {
         KeyboardLayoutSet.onKeyboardThemeChanged()
         switcher.reloadMainKeyboard()
     }
+    // endregion
 
     fun load(locale: Locale) {
         facilitator.resetDictionaries(context, locale, false, false, false, "", null)

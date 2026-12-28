@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New under Writing: "Learn where I tap" moves the touch areas of the keys to where your taps land. Off from the start; "Reset what was learned" puts them back. It keeps numbers per key, no words.
 - The bottom row is the iPhone's: 123, emoji, space, enter. Comma and period keys are gone (type the space bar twice for a period), and shift and delete look narrower.
 - The 123 and #+= pages are arranged as on the iPhone, an apostrophe there returns to the letters, and mail and web address fields show their own keys such as @ or .com.
 - The number pad key left the 123 page. Clipboard and settings are now on the emoji key: hold it.

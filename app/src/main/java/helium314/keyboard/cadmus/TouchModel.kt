@@ -8,7 +8,7 @@ import kotlin.math.sqrt
 /**
  * What was learned about where the taps for each key land. All offsets count from the middle of the drawn key, in
  * widths and heights of the common key, so that they hold on a keyboard of another size. Only numbers, no words.
- * Reasons: docs/development/touch-learning.md
+ * Guards and results: docs/development/touch-learning.md
  */
 class TouchModel {
     /** [n] samples (at most [MEMORY], older ones fade), mean [x], [y] and variance [vx], [vy] */

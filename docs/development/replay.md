@@ -28,7 +28,7 @@ A stage stays only if word errors fall, the share of false corrections does not 
 | Delete presses per 100 characters | the recorded ones, plus those to fix each wrong result right after the space bar; a calculation, not measured typing |
 | Time per key | time of one call for suggestions on this computer, median and 95 percent |
 
-Per language the older 70 % of the words are kept for stages that learn (none does yet); the newer 30 % are replayed. Each touch is turned into key widths and heights with the recorded layout, so that old records hold on a new layout. The version under test then finds the key at that spot with its own code.
+Per language the older 70 % of the words are kept for stages that learn, see `--learn` ([touch learning](touch-learning.md)); the newer 30 % are replayed. Each touch is turned into key widths and heights with the recorded layout, so that old records hold on a new layout. The version under test then finds the key at that spot with its own code.
 
 ## Limits
 
@@ -39,6 +39,6 @@ Per language the older 70 % of the words are kept for stages that learn (none do
 
 ## How it works
 
-`ReplayTest.kt` is a unit test that does nothing unless `replay.py` sets `CADMUS_REPLAY`. `replay.py` builds the native dictionary code for the computer, unpacks the other version into `~/.cache/cadmus-replay`, and puts the test into it. What differs between the two versions is in `ReplayEngine.kt` and `tools/replay/ReplayEngine-4.2.kt`. A change of those interfaces needs the same change there. A stage that learns reads the older words in `ReplayTest.kt`.
+`ReplayTest.kt` is a unit test that does nothing unless `replay.py` sets `CADMUS_REPLAY`. `replay.py` builds the native dictionary code for the computer, unpacks the other version into `~/.cache/cadmus-replay`, and puts the test into it. What differs between the two versions is in `ReplayEngine.kt` and `tools/replay/ReplayEngine-4.2.kt`. A change of those interfaces needs the same change there. A stage that learns reads the older words in `ReplayTest.kt` and learns in `ReplayEngine.kt`; for a version without that stage `replay.py` leaves the marked part out.
 
 The words of the recording go into a folder only you can read and are removed after each replay. Tests of the calculations, with invented words: `PYTHONPATH=tools/usage-report python3 -m unittest discover -s tools/replay`.

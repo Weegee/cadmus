@@ -164,7 +164,7 @@
     <string name="cadmus_tour_done">Fertig</string>
     <string name="cadmus_slogan">Lernt, wie du tippst. Nichts verlässt dein Telefon.</string>
     <string name="cadmus_learn_touches">Lernen, wo ich tippe</string>
-    <string name="cadmus_learn_touches_summary">Verschiebt die Trefferflächen der Tasten unsichtbar dorthin, wo du tippst. Speichert nur Zahlen je Taste, keine Wörter. Nicht in Passwortfeldern und nicht im Inkognitomodus.</string>
+    <string name="cadmus_learn_touches_summary">Rückt die Trefferflächen dorthin, wo du tippst. Speichert nur Zahlen, keine Wörter. Nicht in Passwortfeldern oder inkognito.</string>
     <string name="cadmus_reset_learned">Gelerntes zurücksetzen</string>
     <string name="cadmus_reset_learned_question">Die Trefferflächen liegen danach wieder wie ohne Lernen.</string>
     <string name="cadmus_reset">Zurücksetzen</string>

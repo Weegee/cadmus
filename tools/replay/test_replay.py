@@ -129,6 +129,13 @@ class Report(unittest.TestCase):
         text = "a {\n  externalNativeBuild {\n    ndkBuild { path = 1 }\n  }\n  b = 2\n}\n"
         self.assertEqual(replay.drop_block(text, "externalNativeBuild"), "a {\n  \n  b = 2\n}\n")
 
+    def test_adapter_for_a_version_that_cannot_learn(self):
+        engine = (replay.REPO / replay.TESTS / "ReplayEngine.kt").read_text(encoding="utf-8")
+        plain = replay.without_learning(engine)
+        self.assertNotIn("TouchLearning", plain)
+        self.assertIn("fun load(", plain)
+        self.assertIn("fun correction(", plain)
+
 
 if __name__ == "__main__":
     unittest.main()

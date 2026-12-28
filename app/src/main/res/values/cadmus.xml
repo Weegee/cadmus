@@ -164,7 +164,7 @@
     <string name="cadmus_tour_done">Done</string>
     <string name="cadmus_slogan">Learns how you type. Nothing leaves your phone.</string>
     <string name="cadmus_learn_touches">Learn where I tap</string>
-    <string name="cadmus_learn_touches_summary">Shifts the touch areas of the keys, invisibly, to where your taps land. Keeps only numbers per key, no words. Not in password fields and not in incognito mode.</string>
+    <string name="cadmus_learn_touches_summary">Moves the touch areas to where you tap. Keeps numbers only, no words. Not in password fields or incognito.</string>
     <string name="cadmus_reset_learned">Reset what was learned</string>
     <string name="cadmus_reset_learned_question">The touch areas go back to where they are without learning.</string>
     <string name="cadmus_reset">Reset</string>
