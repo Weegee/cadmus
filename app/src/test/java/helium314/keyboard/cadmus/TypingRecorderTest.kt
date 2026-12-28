@@ -13,10 +13,13 @@ import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.PointerTracker
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.InputAttributes
+import helium314.keyboard.latin.InputStyle
 import helium314.keyboard.latin.LastComposedWord
 import helium314.keyboard.latin.LatinIME
+import helium314.keyboard.latin.suggestions.SuggestedWordInfo
 import helium314.keyboard.latin.suggestions.SuggestedWords
 import helium314.keyboard.latin.checkVersionUpgrade
+import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.common.InputPointers
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.prefs
@@ -80,6 +83,15 @@ class TypingRecorderTest {
         if (swipe) repeat(3) { pointers.addPointer(10 * it, 100 + it, 0, 500 + 20 * it) }
         TypingRecorder.onWordCommitted(ime, Settings.getValues(), typed, chosen, type, pointers, swipe, resumed, "de-DE",
             "mein", listOf(chosen to 90, "halle" to 40, "halle" to 40, "a@b" to 3))
+    }
+
+    /** what the swipe library found, empty if nothing */
+    private fun swipeResult(vararg words: String) {
+        val dictionary = Dictionary.PhonyDictionary("test")
+        val suggestions = SuggestedWords(words.map { SuggestedWordInfo(it, "", 0, 0, dictionary, 0, 0) },
+            null, null, false, false, false, InputStyle.TAIL_BATCH, SuggestedWords.NOT_A_SEQUENCE_NUMBER)
+        (ime as LatinIME).mHandler.showTailBatchInputResult(suggestions)
+        shadowOf(Looper.getMainLooper()).idle()
     }
 
     private fun codes(line: JSONObject) = line.getJSONArray("p").let { p -> (0 until p.length()).map { p.getJSONArray(it).getInt(0) } }
@@ -234,10 +246,28 @@ class TypingRecorderTest {
         PointerTracker.getPointerTracker(1).onStartBatchInput() // finishes the tapped word
         commit("ja")
         lift(1)
+        swipeResult("hallo")
         tap("d"); commit("hallo", swipe = true)
         tap("u "); commit("du")
         val lines = lines().drop(1)
         assertEquals(codesOf("jaa") + KeyCode.DELETE, codes(lines[0]))
+        assertTrue(lines[1].has("s"))
+        assertEquals(codesOf("du "), codes(lines[2]))
+    }
+
+    /** a tapped word that is no word stays open in case the swipe is its end, so only the result finishes it */
+    @Test fun leavesTheSwipingFingerWhenTheResultFinishesTheTappedWord() {
+        record(true)
+        val service = ime as LatinIME
+        fun type(text: String) = text.forEach { tap(it.toString()); service.onCodeInput(it.code, -1, -1, false) }
+        type("xq"); down(1)
+        PointerTracker.getPointerTracker(1).onStartBatchInput()
+        lift(1)
+        swipeResult("haus")
+        type(" du ")
+        val lines = lines().filter { it.has("t") }
+        assertEquals(listOf("xq", "haus", "du"), lines.map { it.getString("t") })
+        assertEquals(codesOf("xq"), codes(lines[0]))
         assertTrue(lines[1].has("s"))
         assertEquals(codesOf("du "), codes(lines[2]))
     }
@@ -249,8 +279,7 @@ class TypingRecorderTest {
         PointerTracker.getPointerTracker(1).onStartBatchInput()
         commit("ja")
         lift(1)
-        service.mHandler.showTailBatchInputResult(SuggestedWords.emptyInstance) // nothing was recognised
-        shadowOf(Looper.getMainLooper()).idle()
+        swipeResult()
         tap("du "); commit("du")
         down(1)
         PointerTracker.getPointerTracker(1).onStartBatchInput()
@@ -259,6 +288,17 @@ class TypingRecorderTest {
         val lines = lines().drop(1)
         assertEquals(codesOf("du "), codes(lines[1]))
         assertEquals(codesOf("so "), codes(lines[2]))
+    }
+
+    @Test fun dropsTheFingerOfASwipeWhoseResultNeverComes() {
+        record(true)
+        down(1)
+        PointerTracker.getPointerTracker(1).onStartBatchInput()
+        lift(1)
+        (ime as LatinIME).mHandler.onFinishInputView(true) // the input ends before the result is there
+        shadowOf(Looper.getMainLooper()).idle()
+        tap("du "); commit("du")
+        assertEquals(codesOf("du "), codes(lines().last()))
     }
 
     @Test fun aPickedSuggestionTakesEveryTouch() {

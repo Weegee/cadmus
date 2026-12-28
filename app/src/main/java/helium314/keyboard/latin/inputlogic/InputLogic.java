@@ -170,6 +170,7 @@ public final class InputLogic {
         mConnection.tryFixIncorrectCursorPosition();
         cancelDoubleSpacePeriodCountdown();
         mInputLogicHandler.reset();
+        TypingRecorder.INSTANCE.onSwipeDropped(); // a result still pending will not come
         mConnection.requestCursorUpdates(true, true);
         setInlineEmojiSearchAction(false);
     }
@@ -209,6 +210,7 @@ public final class InputLogic {
         }
         resetComposingState(true);
         mInputLogicHandler.reset();
+        TypingRecorder.INSTANCE.onSwipeDropped(); // a result still pending will not come
         mSpaceState = SpaceState.NONE;
     }
 
@@ -2278,6 +2280,7 @@ public final class InputLogic {
             if (settingsValues.mAutospaceBeforeGestureTyping) mSpaceState = SpaceState.PHANTOM;
             mWordComposer.setBatchInputPointers(swipe);
         }
+        TypingRecorder.INSTANCE.onSwipeRecognised(); // after the tapped word is finished, without the swiping finger
         if (SpaceState.PHANTOM == mSpaceState) {
             insertAutomaticSpaceIfOptionsAndTextAllow(settingsValues);
             mSpaceState = SpaceState.NONE;
