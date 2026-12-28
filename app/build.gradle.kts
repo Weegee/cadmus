@@ -86,7 +86,13 @@ android {
             isIncludeAndroidResources = true
             // All tests share one JVM, whose default of 512 MB they have outgrown (OutOfMemoryError in SuggestTest).
             // Drawing every page to PNG files needs even more.
-            all { it.maxHeapSize = if (System.getenv("CADMUS_PICTURES").isNullOrEmpty()) "1536m" else "3g" }
+            all {
+                it.maxHeapSize = if (System.getenv("CADMUS_PICTURES").isNullOrEmpty()) "1536m" else "3g"
+                // Robolectric unpacks hundreds of MB; in the shared /tmp, often in RAM, several runs fill it up.
+                val temporary = it.temporaryDir
+                it.systemProperty("java.io.tmpdir", temporary.path)
+                it.doFirst { temporary.mkdirs() }
+            }
         }
     }
 
