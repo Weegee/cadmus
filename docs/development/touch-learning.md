@@ -16,7 +16,7 @@ Never in password fields, in incognito mode, or where an app forbids learning. I
 
 ## What it changes
 
-- **The choice of the key** (`TouchAreas`): the area of a key moves towards its taps and grows or shrinks by up to 15 % with their scatter. The inner half of every key is always its own.
+- **The choice of the key** (`TouchAreas`): the area of a key moves towards its taps and grows or shrinks by up to 15 % with their scatter. The inner half of every key is always its own. Of the space bar only the height is learned; its width stays.
 - **The correction** (`ProximityInfo`): the sweet spot of a letter moves the same way, when the keyboard is next built.
 - Without anything learned both are exactly as before. The shift of `LETTERS_LEFT` is the starting value, not added on top.
 

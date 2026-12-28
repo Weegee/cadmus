@@ -96,7 +96,7 @@ fun HitMapContent(map: HitMap?, isLoading: Boolean, onClickBack: () -> Unit) = S
     val context = LocalContext.current
     val learned = remember(map) {
         TouchLearning.ensure(context)
-        TouchLearning.learnedOn(map.keys.filterKeys { Character.isLetter(it) })
+        TouchLearning.learnedOn(context, map.keys.filterKeys { Character.isLetter(it) })
     }
     var showsTaps by rememberSaveable { mutableStateOf(false) }
     BoxWithConstraints(Modifier.padding(innerPadding)) {

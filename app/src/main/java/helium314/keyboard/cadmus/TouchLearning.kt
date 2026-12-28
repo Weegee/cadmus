@@ -8,6 +8,7 @@ import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.Log
+import helium314.keyboard.latin.utils.prefs
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -76,7 +77,10 @@ object TouchLearning {
     fun profile(id: String?): TouchModel.Profile? = if (id == null || !isOn) null else model.profile(id)
 
     /** what was learned on a layout with these letters, in either orientation; for the hit map */
-    fun learnedOn(letters: Map<Int, Rect>): TouchModel.Profile? = if (letters.size < MIN_LETTERS) null
+    fun learnedOn(context: Context, letters: Map<Int, Rect>): TouchModel.Profile? =
+        // while switched off the areas are where they are without learning; the setting is read from the preferences,
+        // as the settings may run without the keyboard having loaded them
+        if (letters.size < MIN_LETTERS || !context.prefs().getBoolean(PREF, DEFAULT)) null
         else model.learned(layoutId(letters, false)) ?: model.learned(layoutId(letters, true))
 
     /**

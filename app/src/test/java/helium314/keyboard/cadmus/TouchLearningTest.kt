@@ -3,6 +3,15 @@ package helium314.keyboard.cadmus
 
 import android.content.Context
 import android.text.InputType
+import kotlin.test.assertNull
+import kotlin.test.assertNotNull
+import kotlin.test.assertNotEquals
+import org.robolectric.RuntimeEnvironment
+import helium314.keyboard.latin.settings.createPrefKeyForBooleanSettings
+import helium314.keyboard.latin.utils.SubtypeUtilsAdditional
+import helium314.keyboard.latin.utils.SubtypeSettings
+import helium314.keyboard.keyboard.KeyboardLayoutSet
+import android.graphics.Rect
 import android.view.inputmethod.EditorInfo
 import androidx.core.content.edit
 import helium314.keyboard.ShadowInputMethodManager2
@@ -142,5 +151,45 @@ class TouchLearningTest {
         Backup.restore(ime, setOf(Backup.Part.SETTINGS), backup.inputStream())
         settings(learn = true) // the restore brought the settings of the backup
         assertEquals('d', found('d', 0.55f))
+    }
+
+    @Test fun theHitMapShowsNothingLearnedWhileSwitchedOff() {
+        repeat(40) { write("das", 0.3f) }
+        // the letters as the recording keeps them, which is what the hit map has
+        val letters = keyboard.sortedKeys.filter { !it.isSpacer && Character.isLetter(it.code) }
+            .associate { it.code to Rect(it.x, it.y, it.x + it.width, it.y + it.height) }
+        assertNotNull(TouchLearning.learnedOn(ime, letters))
+        settings(learn = false)
+        assertNull(TouchLearning.learnedOn(ime, letters))
+    }
+
+    /** the id of the keyboard shown for a screen, a German layout and a height */
+    private fun idOf(screen: String, layout: String = "qwertz", height: Float = 1f): String {
+        RuntimeEnvironment.setQualifiers(screen)
+        val service = Robolectric.setupService(LatinIME::class.java)
+        service.prefs().edit {
+            for (i in 0..3) putFloat(createPrefKeyForBooleanSettings(Settings.PREF_KEYBOARD_HEIGHT_SCALE_PREFIX, i, 2), height)
+        }
+        SubtypeSettings.reloadEnabledSubtypes(service)
+        service.switchToSubtype(SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.GERMANY, layout, true))
+        KeyboardSwitcher.getInstance().onCreateInputView(service, false)
+        KeyboardLayoutSet.onKeyboardThemeChanged()
+        KeyboardSwitcher.getInstance().reloadMainKeyboard()
+        return TouchLearning.layoutIdOf(KeyboardSwitcher.getInstance().keyboard!!.sortedKeys)!!
+    }
+
+    @Test fun eachLayoutHasItsOwnIdAndGoingBackFindsIt() {
+        val upright = "de-w412dp-h915dp-port-notnight-420dpi"
+        val first = idOf(upright)
+        val others = mapOf(
+            "higher" to idOf(upright, height = 1.3f),
+            "umlaut keys and so more columns" to idOf(upright, layout = "qwertz+"),
+            "other letters" to idOf(upright, layout = "qwerty"),
+            "turned" to idOf("de-w915dp-h412dp-land-notnight-420dpi"),
+        )
+        others.forEach { (what, id) -> assertNotEquals(first, id, what) }
+        assertTrue('ü' in others.getValue("umlaut keys and so more columns"))
+        assertTrue(others.getValue("turned").startsWith("l|"))
+        assertEquals(first, idOf(upright))
     }
 }

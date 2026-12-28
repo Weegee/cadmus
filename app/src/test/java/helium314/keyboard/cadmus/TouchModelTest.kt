@@ -94,6 +94,20 @@ class TouchModelTest {
         assertTrue(read.profile("p|c").offsetX(w, 0f) < 0)
     }
 
+    @Test fun theSpaceBarKeepsItsSides() {
+        val model = TouchModel()
+        // letters that scatter from side to side, the space bar of which only the height is learned
+        repeat(50) { model.learnOn("p|a").add(q, if (it % 2 == 0) 0.2f else -0.2f, 0f) }
+        model.learn("p|a", ' '.code, 0f)
+        val row = listOf(q, ' '.code, w).zip(listOf(0..100, 100..500, 500..600)).map { (code, x) ->
+            TouchModel.Spot(code, x.first, 0, x.last, 200, (x.first + x.last) / 2f, 100f, x.last - x.first, 200, 0f)
+        }
+        val profile = model.profile("p|a")
+        assertEquals(1f, profile.widthFactor(' '.code))
+        for ((x, key) in listOf(101 to 1, 499 to 1, 501 to 2))
+            assertEquals(key, TouchModel.choose(x, 100, row, 100, 200, profile), "at $x")
+    }
+
     @Test fun resetForgetsAll() {
         val model = TouchModel()
         model.learn("p|a", q, 0.2f)

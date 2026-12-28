@@ -4,6 +4,7 @@ package helium314.keyboard.cadmus
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import androidx.core.content.edit
 import android.os.Looper
 import android.view.View
 import androidx.activity.ComponentActivity
@@ -94,6 +95,7 @@ class SettingsPictureTest {
         map.taps.filter { it.meant in letters }.forEach { profile.add(it.meant, it.x, it.y) }
         File(context.filesDir, TouchLearning.FILE).writeText(model.toJson())
         TouchLearning.init(context)
+        context.prefs().edit { putBoolean(TouchLearning.PREF, true) }
     }
 
     private fun sampleMap(): HitMap {

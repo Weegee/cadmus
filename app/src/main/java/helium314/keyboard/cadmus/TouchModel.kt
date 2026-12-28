@@ -48,7 +48,8 @@ class TouchModel {
             else ((key.n * mean + PRIOR_WEIGHT * prior) / (key.n + PRIOR_WEIGHT)).coerceIn(-CAP, CAP)
 
         /** how much larger than usual the area of [code] is, as its taps scatter more or less than usual */
-        fun widthFactor(code: Int) = factor(keys[code], keys[code]?.vx, usualX)
+        // of the space bar only the height is learned, so its width stays
+        fun widthFactor(code: Int) = if (code == SPACE) 1f else factor(keys[code], keys[code]?.vx, usualX)
         fun heightFactor(code: Int) = factor(keys[code], keys[code]?.vy, usualY)
 
         private fun factor(key: Key?, variance: Float?, usual: Float) =
@@ -58,13 +59,17 @@ class TouchModel {
         private fun findUsualSpread() {
             var sumX = 0f
             var sumY = 0f
+            var weightX = 0f
             var weight = 0f
-            for (key in keys.values) {
-                sumX += key.n * sqrt(key.vx)
+            for ((code, key) in keys) {
+                if (code != SPACE) {
+                    sumX += key.n * sqrt(key.vx)
+                    weightX += key.n
+                }
                 sumY += key.n * sqrt(key.vy)
                 weight += key.n
             }
-            usualX = if (weight > 0) sumX / weight else 0f
+            usualX = if (weightX > 0) sumX / weightX else 0f
             usualY = if (weight > 0) sumY / weight else 0f
         }
     }
@@ -149,6 +154,7 @@ class TouchModel {
         const val CAP = 0.25f
         const val SPREAD = 0.15f
         const val OUTLIER = 1f
+        private const val SPACE = ' '.code
         private const val MAX_PROFILES = 12
 
         /**
