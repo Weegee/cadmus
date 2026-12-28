@@ -6,6 +6,8 @@
 - The 123 and #+= pages are arranged as on the iPhone, an apostrophe there returns to the letters, and mail and web address fields show their own keys such as @ or .com.
 - The number pad key left the 123 page. Clipboard and settings are now on the emoji key: hold it.
 - The floating and the split keyboard are gone, with their settings, toolbar keys and long-press entry.
+- A new word is learned only after you typed it twice, four times if it looks like a typo of a common word. With two languages, new words are no longer lost.
+- Learned words that may be typos are marked at the top of the list, so you can delete them.
 - Cut without a selection takes the whole text, Copy ends the selection, and words in all capitals keep ß as ẞ.
 - A copied one-time code or card number shows as asterisks in the suggestion, where a tap still pastes it.
 - The search field of the settings asks your keyboard for the language of the settings.
