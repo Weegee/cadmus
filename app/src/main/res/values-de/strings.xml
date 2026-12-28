@@ -260,7 +260,7 @@
     <string name="action_none">Nichts</string>
     <string name="space_swipe_move_cursor_entry">Cursor bewegen</string>
     <string name="show_horizontal_space_swipe">Seitlich wischen</string>
-    <string name="prefs_long_press_symbol_for_numpad">\?123 halten öffnet den Ziffernblock</string>
+    <string name="prefs_long_press_symbol_for_numpad">123 halten öffnet den Ziffernblock</string>
     <string name="var_toolbar_direction">Der Schreibrichtung folgen</string>
     <string name="var_toolbar_direction_summary">Gespiegelt bei Sprachen, die von rechts nach links laufen</string>
     <string name="center_suggestion_text_to_enter_summary">Es bleibt in den Vorschlägen stehen. Die Leertaste übernimmt das Wort in der Mitte</string>

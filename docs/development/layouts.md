@@ -13,7 +13,7 @@ Further there is no check whether the layout actually contains characters of the
 
 If you use an external glide typing library, you likely will have issues if your layout contains duplicate keys, or keys with text longer than a single character.
 
-If the layout has exactly 2 keys in the bottom row, these keys will replace comma and period keys. More exactly: the first key will replace the first functional key with `"groupId": 1` in the bottom row, and the second key with replace the first key with `"groupId": 2`. The default bottom row has no comma and period keys; there the two keys go left and right of the space bar.
+If the layout has exactly 2 keys in the bottom row, these keys will replace comma and period keys. More exactly: the first key will replace the first functional key with `"groupId": 1` in the bottom row, and the second key with replace the first key with `"groupId": 2`. The default bottom row has no comma and period keys; there the two keys go left and right of the space bar; in address fields the slash key makes room for them.
 
 ## Simple format
 * One key per line

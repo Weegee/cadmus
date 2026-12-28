@@ -5,11 +5,16 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.text.InputType
 import android.view.View
+import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import androidx.core.content.edit
 import helium314.keyboard.keyboard.KeyboardSwitcher
+import helium314.keyboard.keyboard.MainKeyboardView
+import helium314.keyboard.latin.R
 import helium314.keyboard.keyboard.KeyboardElement
 import helium314.keyboard.latin.InputAttributes
+import helium314.keyboard.keyboard.clipboard.ClipboardHistoryView
+import helium314.keyboard.keyboard.emoji.EmojiPalettesView
 import helium314.keyboard.keyboard.internal.LayoutDirective
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.LatinIME
@@ -17,6 +22,7 @@ import helium314.keyboard.latin.common.LocaleUtils.constructLocale
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.SettingsSubtype.Companion.toSettingsSubtype
 import helium314.keyboard.latin.utils.SubtypeSettings
+import helium314.keyboard.latin.utils.SubtypeUtilsAdditional
 import helium314.keyboard.latin.utils.locale
 import helium314.keyboard.latin.utils.prefs
 import kotlinx.serialization.json.Json
@@ -34,6 +40,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -46,14 +53,15 @@ import kotlin.test.assertTrue
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(shadows = [ShadowInputMethodManager2::class, ShadowProximityInfo::class])
 class KeyboardPictureTest {
-    private fun start(qualifiers: String, inputType: Int? = null): Pair<KeyboardSwitcher, View> {
+    private fun start(qualifiers: String, inputType: Int? = null, layout: String? = null): Pair<KeyboardSwitcher, View> {
         RuntimeEnvironment.setQualifiers(qualifiers)
         System.getenv("CADMUS_SETTINGS")?.takeIf { it.isNotEmpty() }?.let { restore(File(it).readLines()) }
         val ime = Robolectric.setupService(LatinIME::class.java)
         SubtypeSettings.reloadEnabledSubtypes(ime)
-        val subtype = if (ime.prefs().contains(Settings.PREF_SELECTED_SUBTYPE)) SubtypeSettings.getSelectedSubtype(ime.prefs())
+        val subtype = if (!System.getenv("CADMUS_SETTINGS").isNullOrEmpty() && ime.prefs().contains(Settings.PREF_SELECTED_SUBTYPE)) SubtypeSettings.getSelectedSubtype(ime.prefs())
             else SubtypeSettings.getEnabledSubtypes().first { it.locale() == "de-DE".constructLocale() }
-        ime.switchToSubtype(subtype)
+        ime.switchToSubtype(if (layout == null) subtype
+            else SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, layout, true))
         val switcher = KeyboardSwitcher.getInstance()
         val view = switcher.onCreateInputView(ime, false)
         switcher.reloadMainKeyboard()
@@ -147,6 +155,28 @@ class KeyboardPictureTest {
         }
     }
 
+    @Test fun shiftAndDeleteAreDrawnLikeOnTheIPhoneButTouchStaysGapless() {
+        val (switcher, _) = start(PORTRAIT)
+        val keyboard = switcher.keyboard!!
+        val letter = keyboard.getKey('y'.code)!!
+        for (code in listOf(KeyCode.SHIFT, KeyCode.DELETE))
+            assertEquals(1.35f, keyboard.getKey(code)!!.width.toFloat() / letter.width, 0.07f)
+        assertTrue(keyboard.getKey(KeyCode.SHIFT)!!.hitBox.right >= letter.hitBox.left)
+        assertTrue(keyboard.getKey(KeyCode.DELETE)!!.hitBox.left <= keyboard.getKey('m'.code)!!.hitBox.right)
+    }
+
+    /** Dvorak brings two letters of its own into the bottom row */
+    @Test fun twoLetterBottomRowsKeepTheirSidesInEveryField() {
+        for ((type, expected) in listOf(
+            InputType.TYPE_TEXT_VARIATION_NORMAL to listOf("123", "emoji", "q", "space", "z", "enter_key"),
+            InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS to listOf("123", "emoji", "q", "space", "@", "z", "enter_key"),
+            InputType.TYPE_TEXT_VARIATION_URI to listOf("123", ".", "q", "space", "z", ".com", "enter_key"),
+        )) {
+            val (switcher, _) = start(PORTRAIT, InputType.TYPE_CLASS_TEXT or type, "dvorak")
+            assertEquals(expected, bottomRow(switcher))
+        }
+    }
+
     @Test fun symbolPagesAreTheIPhones() {
         val (switcher, _) = start(PORTRAIT)
         fun row(of: Char) = switcher.keyboard!!.sortedKeys.filter { !it.isSpacer }.let { keys ->
@@ -161,6 +191,7 @@ class KeyboardPictureTest {
         assertEquals(".,?!'", row('?'))
         switcher.toggleLayout(LayoutDirective.Utility.SYMBOLS_SHIFTED, 0, null)
         assertEquals("[]{}#%^*+=", row('['))
+        assertEquals("_\\|~<>$£¥·", row('_'))
         assertEquals(".,?!'", row('?'))
     }
 
@@ -170,6 +201,26 @@ class KeyboardPictureTest {
         assumeTrue(!System.getenv("CADMUS_PICTURES").isNullOrEmpty())
         val (switcher, view) = start(PORTRAIT)
         switcher.setClipboardKeyboard(); draw(view, "clipboard-light")
+    }
+
+    /** the emoji and clipboard pages have their own bottom rows, without comma or period as well */
+    @Config(shadows = [ShadowInputMethodManager2::class, ShadowProximityInfo::class, ShadowInputMethodService::class,
+        ShadowDictionaryFacilitatorImpl::class, ShadowBinaryDictionaryUtils::class, ShadowBinaryDictionary::class])
+    @Test fun emojiAndClipboardPagesHaveTheirOwnBottomRow() {
+        val (switcher, view) = start(PORTRAIT)
+        // the pages are built only when first shown, find them by their class
+        fun find(at: View, type: Class<*>): View? = if (type.isInstance(at)) at
+            else (at as? ViewGroup)?.let { group -> (0 until group.childCount).firstNotNullOfOrNull { find(group.getChildAt(it), type) } }
+        fun codes(page: Class<*>) = find(view, page)!!.findViewById<MainKeyboardView>(R.id.bottom_row_keyboard).keyboard!!
+            .sortedKeys.filter { !it.isSpacer }.map { it.code }
+        switcher.setClipboardKeyboard()
+        val clipboard = codes(ClipboardHistoryView::class.java)
+        switcher.setEmojiKeyboard()
+        val emoji = codes(EmojiPalettesView::class.java)
+        for (row in listOf(clipboard, emoji)) {
+            assertTrue(KeyCode.ALPHA in row && ' '.code in row && KeyCode.DELETE in row, "$row")
+            assertTrue(','.code !in row && '.'.code !in row, "$row")
+        }
     }
 
     @Test fun drawAll() {

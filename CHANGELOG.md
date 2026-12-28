@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- The bottom row is the iPhone's now: 123, emoji, space, enter. The comma and period keys are gone; type the space bar twice for a period (on from the start), or find both under 123.
+- The bottom row is the iPhone's now: 123, emoji, space, enter. The comma and period keys are gone; type the space bar twice for a period (on from the start), or find both under 123. Shift and delete look narrower.
 - Mail and web address fields show @ and period, or period, slash and .com.
 - The 123 and #+= pages are arranged like on the iPhone, and an apostrophe there takes you back to the letters. Holding a letter gives the same symbols as before.
 - The number pad key left the 123 page. The clipboard and settings that sat on the comma key are now on the emoji key: hold it.

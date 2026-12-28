@@ -335,3 +335,12 @@ class ShadowInputMethodService {
         override fun commitContent(p0: InputContentInfo, p1: Int, p2: Bundle?): Boolean = TODO("Not yet implemented")
     }
 }
+
+/** the native dictionary is missing in unit tests; every dictionary stays empty */
+@Implements(com.android.inputmethod.latin.BinaryDictionary::class)
+class ShadowBinaryDictionary {
+    companion object {
+        @JvmStatic @Implementation
+        fun openNative(sourceDir: String?, dictOffset: Long, dictSize: Long, isUpdatable: Boolean): Long = 0L
+    }
+}

@@ -239,16 +239,24 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
         if (baseKeys.last().size == 2) {
             val (newComma, newPeriod) = baseKeys.last()
             // the default row has no comma and period keys, then the two keys go left and right of the space bar
+            // the address row of the default layout has its period left of the space bar: that one stays and the
+            // slash makes room, so the second key of the layout still goes right of the space bar
+            val periodStays = functionalKeysBottom.takeWhile { it.label != KeyLabel.SPACE }.any { it.label == "." }
+            if (periodStays)
+                functionalKeysBottom.removeAll { it.label == "/" }
             functionalKeysBottom.replaceOrAddBesideSpace(newComma, KeyData.GROUP_COMMA, KeyLabel.COMMA, 0)
-            functionalKeysBottom.replaceOrAddBesideSpace(newPeriod, KeyData.GROUP_PERIOD, KeyLabel.PERIOD, 1)
+            functionalKeysBottom.replaceOrAddBesideSpace(newPeriod, KeyData.GROUP_PERIOD, KeyLabel.PERIOD, 1,
+                if (periodStays) "." else null)
             baseKeys.removeAt(baseKeys.lastIndex)
         }
         baseKeys.add(mutableListOf())
     }
 
-    private fun MutableList<KeyData>.replaceOrAddBesideSpace(key: KeyData, group: Int, label: String, offset: Int) {
+    private fun MutableList<KeyData>.replaceOrAddBesideSpace(key: KeyData, group: Int, label: String, offset: Int,
+                                                            keep: String? = null) {
         // the emoji key carries the popups of the comma key, but it must stay
-        val old = indexOfFirst { it.label == label || (it.groupId == group && it.label != toolbarKeyStrings[ToolbarKey.EMOJI]) }
+        val old = indexOfFirst { it.label == label
+                || (it.groupId == group && it.label != toolbarKeyStrings[ToolbarKey.EMOJI] && it.label != keep) }
         if (old >= 0)
             set(old, key.copy(newGroupId = group, newType = key.type, newLabelFlags = get(old).labelFlags or key.labelFlags))
         else

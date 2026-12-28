@@ -35,7 +35,7 @@ Read in full (description without template parts, very long ones up to about 400
 | 989 | A key pressed while a long-press popup is open may get lost. Check on a phone first | `PointerTracker.java:709` |
 | 2840 | Cut without a selection takes the whole text, like Copy | `InputLogic.java:760` |
 | 2916 | A slash ends a word in address fields | `InputLogic.java:941` |
-| 1078, 2959 | § and a real minus sign are easier to reach | `symbols_shifted.txt:9` |
+| 1078, 2959 | § and a real minus sign are easier to reach | `symbols/symbols.json` (§ sits on `&`, no real minus yet) |
 
 ### 3. Keys, toolbar, clipboard
 

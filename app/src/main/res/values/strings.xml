@@ -366,7 +366,7 @@
     <!-- Title of the setting enabling long press on space key to change IME -->
     <string name="prefs_long_press_keyboard_to_change_lang">Holding Space changes the keyboard</string>
     <!-- Title of the setting enabling long press on symbols key to switch to numpad -->
-    <string name="prefs_long_press_symbol_for_numpad">Holding ?123 opens the numpad</string>
+    <string name="prefs_long_press_symbol_for_numpad">Holding 123 opens the numpad</string>
     <!-- Title of the setting for setting distance between keys -->
     <string name="prefs_key_gap_scale">Space between the keys</string>
     <!-- Title of the setting for setting keyboard height -->
