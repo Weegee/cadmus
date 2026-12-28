@@ -9,8 +9,8 @@ msgstr "Wörter"
 msgid "Swiped, of tapped and swiped words"
 msgstr "Gewischt, von getippten und gewischten Wörtern"
 
-msgid "Tapped words not right at the first go"
-msgstr "Getippte Wörter nicht gleich richtig"
+msgid "Tapped words with a typo or a delete press"
+msgstr "Getippte Wörter mit Tippfehler oder Rücktaste"
 
 msgid "Words corrected later or taken back"
 msgstr "Wörter später korrigiert oder zurückgenommen"
@@ -57,11 +57,11 @@ msgstr "Umlaute und ß je 1000 Zeichen"
 msgid "written by: %s"
 msgstr "geschrieben durch: %s"
 
-msgid "Words with umlaut not right at the first go"
-msgstr "Wörter mit Umlaut nicht gleich richtig"
+msgid "Words with umlaut with a typo or corrected"
+msgstr "Wörter mit Umlaut mit Tippfehler oder korrigiert"
 
-msgid "Other words not right at the first go"
-msgstr "Andere Wörter nicht gleich richtig"
+msgid "Other words with a typo or corrected"
+msgstr "Andere Wörter mit Tippfehler oder korrigiert"
 
 msgid "Long press for an umlaut held in ms, median (quartiles)"
 msgstr "Langdruck für Umlaut gehalten in ms, Median (Quartile)"
@@ -300,8 +300,8 @@ msgstr "Gruppe"
 msgid "Swiped"
 msgstr "Gewischt"
 
-msgid "Not right at the first go"
-msgstr "Nicht gleich richtig"
+msgid "Typo or delete"
+msgstr "Tippfehler oder Rücktaste"
 
 msgid "Missed, 10 columns"
 msgstr "Daneben, 10 Spalten"
@@ -311,3 +311,9 @@ msgstr "Daneben, 11 Spalten"
 
 msgid "Deleted touches are not placed on a key, their aim is unknown: misses are understated."
 msgstr "Gelöschte Berührungen zählen für keine Taste, ihr Ziel ist unbekannt: Fehltreffer sind eher höher."
+
+msgid "Tapped words completed from a suggestion"
+msgstr "Getippte Wörter aus einem Vorschlag vervollständigt"
+
+msgid "Tapped words that only got their umlaut or ß"
+msgstr "Getippte Wörter, die nur Umlaut oder ß bekamen"
