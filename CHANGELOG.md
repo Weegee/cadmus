@@ -2,23 +2,17 @@
 
 ## Unreleased
 
+- The bottom row is the iPhone's (123, emoji, space, enter), and the 123 and #+= pages are arranged as on the iPhone. Mail and web address fields show keys such as @ or .com.
+- Clipboard and settings are on the emoji key: hold it. The floating and the split keyboard are gone.
+- Brackets and quotes close by themselves (switch it off under Writing). Caps lock ends once a message is sent. An emoji from the suggestions goes next to the word.
+- The toolbar stays open while you use arrows, undo and redo, switched-on keys are coloured, and closing the number pad or D-pad returns to the letters.
 - New under Writing: "Learn where I tap" moves the touch areas of the keys to where your taps land. Off from the start; "Reset what was learned" puts them back. It keeps numbers per key, no words.
-- The bottom row is the iPhone's: 123, emoji, space, enter. Comma and period keys are gone (type the space bar twice for a period), and shift and delete look narrower.
-- The 123 and #+= pages are arranged as on the iPhone, an apostrophe there returns to the letters, and mail and web address fields show their own keys such as @ or .com.
-- The number pad key left the 123 page. Clipboard and settings are now on the emoji key: hold it. Closing the number pad or the D-pad returns to the letters.
-- The floating and the split keyboard are gone, with their settings, toolbar keys and long-press entry.
 - Cut without a selection takes the whole text, Copy ends the selection, and words in all capitals keep ß as ẞ.
-- Caps lock ends once your message is sent, and an emoji from the suggestions goes next to the word instead of replacing it.
-- The toolbar stays open while you use its arrows, undo and redo, and switched-on keys have a coloured background.
-- Brackets and quotes close by themselves (switch it off under Writing), and the top of the settings has a field to try the keyboard in.
-- Fixed: single letters and links are no longer underlined, fields without suggestions get the space after punctuation, words starting with digits are suggested earlier, and - and + offer a real minus sign.
-- A copied one-time code or card number shows as asterisks in the suggestion, where a tap still pastes it.
-- The search field of the settings asks your keyboard for the language of the settings.
-- Fewer wrong letters: in landscape the keys are higher, like on the iPhone (a height you set yourself stays), touches at the edge of the keyboard hit a key, and in portrait the letters react a little further left, where thumbs land.
-- New: a debug log, on from the start, records speed and faults, never what you type. Switch it off, save, share or delete it under Help and about.
-- New: `tools/replay` compares your recorded typing in Cadmus and HeliBoard 4.2, `tools/usage-report` turns it into numbers without words, and the record keeps taps on period and comma.
-- Fixed: the typing record no longer loses touches when fingers overlap, and knows how long the space bar was held.
-- Fixed: your typing record no longer loses touches when you type fast or swipe the next word, and it knows how long the space bar was held.
+- A copied one-time code or card number shows as asterisks in the suggestion. The settings have a field to try the keyboard in, and their search field uses your language.
+- Fewer wrong letters: higher keys in landscape, touches at the edge hit a key, and letters in portrait react a little further left.
+- New: a debug log that records speed and faults, never what you type (Help and about), and tools to compare your recorded typing without showing words.
+- Fixed: single letters and links are not underlined, a space follows punctuation without suggestions, words starting with digits are suggested earlier, - and + offer a minus sign.
+- Fixed: your typing record no longer loses touches when you type fast or fingers overlap, and knows how long the space bar was held.
 
 ## 0.6.0
 
