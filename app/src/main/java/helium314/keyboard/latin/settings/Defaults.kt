@@ -74,7 +74,6 @@ object Defaults {
     const val PREF_SHOW_LANGUAGE_SWITCH_KEY = false
     const val PREF_LANGUAGE_SWITCH_KEY = "internal"
     const val PREF_SHOW_EMOJI_KEY = true
-    const val PREF_SHOW_DPAD_KEY = false
     const val PREF_VARIABLE_TOOLBAR_DIRECTION = true
     // German with English beside it and English with German beside it, both as QWERTZ
     private const val GERMAN = "de-DE${Separators.SET}${ExtraValue.KEYBOARD_LAYOUT_SET}=MAIN:qwertz,SecondaryLocales=en-GB,SupportTouchPositionCorrection"

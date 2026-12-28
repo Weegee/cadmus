@@ -184,7 +184,6 @@ private fun keysSections(prefs: SharedPreferences): List<SettingsSection> {
             Settings.PREF_SHOW_EMOJI_KEY,
             Settings.PREF_SHOW_LANGUAGE_SWITCH_KEY,
             Settings.PREF_LANGUAGE_SWITCH_KEY,
-            Settings.PREF_SHOW_DPAD_KEY,
             Settings.PREF_CUSTOM_CURRENCY_KEY,
             SettingsWithoutKey.LAYOUTS,
         )),

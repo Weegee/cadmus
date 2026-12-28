@@ -209,7 +209,6 @@ data class VariationSelector(
 class KeyboardStateSelector(
     val emojiKeyEnabled: AbstractKeyData? = null,
     val languageKeyEnabled: AbstractKeyData? = null,
-    val dpadKeyEnabled: AbstractKeyData? = null,
     val symbols: AbstractKeyData? = null,
     val moreSymbols: AbstractKeyData? = null,
     val dpad: AbstractKeyData? = null,
@@ -222,8 +221,6 @@ class KeyboardStateSelector(
             emojiKeyEnabled?.compute(params)?.let { return it }
         if (params.mId.languageSwitchKeyEnabled)
             languageKeyEnabled?.compute(params)?.let { return it }
-        if (params.mId.dpadKeyEnabled)
-            dpadKeyEnabled?.compute(params)?.let { return it }
         if (params.mId.element == KeyboardElement.SYMBOLS)
             symbols?.compute(params)?.let { return it }
         if (params.mId.element == KeyboardElement.SYMBOLS_SHIFTED)

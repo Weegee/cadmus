@@ -424,7 +424,6 @@
     <string name="toolbar_only_with_hw_keyboard_summary">Android muss die Bildschirmtastatur dann trotzdem zeigen dürfen</string>
     <string name="spell_check_suggestions">Hilfe bei rot unterstrichenen Wörtern</string>
     <string name="spell_check_suggestions_summary">Nur wenn Cadmus die Rechtschreibprüfung von Android ist</string>
-    <string name="show_dpad_key">Pfeiltastenkreuz</string>
     <string name="recent_emojis_cleared">Zuletzt verwendete Emojis gelöscht</string>
     <string name="accent_shifted_icon">Umschalttaste farbig</string>
     <string name="delete_swipe_off">Aus</string>
