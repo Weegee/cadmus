@@ -255,7 +255,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         updateKeys()
     }
 
-    fun setExternalSuggestionView(view: View?, addCloseButton: Boolean) {
+    fun setExternalSuggestionView(view: View?, addCloseButton: Boolean, keepToolbarOpen: Boolean) {
         clear()
         isExternalSuggestionVisible = true
 
@@ -278,7 +278,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             suggestionsStrip.addView(view)
         }
 
-        if (Settings.getValues().mAutoHideToolbar) setToolbarVisibility(false)
+        if (Settings.getValues().mAutoHideToolbar && !keepToolbarOpen) setToolbarVisibility(false)
     }
 
     fun setMoreSuggestionsHeight(remainingHeight: Int) {

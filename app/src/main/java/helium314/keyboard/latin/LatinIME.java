@@ -28,6 +28,7 @@ import android.view.inputmethod.InlineSuggestionsResponse;
 import android.view.inputmethod.InputMethodSubtype;
 
 import helium314.keyboard.accessibility.AccessibilityUtils;
+import helium314.keyboard.cadmus.KeepToolbarOpen;
 import helium314.keyboard.cadmus.SelectionMode;
 import helium314.keyboard.cadmus.CadmusLog;
 import helium314.keyboard.cadmus.TouchLearning;
@@ -114,6 +115,7 @@ public class LatinIME extends InputMethodService implements
 
     // TODO: Move these {@link View}s to {@link KeyboardSwitcher}.
     private SuggestionStripView mSuggestionStripView;
+    private boolean mKeepToolbarOpen = false;
 
     private RichInputMethodManager mRichImm;
     final KeyboardSwitcher mKeyboardSwitcher;
@@ -742,6 +744,7 @@ public class LatinIME extends InputMethodService implements
     }
 
     private void onStartInputInternal(EditorInfo editorInfo, boolean restarting) {
+        mKeepToolbarOpen = false;
         if (!restarting) TypingRecorder.INSTANCE.onNewField();
         if (!restarting) SelectionMode.end();
         super.onStartInput(editorInfo, restarting);
@@ -934,6 +937,7 @@ public class LatinIME extends InputMethodService implements
     }
 
     void onFinishInputInternal() {
+        mKeepToolbarOpen = false;
         super.onFinishInput();
         Log.i(TAG, "onFinishInput");
 
@@ -1169,7 +1173,7 @@ public class LatinIME extends InputMethodService implements
         // Without this function the inline autofill suggestions will not be visible
         mHandler.cancelResumeSuggestions();
 
-        mSuggestionStripView.setExternalSuggestionView(inlineSuggestionView, true);
+        mSuggestionStripView.setExternalSuggestionView(inlineSuggestionView, true, false);
 
         return true;
     }
@@ -1240,6 +1244,7 @@ public class LatinIME extends InputMethodService implements
     // This method is public for testability of LatinIME, but also in the future it should
     // completely replace #onCodeInput.
     public void onEvent(@NonNull final Event event) {
+        mKeepToolbarOpen = KeepToolbarOpen.forKey(event.getKeyCode());
         CadmusLog.keyStarted(!event.isFunctionalKeyEvent(), mSettings.getCurrent().mIncognitoModeEnabled);
         if (KeyCode.VOICE_INPUT == event.getKeyCode()) {
             mRichImm.switchToShortcutIme(this);
@@ -1253,6 +1258,7 @@ public class LatinIME extends InputMethodService implements
 
     public void onTextInput(@Nullable String rawText) {
         if (rawText == null) return;
+        mKeepToolbarOpen = false;
         // TODO: have the keyboard pass the correct key code when we need it.
         Event event = Event.createSoftwareTextEvent(rawText, KeyCode.MULTIPLE_CODE_POINTS, null);
         InputTransaction completeInputTransaction = mInputLogic.onTextInput(mSettings.getCurrent(),
@@ -1263,6 +1269,7 @@ public class LatinIME extends InputMethodService implements
     }
 
     public void onStartBatchInput() {
+        mKeepToolbarOpen = false;
         mInputLogic.onStartBatchInput(mSettings.getCurrent(), mKeyboardSwitcher, mHandler);
         mGestureConsumer.onGestureStarted(mRichImm.getCurrentSubtypeLocale(), mKeyboardSwitcher.getKeyboard());
     }
@@ -1328,7 +1335,7 @@ public class LatinIME extends InputMethodService implements
             mSuggestionStripView.setSuggestions(suggestedWords);
             CadmusLog.suggestionsShown();
             // Auto hide the toolbar if dictionary suggestions are available
-            if (currentSettingsValues.mAutoHideToolbar && !noSuggestionsFromDictionaries) {
+            if (currentSettingsValues.mAutoHideToolbar && !noSuggestionsFromDictionaries && !mKeepToolbarOpen) {
                 mSuggestionStripView.setToolbarVisibility(false);
             }
         }
@@ -1361,6 +1368,7 @@ public class LatinIME extends InputMethodService implements
     // interface
     @Override
     public void pickSuggestionManually(SuggestedWordInfo suggestionInfo) {
+        mKeepToolbarOpen = false;
         InputTransaction completeInputTransaction = mInputLogic.onPickSuggestionManually(
                 mSettings.getCurrent(), suggestionInfo, mKeyboardSwitcher.getKeyboardCapsMode(), mHandler);
         updateStateAfterInputTransaction(completeInputTransaction);
@@ -1374,7 +1382,7 @@ public class LatinIME extends InputMethodService implements
         if (!hasSuggestionStripView()) return false;
         View clipboardView = mClipboardHistoryManager.getClipboardSuggestionView(getCurrentInputEditorInfo(), mSuggestionStripView);
         if (clipboardView != null) {
-            mSuggestionStripView.setExternalSuggestionView(clipboardView, false);
+            mSuggestionStripView.setExternalSuggestionView(clipboardView, false, mKeepToolbarOpen);
             return true;
         }
         return false;
@@ -1390,7 +1398,7 @@ public class LatinIME extends InputMethodService implements
         final SettingsValues currentSettings = mSettings.getCurrent();
         if (tryShowClipboardSuggestion()) {
             // clipboard suggestion has been set
-            if (hasSuggestionStripView() && currentSettings.mAutoHideToolbar)
+            if (hasSuggestionStripView() && currentSettings.mAutoHideToolbar && !mKeepToolbarOpen)
                 mSuggestionStripView.setToolbarVisibility(false);
             return;
         }
