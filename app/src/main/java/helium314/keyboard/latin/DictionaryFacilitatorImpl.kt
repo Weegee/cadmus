@@ -127,7 +127,8 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
     ) {
         Log.i(TAG, "resetDictionaries, force reloading main dictionary: $forceReloadMainDictionary")
 
-        val locales = getUsedLocales(newLocale, context)
+        // only the spell checker uses a dictionary name prefix
+        val locales = getUsedLocales(newLocale, context, dictNamePrefix.isNotEmpty())
 
         val subDictTypesToUse = listOfNotNull(
             Dictionary.TYPE_USER,
@@ -678,8 +679,17 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
             return dictGroups?.firstOrNull { it.locale == locale }
         }
 
-        private fun getUsedLocales(mainLocale: Locale, context: Context): Collection<Locale> {
+        private fun getUsedLocales(mainLocale: Locale, context: Context, useAllEnabledLocales: Boolean): Collection<Locale> {
             val locales = hashSetOf(mainLocale)
+            if (useAllEnabledLocales) {
+                // the spell checker must accept words of every language the keyboard uses,
+                // independent of which layout is selected
+                SubtypeSettings.getEnabledSubtypes(true).forEach {
+                    locales.add(it.locale())
+                    locales.addAll(getSecondaryLocales(it.extraValue))
+                }
+                return locales
+            }
             // adding secondary locales is a bit tricky since they depend on the subtype
             // but usually this is called with the selected subtype locale
             val selectedSubtype = SubtypeSettings.getSelectedSubtype(context.prefs())

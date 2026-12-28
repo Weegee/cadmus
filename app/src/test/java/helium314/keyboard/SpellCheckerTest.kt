@@ -1,5 +1,12 @@
 package helium314.keyboard
 
+import helium314.keyboard.latin.DictionaryFacilitatorImpl
+import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.settings.SettingsSubtype.Companion.toSettingsSubtype
+import helium314.keyboard.latin.utils.SubtypeSettings
+import helium314.keyboard.latin.utils.prefs
+import java.util.Locale
+import kotlin.test.assertTrue
 import android.view.textservice.SuggestionsInfo
 import android.view.textservice.TextInfo
 import helium314.keyboard.latin.spellcheck.AndroidSpellCheckerService
@@ -38,5 +45,19 @@ class SpellCheckerTest {
     @Test fun `link is not a typo`() {
         val result = checker.onGetSuggestions(TextInfo("https://example.com"), 2)
         assertNotEquals(SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_TYPO, result.suggestionsAttributes)
+    }
+
+    @Test fun `spell checker uses all enabled keyboard languages`() {
+        val english = SubtypeSettings.getResourceSubtypesForLocale(Locale.US).first().toSettingsSubtype()
+        val german = SubtypeSettings.getResourceSubtypesForLocale(Locale.GERMAN).first().toSettingsSubtype()
+        checkService.prefs().edit()
+            .putString(Settings.PREF_ENABLED_SUBTYPES, SubtypeSettings.createPrefSubtypes(listOf(english, german)))
+            .putString(Settings.PREF_SELECTED_SUBTYPE, english.toPref())
+            .apply()
+        SubtypeSettings.reloadEnabledSubtypes(checkService)
+        val facilitator = DictionaryFacilitatorImpl()
+        facilitator.resetDictionaries(checkService, Locale.US, false, false, false, "spellcheck_", null)
+        val locales = facilitator.localesAndConfidences()
+        assertTrue(locales != null && locales.contains("en") && locales.contains("de"))
     }
 }
