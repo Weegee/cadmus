@@ -5,6 +5,7 @@
  */
 package helium314.keyboard.latin.suggestions
 
+import helium314.keyboard.cadmus.ToolbarKeyState
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
@@ -548,6 +549,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         copy.setImageDrawable(original.drawable)
         copy.layoutParams = original.layoutParams
         copy.isActivated = original.isActivated
+        ToolbarKeyState.showOn(copy)
         setupKey(copy, Settings.getValues().mColors)
         pinnedKeys.addView(copy)
     }
