@@ -84,8 +84,9 @@ object Defaults {
     @JvmField
     val PREF_SPLIT_SPACER_SCALE = Array(4) { DEFAULT_SIZE_SCALE }
     @JvmField
-    // portrait, landscape, then both again for a folded screen
-    val PREF_KEYBOARD_HEIGHT_SCALE = arrayOf(0.9f, 0.67f, 0.9f, 0.67f)
+    // portrait, landscape, then both again for a folded screen; reasons in docs/development/layout-decision.md
+    // a change here needs a line in cadmus/NewDefaults.kt, so that keyboards in use get it too
+    val PREF_KEYBOARD_HEIGHT_SCALE = arrayOf(0.9f, 0.85f, 0.9f, 0.85f)
     @JvmField
     val PREF_BOTTOM_ROW_SCALE = Array(4) { DEFAULT_SIZE_SCALE }
     @JvmField

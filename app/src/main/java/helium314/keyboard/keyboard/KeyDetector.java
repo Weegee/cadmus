@@ -6,6 +6,8 @@
 
 package helium314.keyboard.keyboard;
 
+import helium314.keyboard.cadmus.TouchAreas;
+
 /**
  * This class handles key detection.
  */
@@ -14,6 +16,7 @@ public class KeyDetector {
     private final int mKeyHysteresisDistanceForSlidingModifierSquared;
 
     private Keyboard mKeyboard;
+    private TouchAreas mTouchAreas; // null on the emoji pages, which scroll
     private int mCorrectionX;
     private int mCorrectionY;
 
@@ -43,6 +46,8 @@ public class KeyDetector {
         }
         mCorrectionX = (int)correctionX;
         mCorrectionY = (int)correctionY;
+        if (keyboard != mKeyboard)
+            mTouchAreas = keyboard.mId.getElement().isEmojiLayout() ? null : new TouchAreas(keyboard);
         mKeyboard = keyboard;
     }
 
@@ -79,8 +84,10 @@ public class KeyDetector {
         if (mKeyboard == null) {
             return null;
         }
-        final int touchX = getTouchX(x);
-        final int touchY = getTouchY(y);
+        final int rawX = getTouchX(x);
+        final int rawY = getTouchY(y);
+        final int touchY = mTouchAreas == null ? rawY : mTouchAreas.y(rawY);
+        final int touchX = mTouchAreas == null ? rawX : mTouchAreas.x(rawX, touchY);
 
         int minDistance = Integer.MAX_VALUE;
         Key primaryKey = null;

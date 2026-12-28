@@ -8,6 +8,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import androidx.core.content.edit
+import helium314.keyboard.cadmus.TouchAreas
+import helium314.keyboard.keyboard.KeyDetector
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.MainKeyboardView
 import helium314.keyboard.latin.R
@@ -163,6 +165,69 @@ class KeyboardPictureTest {
             assertEquals(1.35f, keyboard.getKey(code)!!.width.toFloat() / letter.width, 0.07f)
         assertTrue(keyboard.getKey(KeyCode.SHIFT)!!.hitBox.right >= letter.hitBox.left)
         assertTrue(keyboard.getKey(KeyCode.DELETE)!!.hitBox.left <= keyboard.getKey('m'.code)!!.hitBox.right)
+    }
+
+    private fun detector(switcher: KeyboardSwitcher) = KeyDetector().apply { setKeyboard(switcher.keyboard!!, 0f, 0f) }
+
+    @Test fun everyTouchOnAPortraitKeyboardHitsAKey() {
+        for (size in listOf("w360dp-h780dp", "w412dp-h915dp", "w448dp-h997dp")) {
+            val (switcher, _) = start(PORTRAIT.replace("w412dp-h915dp", size))
+            for (page in listOf("letters", "symbols")) {
+                val keyboard = switcher.keyboard!!
+                val detector = detector(switcher)
+                for (y in 0 until keyboard.mOccupiedHeight) for (x in 0 until keyboard.mOccupiedWidth step 3)
+                    assertNotNull(detector.detectHitKey(x, y), "$size, $page: nothing at $x, $y")
+                assertNotNull(detector.detectHitKey(keyboard.mOccupiedWidth - 1, keyboard.mOccupiedHeight - 1))
+                // outside of the keyboard, where a finger lets go of a key without typing it
+                assertNull(detector.detectHitKey(100, -1))
+                assertNull(detector.detectHitKey(100, keyboard.mOccupiedHeight))
+                switcher.toggleLayout(LayoutDirective.Utility.SYMBOLS, 0, null)
+            }
+        }
+    }
+
+    @Test fun inLandscapeOnlyHalfAKeyBesideTheKeysReacts() {
+        val (switcher, _) = start(LANDSCAPE)
+        val keyboard = switcher.keyboard!!
+        val detector = detector(switcher)
+        val q = keyboard.getKey('q'.code)!!.hitBox
+        val p = keyboard.getKey('p'.code)!!.hitBox
+        val half = keyboard.mMostCommonKeyWidth / 2
+        assertTrue(q.left > half, "there is room beside the keys")
+        assertEquals('q'.code, detector.detectHitKey(q.left - half + 1, q.centerY())?.code)
+        assertEquals('p'.code, detector.detectHitKey(p.right + half - 2, p.centerY())?.code)
+        assertNull(detector.detectHitKey(q.left - half - 2, q.centerY()))
+        assertNull(detector.detectHitKey(p.right + half + 2, p.centerY()))
+        for (y in 0 until keyboard.mOccupiedHeight) for (x in q.left until p.right step 3)
+            assertNotNull(detector.detectHitKey(x, y), "nothing at $x, $y")
+    }
+
+    @Test fun lettersTakeTouchesALittleFurtherLeftInPortraitOnly() {
+        val (switcher, _) = start(PORTRAIT)
+        val near = (switcher.keyboard!!.mMostCommonKeyWidth * TouchAreas.LETTERS_LEFT / 2).toInt()
+        fun leftOf(key: Int, y: Int? = null) = switcher.keyboard!!.getKey(key)!!.hitBox
+            .let { detector(switcher).detectHitKey(it.left - near, y ?: it.centerY())?.code }
+        assertEquals('d'.code, leftOf('d'.code))
+        assertEquals('n'.code, leftOf('n'.code))
+        assertEquals(KeyCode.DELETE, leftOf(KeyCode.DELETE))
+        assertEquals(KeyCode.EMOJI, leftOf(' '.code), "the row of the space bar stays as drawn")
+        switcher.toggleLayout(LayoutDirective.Utility.SYMBOLS, 0, null)
+        assertEquals('1'.code, leftOf('2'.code), "digits stay as drawn")
+        val (landscape, _) = start(LANDSCAPE)
+        val d = landscape.keyboard!!.getKey('d'.code)!!.hitBox
+        assertEquals('s'.code, detector(landscape).detectHitKey(d.left - near, d.centerY())?.code)
+    }
+
+    /** sizes in dp hold on every phone; reasons in docs/development/layout-decision.md */
+    @Test fun rowsAreHighEnoughOnSmallAndLargePhones() {
+        fun rowInDp(qualifiers: String): Float {
+            val (switcher, view) = start(qualifiers)
+            return switcher.keyboard!!.mMostCommonKeyHeight / view.resources.displayMetrics.density
+        }
+        for (size in listOf("w360dp-h780dp", "w412dp-h915dp", "w448dp-h997dp"))
+            assertTrue(rowInDp(PORTRAIT.replace("w412dp-h915dp", size)) in 47.5f..62f, size)
+        for (size in listOf("w780dp-h360dp", "w915dp-h412dp", "w997dp-h448dp"))
+            assertTrue(rowInDp(LANDSCAPE.replace("w915dp-h412dp", size)) in 35f..45f, size)
     }
 
     /** Dvorak brings two letters of its own into the bottom row */

@@ -1,6 +1,6 @@
 # Key sizes, touch areas and thumb strain
 
-State: 2026-12-28. Limits of each claim: [evidence](layout-research-evidence.md).
+State: 2026-12-28. Limits of each claim: [evidence](layout-research-evidence.md). What Cadmus made of it: [decision](layout-decision.md).
 
 **VERIFIED**: read by the research tool on the linked page (often the abstract only, not re-read by hand) or in this code. **ASSUMED**: derived or a judgement. **UNVERIFIED**: second-hand or not found.
 
@@ -12,7 +12,7 @@ State: 2026-12-28. Limits of each claim: [evidence](layout-research-evidence.md)
 - Heavy texting goes with [symptoms][h1]. VERIFIED. No proof of cause or of prevention found. UNVERIFIED.
 - Whether swiping or tapping spares the thumb is unknown. Offer both. UNVERIFIED.
 
-## This keyboard today
+## The keyboard before the decision
 
 Portrait, default settings, example phone 448 dp wide at 489 ppi.
 

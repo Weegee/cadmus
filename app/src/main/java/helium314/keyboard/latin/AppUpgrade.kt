@@ -3,6 +3,7 @@ package helium314.keyboard.latin
 
 import android.content.Context
 import androidx.core.content.edit
+import helium314.keyboard.cadmus.NewDefaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.dictionary.DictionaryInfoUtils
 import helium314.keyboard.latin.dictionary.DictionaryInfoUtils.USER_DICTIONARY_SUFFIX
@@ -42,6 +43,7 @@ private object AppUpgrade {
                 remove("delete_swipe")
             }
         }
+        NewDefaults.apply(prefs, storedVersion)
         LayoutUtilsCustom.onLayoutFileChanged() // just to be sure
         prefs.edit { putInt(Settings.PREF_VERSION_CODE, BuildConfig.VERSION_CODE) }
     }
