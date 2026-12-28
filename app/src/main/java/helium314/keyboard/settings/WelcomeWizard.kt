@@ -38,6 +38,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -58,6 +60,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun WelcomeWizard(
     close: () -> Unit,
+    initialStep: Int? = null, // for the pictures of the tests
     finish: () -> Unit
 ) {
     val ctx = LocalContext.current
@@ -67,7 +70,7 @@ fun WelcomeWizard(
         !UncachedInputMethodManagerUtils.isThisImeCurrent(ctx, imm) -> 2
         else -> 3
     }
-    var step by rememberSaveable { mutableIntStateOf(determineStep()) }
+    var step by rememberSaveable { mutableIntStateOf(initialStep ?: determineStep()) }
     val scope = rememberCoroutineScope { Dispatchers.IO }
     LaunchedEffect(step) {
         if (step == 2)
@@ -206,7 +209,8 @@ fun WelcomeWizard(
             LocalTextStyle provides MaterialTheme.typography.titleLarge.merge(color = textColor),
         ) {
             Box(
-                modifier = Modifier.fillMaxSize().padding(32.dp),
+                // large font and landscape need more than the screen has
+                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
                 contentAlignment = Alignment.Center
             ) {
                 if (useWideLayout)

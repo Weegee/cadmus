@@ -21,6 +21,15 @@ import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.latin.utils.Theme
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.settings.initPreview
+import helium314.keyboard.latin.utils.SubtypeSettings
+import helium314.keyboard.latin.settings.SettingsSubtype.Companion.toSettingsSubtype
+import helium314.keyboard.settings.WelcomeWizard
+import helium314.keyboard.settings.screens.ColorsScreen
+import helium314.keyboard.settings.screens.DebugScreen
+import helium314.keyboard.settings.screens.DictionaryScreen
+import helium314.keyboard.settings.screens.LanguageScreen
+import helium314.keyboard.settings.screens.SecondaryLayoutScreen
+import helium314.keyboard.settings.screens.SubtypeScreen
 import helium314.keyboard.settings.screens.MainSettingsScreen
 import org.junit.Assume.assumeTrue
 import org.junit.runner.RunWith
@@ -43,9 +52,16 @@ class SettingsPictureTest {
     private val folder = System.getenv("CADMUS_PICTURES").orEmpty()
 
     private fun draw(name: String, heightDp: Int = 860, page: @Composable () -> Unit) {
-        listOf("light", "dark", "large", "landscape").forEach { style ->
+        // a page taller than the screen is drawn whole once more in the width of landscape
+        val styles = listOf("light", "dark", "large", "landscape") + if (heightDp > 860) listOf("wide") else emptyList()
+        styles.forEach { style ->
             val isDark = style == "dark"
-            val size = if (style == "landscape") "w915dp-h${if (heightDp > 860) heightDp else 412}dp" else "w412dp-h${if (style == "large") heightDp * 2 else heightDp}dp"
+            val size = when (style) {
+                "landscape" -> "w915dp-h412dp"
+                "wide" -> "w915dp-h${heightDp}dp"
+                "large" -> "w412dp-h${heightDp * 2}dp"
+                else -> "w412dp-h${heightDp}dp"
+            }
             RuntimeEnvironment.setQualifiers("de-$size-${if (isDark) "night" else "notnight"}-xhdpi")
             RuntimeEnvironment.setFontScale(if (style == "large") 2f else 1f)
             val activity = Robolectric.buildActivity(ComponentActivity::class.java).create()
@@ -89,6 +105,14 @@ class SettingsPictureTest {
         draw("hit_map_empty") { HitMapContent(null, false) { } }
         learnFrom(context, sampleMap())
         draw("hit_map_learned") { HitMapContent(sampleMap(), false) { } }
+        (0..3).forEach { step -> draw("setup_$step") { WelcomeWizard({}, step) { } } }
+        draw("languages", 1500) { LanguageScreen { } }
+        draw("dictionaries", 1500) { DictionaryScreen { } }
+        draw("colors", 1500) { ColorsScreen(false, null) { } }
+        val subtype = SubtypeSettings.getEnabledSubtypes(true).first().toSettingsSubtype()
+        draw("subtype", 2000) { SubtypeScreen(subtype) { } }
+        draw("layouts", 1500) { SecondaryLayoutScreen { } }
+        draw("debug", 1500) { DebugScreen { } }
     }
 
     /** what the learning would keep after the taps of [map] */
