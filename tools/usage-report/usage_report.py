@@ -367,6 +367,7 @@ class Sample:
         cx, cy = layout.keys[meant][:2]
         self.meant, self.hit, self.long = meant, hit, long
         self.width, self.height = (x - cx) / layout.pitch, (y - cy) / layout.row
+        self.down = (y - cy) / layout.pitch
         self.x_mm, self.y_mm = (x - cx) / scale, (y - cy) / scale
         self.row_mm = layout.row / scale
         self.edge = meant in layout.edge
@@ -464,7 +465,10 @@ def overview(data, words, language, orientation):
         times = word.swipe[2] if len(word.swipe) == 3 else []
         if times:
             swipe_ms.append(times[-1])
-    speed = f"{num(60000 / (5 * statistics.median(pauses)), 0)}" if pauses else "–"
+    deletes = sum(map(backspaces, tapped))
+    spread = 1.96 * math.sqrt(deletes)  # counts of rare events
+    long = sum(t[0] == 0 for w in tapped if w.touches for t in surviving(w.touches)[0])
+    new_chars = sum(len(w.typed) for w in tapped if w.touches)
     rejected = data.rejected.count((language, orientation))
     return [
         (_("Words"), len(words)),
@@ -474,10 +478,12 @@ def overview(data, words, language, orientation):
         (_("Tapped words that only got their umlaut or ß"), share(sum(change(w) == "umlaut" for w in tapped), len(tapped))),
         (_("Words corrected later or taken back"), share(sum(w.corrected or w.reverted for w in words), len(words))),
         (_("Swipes deleted at once"), share(rejected, rejected + len(swiped))),
-        (_("Delete presses per 100 characters"), f"{num(100 * sum(map(backspaces, tapped)) / chars)} (n={chars})" if chars else "–"),
+        (_("Delete presses per 100 characters"), f"{num(100 * deletes / chars)} ({num(100 * max(0, deletes - spread) / chars)}–"
+                                               f"{num(100 * (deletes + spread) / chars)}, n={chars})" if chars else "–"),
+        (_("Long presses per 1000 characters"), f"{num(1000 * long / new_chars)} (n={new_chars})" if new_chars else "–"),
         (_("False corrections, of automatic ones"), share(reverted, len(auto))),
         (_("Pause between two letters in ms, median (quartiles)"), quartiles(pauses)),
-        (_("Speed inside a word, words per minute"), speed),
+        (_("Speed inside a word, words per minute, median (quartiles)"), quartiles([12000 / p for p in pauses])),
         (_("Duration of a swipe in ms, median (quartiles)"), quartiles(swipe_ms)),
     ]
 
@@ -597,7 +603,7 @@ def area_rows(samples):
         part = [s for s in samples if keep(s) and s.meant != " "]
         near = [s for s in part if s.near]
         rows.append((name, share(sum(s.hit == s.meant for s in part), len(part)),
-                     mean_sd([s.width for s in near]), mean_sd([s.height for s in near]),
+                     mean_sd([s.width for s in near]), mean_sd([s.down for s in near]),
                      mean_sd([s.x_mm for s in near], 1), mean_sd([s.y_mm for s in near], 1)))
     return rows
 
@@ -624,7 +630,7 @@ def key_tables(samples, min_n):
         near = [s for s in part if s.near]
         confused = Counter(s.hit for s in part if s.hit != s.meant).most_common(3)
         offsets.append((label, len(part), share(sum(s.hit == s.meant for s in part), len(part)),
-                        mean_sd([s.width for s in near]), mean_sd([s.height for s in near]),
+                        mean_sd([s.width for s in near]), mean_sd([s.down for s in near]),
                         mean_sd([s.x_mm for s in near], 1), mean_sd([s.y_mm for s in near], 1),
                         ", ".join(f"{key_label(c, letters)} {n}" for c, n in confused) or "–"))
         reach.append((label, len(part), quartiles([s.travel for s in part if s.travel is not None], 1),
@@ -632,7 +638,7 @@ def key_tables(samples, min_n):
                       sum(s.long for s in part)))
     out = ""
     if offsets:
-        out += table([_("Key"), "n", _("Hit"), _("x in key widths"), _("y in row heights"), "x mm", "y mm",
+        out += table([_("Key"), "n", _("Hit"), _("x in key widths"), _("y in key widths"), "x mm", "y mm",
                       _("Hit instead")], offsets)
         out += "\n" + table([_("Key"), "n", _("Way from the touch before in mm"), _("Held in ms"),
                              _("Long presses")], reach)
@@ -689,13 +695,16 @@ def build_reports(data, screen_mm, min_n):
         row = [title, len(words), share(swiped, swiped + len(tapped)), share(sum(map(mistyped, tapped)), len(tapped)),
                share(sum(s.hit == s.meant for s in letters), len(letters)), "–", "–"]
         summary.append(row)
+        if len(words) < min_n:
+            main += f"## {title}\n\n" + _("Too few words for a statement: %d, needed at least %d.") % (len(words), min_n) + "\n\n"
+            continue
         main += f"## {title}\n\n" + table([_("Measure"), _("Value")], overview(data, words, language, orientation))
         main += "\n### " + _("Umlauts") + "\n\n" + table([_("Measure"), _("Value")], umlaut_report(words, samples))
         if not samples:
             main += "\n" + _("No touches that can be placed on a layout.") + "\n\n"
             continue
         main += "\n### " + _("Where the touches land") + "\n\n"
-        main += table([_("Area"), _("Hit"), _("x in key widths"), _("y in row heights"), "x mm", "y mm"],
+        main += table([_("Area"), _("Hit"), _("x in key widths"), _("y in key widths"), "x mm", "y mm"],
                       area_rows(samples))
         main += "\n### " + _("The same touches on other layouts") + "\n\n"
         result, n = simulate(words, samples, language, orientation, min_n, scale)
