@@ -8,7 +8,7 @@ Cadmus's side is `cadmus/CadmusLog.kt` (what is measured) and `cadmus/DebugLogSe
 | --- | --- | --- |
 | `app.start`, `service.create` | `dur_ms` | process and service come up |
 | `service.destroy` | | service ends |
-| `keyboard.show` | `dur_ms` until the next frame | each time the keyboard comes up |
+| `keyboard.show` | `dur_ms` from `showWindow`, with building the views, until the next frame | each time the hidden keyboard comes up |
 | `speed.chars`, `speed.suggestions` | `count`, `p50_ms`, `p95_ms`, `max_ms` | keyboard goes |
 | `main.io` | `name` of the access, the same figures | keyboard goes; database of the clipboard, file of blocked words, loading a layout |
 | `touch.dropped` | `name`, `count` | keyboard goes; the noise filter |
