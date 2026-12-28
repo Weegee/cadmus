@@ -193,6 +193,10 @@ class CommandLine(unittest.TestCase):
         self.assertIn("## de, Hochformat", run(self.directory.name, "--lang", "de", "-o", "-")[1])
         self.assertIn("## de, portrait", run(self.directory.name, "--lang", "en", "-o", "-")[1])
 
+    def test_too_little_data_says_how_much_is_needed(self):
+        out = run(self.directory.name, "--lang", "en", "--min-n", "1000", "-o", "-")[1]
+        self.assertIn("needed at least 1000", out)
+
     def test_exit_codes(self):
         empty = tempfile.TemporaryDirectory()
         self.addCleanup(empty.cleanup)

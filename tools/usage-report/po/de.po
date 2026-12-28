@@ -27,8 +27,8 @@ msgstr "Falsche Korrekturen, von den automatischen"
 msgid "Pause between two letters in ms, median (quartiles)"
 msgstr "Pause zwischen zwei Buchstaben in ms, Median (Quartile)"
 
-msgid "Speed inside a word, words per minute"
-msgstr "Tempo im Wort, Wörter pro Minute"
+msgid "Speed inside a word, words per minute, median (quartiles)"
+msgstr "Tempo im Wort, Wörter pro Minute, Median (Quartile)"
 
 msgid "Duration of a swipe in ms, median (quartiles)"
 msgstr "Dauer einer Wischgeste in ms, Median (Quartile)"
@@ -105,8 +105,8 @@ msgstr "Getroffen"
 msgid "x in key widths"
 msgstr "x in Tastenbreiten"
 
-msgid "y in row heights"
-msgstr "y in Zeilenhöhen"
+msgid "y in key widths"
+msgstr "y in Tastenbreiten"
 
 msgid "Hit instead"
 msgstr "Stattdessen getroffen"
@@ -317,3 +317,9 @@ msgstr "Getippte Wörter aus einem Vorschlag vervollständigt"
 
 msgid "Tapped words that only got their umlaut or ß"
 msgstr "Getippte Wörter, die nur Umlaut oder ß bekamen"
+
+msgid "Long presses per 1000 characters"
+msgstr "Langdrücke je 1000 Zeichen"
+
+msgid "Too few words for a statement: %d, needed at least %d."
+msgstr "Zu wenige Wörter für eine Aussage: %d, nötig sind mindestens %d."
