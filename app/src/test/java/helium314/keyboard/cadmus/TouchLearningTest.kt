@@ -19,6 +19,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.Locale
 import kotlin.test.BeforeTest
@@ -129,5 +130,17 @@ class TouchLearningTest {
         TouchLearning.reset()
         assertEquals('f', found('d', 0.55f))
         assertFalse(stored().exists())
+    }
+
+    @Test fun theBackupTakesWhatWasLearned() {
+        repeat(40) { write("das", 0.3f) }
+        TouchLearning.flush()
+        val backup = ByteArrayOutputStream().also { Backup.write(ime, setOf(Backup.Part.SETTINGS), it) }.toByteArray()
+        TouchLearning.reset()
+        TouchLearning.flush()
+        assertEquals('f', found('d', 0.55f))
+        Backup.restore(ime, setOf(Backup.Part.SETTINGS), backup.inputStream())
+        settings(learn = true) // the restore brought the settings of the backup
+        assertEquals('d', found('d', 0.55f))
     }
 }

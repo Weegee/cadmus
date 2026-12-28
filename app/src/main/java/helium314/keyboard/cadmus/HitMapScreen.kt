@@ -113,7 +113,7 @@ fun HitMapContent(map: HitMap?, isLoading: Boolean, onClickBack: () -> Unit) = S
                     SettingsHeading(stringResource(R.string.cadmus_misses))
                     SettingsCard(map.misses.map { { MissRow(it) } })
                 }
-                if (learned != null) Text(stringResource(R.string.cadmus_learned_legend),
+                if (learned != null && learned.keys.keys.any { learned.isShown(it) }) Text(stringResource(R.string.cadmus_learned_legend),
                     Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp),
                     MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 Text(pluralStringResource(R.plurals.cadmus_hit_map_taps, map.taps.size, map.taps.size), Modifier.padding(16.dp),
@@ -126,6 +126,9 @@ fun HitMapContent(map: HitMap?, isLoading: Boolean, onClickBack: () -> Unit) = S
         }
     }
 }
+
+private fun TouchModel.Profile.isShown(code: Int) =
+    abs(offsetX(code, 0f)) >= MIN_SHOWN || abs(offsetY(code, 0f)) >= MIN_SHOWN
 
 @Composable
 private fun MissRow(miss: HitMap.Miss) {
@@ -195,10 +198,9 @@ private fun KeyboardWithTaps(map: HitMap, learned: TouchModel.Profile?, showsTap
         }
         learned?.keys?.keys?.forEach { code -> // crosses, so that they differ from taps and ovals by shape
             val key = map.keys[code] ?: return@forEach
-            val x = learned.offsetX(code, 0f)
-            val y = learned.offsetY(code, 0f)
-            if (abs(x) < MIN_SHOWN && abs(y) < MIN_SHOWN) return@forEach
-            val at = Offset(map.positionX(key, x) * scale, map.positionY(key, y) * scale)
+            if (!learned.isShown(code)) return@forEach
+            val at = Offset(map.positionX(key, learned.offsetX(code, 0f)) * scale,
+                map.positionY(key, learned.offsetY(code, 0f)) * scale)
             val inner = 7.dp.toPx() // open in the middle, where the letter stands
             val outer = 13.dp.toPx()
             listOf(Offset(1f, 0f), Offset(-1f, 0f), Offset(0f, 1f), Offset(0f, -1f)).forEach {
