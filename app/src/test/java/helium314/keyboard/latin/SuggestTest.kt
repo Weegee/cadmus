@@ -23,6 +23,7 @@ import helium314.keyboard.latin.suggestions.SuggestedWordInfo.Companion.KIND_FLA
 import helium314.keyboard.latin.suggestions.SuggestedWordInfo.Companion.KIND_SHORTCUT
 import helium314.keyboard.latin.suggestions.SuggestedWordInfo.Companion.KIND_WHITELIST
 import helium314.keyboard.latin.suggestions.SuggestionResults
+import helium314.keyboard.latin.utils.TextAtCursor
 import helium314.keyboard.latin.utils.prefs
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -600,7 +601,16 @@ class SuggestTest {
         assertEquals(listOf("bur", "BUR", "BUT", "BIT", "BUY", "😢", "BUTTER"), result4.suggestedWordInfoList.map { it.word })
     }
 
-    private fun getSuggestedWords(gesture: Boolean, typedWord: String, capsMode: CapsMode): SuggestedWords {
+    @Test fun `word starting with digits is suggested before any letter is typed`() {
+        nextWordSuggestions = suggestionResults(listOf(suggestion("next", 1000)))
+        tapTypingSuggestions = suggestionResults(listOf(suggestion("1000AA", 100000)))
+        val results = getSuggestedWords(false, "", CapsMode.OFF, TextAtCursor("1000", ""))
+        assertEquals(listOf("1000AA", "next"), results.suggestedWordInfoList.map { it.word })
+        assertEquals("1000", results.suggestedWordInfoList[0].wordToReplace)
+    }
+
+    private fun getSuggestedWords(gesture: Boolean, typedWord: String, capsMode: CapsMode,
+                                  textAtCursor: TextAtCursor? = null): SuggestedWords {
         val wc = WordComposer()
         if (gesture) wc.setBatchInputPointers(InputPointers(1))
         if (typedWord.isNotEmpty()) {
@@ -627,7 +637,7 @@ class SuggestTest {
 
         suggest.clearNextWordSuggestionsCache()
         return suggest.getSuggestedWords(
-            wc, null, NgramContext.EMPTY_PREV_WORDS_INFO, Keyboard(params), Settings.getValues().mSettingsValuesForSuggestion,
+            wc, textAtCursor, NgramContext.EMPTY_PREV_WORDS_INFO, Keyboard(params), Settings.getValues().mSettingsValuesForSuggestion,
             Settings.getValues().mAutoCorrectEnabled, InputStyle.NONE, 0
         )
     }

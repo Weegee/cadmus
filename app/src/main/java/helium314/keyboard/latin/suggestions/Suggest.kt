@@ -90,7 +90,8 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         // using a different iterator that also includes digits and maybe more
         var isPartOfWordWithDigits = false // like 3d, 5th or 90er
         val extendedWord = textAtCursor?.getWordAtCursor(CompatBreakIterator.getWordInstance(keyboard.mId.locale))?.word
-        if (extendedWord != null && typedWordString.isNotEmpty() && extendedWord.length > typedWordString.length) {
+        if (extendedWord != null && (typedWordString.isNotEmpty() || extendedWord.any { it.isDigit() })
+                && extendedWord.length > typedWordString.length) {
             // ideally we'd extendComposed data for better suggestions, but that's for later (if ever)
             val extendedWord = textAtCursor.getWordAtCursor(CompatBreakIterator.getWordInstance(keyboard.mId.locale)).word.toString()
             isPartOfWordWithDigits = extendedWord.any { it.isDigit() }
