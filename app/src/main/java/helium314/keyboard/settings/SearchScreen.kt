@@ -45,6 +45,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
@@ -241,7 +242,8 @@ fun ExpandableSearchField(
             singleLine = true,
             colors = colors,
             textStyle = contentTextDirectionStyle,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search)
+            // the search looks through the texts of the interface, so ask for its language
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, hintLocales = LocaleList.current)
         )
     }
 }
