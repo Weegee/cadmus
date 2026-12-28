@@ -1,6 +1,6 @@
 # Audit: speed, energy, memory and size
 
-Compared with HeliBoard 4.2 (2026-12-28, checkout after 0.6.0). Nothing measured so far calls for a change in the app. What needs Android is still open.
+Compared with HeliBoard 4.2 (2026-12-28, checkout after 0.6.0). Speed and size are no worse. **Open: on German, Cadmus falsely corrects more than twice as large a share of the words typed right.** What needs Android is still open.
 
 ## Results
 
@@ -10,10 +10,22 @@ Compared with HeliBoard 4.2 (2026-12-28, checkout after 0.6.0). Nothing measured
 | The same, 19 of 20 below | 3.15 ms | 2.96 ms | |
 | The same with both kinds of learning on, median | 2.04 ms | 2.03 ms | `replay.py --learn all` |
 | The same, 19 of 20 below | 3.17 ms | 3.58 ms | |
+| Word errors, German | 13.8 % (85 of 614) | 22.5 % (138 of 614) | replay, newer words |
+| False corrections, German | 4.5 % (17 of 375) | 2.1 % (7 of 335) | of the words typed right |
 | APK, release, arm64 only | 9.0 MB | 21.0 MB | both built from source with the same tools |
 | APK, gzipped | 6.6 MB | 18.7 MB | stands in for the download |
 
 By the rule of the replay (slower from 10 percent) suggestions are not slower. English had too few words to say anything.
+
+## Open: false corrections
+
+The replay says "Cadmus fails the keep rule" because of them. It is not fixed and not justified: Cadmus makes far fewer word errors (85 against 138), but changes 10 more words that were right. Which correction rule causes this has not been looked at. Weighing the two against each other decides how eagerly Cadmus corrects, so it is a task of its own.
+
+## Size and permissions
+
+- The only permissions are reading and writing the personal dictionary, and one that Android libraries add for the app itself. No internet.
+- Dictionaries are the largest part (5 files, 6.2 MB unpacked), code comes next (4.2 MB, stored unpacked).
+- What could still go: one of the two English dictionaries (US 3.0 MB, GB 1.0 MB). Not removed: it takes a variant of English away from whoever uses it.
 
 ## Seen in the code, not measured
 
@@ -24,11 +36,23 @@ By the rule of the replay (slower from 10 percent) suggestions are not slower. E
 
 ## Rust
 
-No part is rewritten for now: suggestions take as long as in HeliBoard 4.2, so none stands out and none was rebuilt for comparison. The C++ core reads dictionary files a user can add, which is a risk a rewrite would remove, but it is not small. Decide again with the times from the phone.
+Preliminary: it rests on the time for suggestions alone. Memory, start and energy are not measured, and no part was timed apart or rebuilt for comparison. Decide again with the values from the phone.
 
-## Open: measure on the phone
+| Part | For now | Why |
+| --- | --- | --- |
+| C++ core: dictionaries and suggestions | keep | suggestions are as fast as in 4.2; it reads dictionary files a user can add, a memory risk a rewrite would remove, but not a small one |
+| Key path in Java and Kotlin | keep | nothing measured points at it |
+| Swipe recognition | nothing to rewrite | Cadmus has no recogniser of its own |
+| Learning | keep in Kotlin | time per key with it on is not slower |
+| New core parts | new in Rust | as the order for the audit says |
 
-The script measures two copies built for this. They install beside the keyboard in use, so its settings, words and recording stay untouched.
+## Open: measure on Android
+
+Memory, leaks, StrictMode, stability and the views can be looked at first in the emulator of the project, where times count only as a comparison of the two apps. Values that hold for the phone need the phone.
+
+The script measures two copies built for this. They install beside the keyboard in use and keep their own settings, words and recording. One of them has to be chosen as keyboard to finish its introduction: set your own back afterwards, or you go on typing into the copy.
+
+Before step 1, note your keyboard: `adb shell settings get secure default_input_method`.
 
 1. Build Cadmus: `./gradlew --no-daemon -Paudit :app:assembleRelease`
 2. Unpack HeliBoard 4.2 into an empty folder and change into it: `git archive 0c60dffb | tar -x -C FOLDER && cd FOLDER`
@@ -38,10 +62,11 @@ The script measures two copies built for this. They install beside the keyboard 
    sed -i 's/>helium314\.keyboard\.\([a-z]*provider\)</>helium314.keyboard.audit.\1</' app/src/main/res/values/*.xml
    ```
 4. Build it there: `./gradlew --no-daemon :app:assembleRelease`
-5. Install both with `adb install`, open each once and finish the introduction.
+5. Install both with `adb install`, open each once, finish the introduction, then set your own keyboard again: `adb shell ime set` with the noted name.
 6. Run `tools/audit/measure.py -o audit-phone.md` (about 20 minutes, the phone lies unused).
-7. In the Cadmus copy, switch on the recording, both kinds of learning and the debug log, and run step 6 again.
+7. In the settings of the Cadmus copy, switch on the recording, both kinds of learning and the debug log. If it asks to be chosen as keyboard, set your own again afterwards. Run step 6 again.
 8. Share the debug log of the copy and read its `speed`, `main`, `memory` and `touch.dropped` lines.
+9. Check that your keyboard is set (`adb shell ime set` with the noted name), then remove the copies: `adb uninstall de.wg.cadmus.audit && adb uninstall helium314.keyboard.audit`.
 
 The script has not run on a device yet. Start with `--rounds 1`.
 
@@ -52,7 +77,12 @@ It does not measure these:
 | Touch to character and to suggestions | Perfetto trace while typing |
 | Drawing and finding the key | the same trace |
 | Battery | unplugged, adb over Wi-Fi: `dumpsys batterystats` |
-| Leaks and GC pauses over a long session | `dumpsys meminfo` before and after 10000 taps (`--keys 10000`) |
+| Leaks over a long session | compare memory before and after the taps with `--keys 10000` |
+| GC pauses | Perfetto trace over a long session |
+| Cold start of the keyboard alone | Perfetto trace; the script's time includes the test field |
 | Fast typing and swiping, swallowed keys | by hand, then `touch.dropped` in the debug log |
 | File access nobody timed | a debug build with StrictMode |
 | Emoji search, clipboard, settings pages | by hand, with `dumpsys gfxinfo` |
+| Opening with a very long copied text (HeliBoard 2697) | copy the text, then open the keyboard |
+| Update keeps settings, words and recording | install over the version in use, then look |
+| Learned words are back after restoring a backup (HeliBoard 1714) | back up, restore in a copy, then look |

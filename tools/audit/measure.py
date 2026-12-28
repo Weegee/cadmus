@@ -139,7 +139,11 @@ def pid_of(device, package):
 
 
 def open_field(device, package, sleep):
-    """opens the test field and waits until the keyboard shows; returns the milliseconds, coarse over Wi-Fi"""
+    """opens the test field and waits until the keyboard shows
+
+    Returns the milliseconds, coarse over Wi-Fi. The search app of the field starts in them too, and the
+    keyboard's process may already run since "ime set": not the cold start of the keyboard alone.
+    """
     start = time.monotonic()
     device.shell(FIELD)
     while time.monotonic() - start < 15:
@@ -155,13 +159,14 @@ def measure(device, package, method, keys, idle, sleep=time.sleep):
     device.shell(f"am force-stop {package}")
     device.shell(f"ime enable {method}")
     device.shell(f"ime set {method}")
-    result["cold_start_ms"] = open_field(device, package, sleep)
+    result["shown_ms"] = open_field(device, package, sleep)
     sleep(3)  # the dictionaries load after the first view
     pid = pid_of(device, package)
     top = keyboard_top(device.shell("dumpsys window InputMethod"))
     if not top:
         raise MeasureError(_("the place of the keyboard on the screen is unknown"))
     width, height = screen(device.shell("wm size"))
+    result["memory_before_kb"] = memory_kb(device.shell(f"dumpsys meminfo {package}"))
     device.shell(f"dumpsys gfxinfo {package} reset")
     before = cpu_ms(device.shell(f"cat /proc/{pid}/stat"))
     spots = taps(keys, width, height, top)
@@ -190,6 +195,9 @@ def run(device, packages, rounds, keys, idle, say, sleep=time.sleep):
     if "mDreamingLockscreen=true" in device.shell("dumpsys window | grep mDreamingLockscreen", check=False):
         raise MeasureError(_("the screen is locked; unlock it and start again"))
     previous = device.shell("settings get secure default_input_method").strip()
+    if previous.split("/")[0] in packages:
+        # it would be "set again" at the end, and the user would go on typing into a copy that records
+        raise MeasureError(_("the keyboard in use is one of the measured copies; set your own first: adb shell ime set <yours>"))
     enabled = device.shell("ime list -s").split()
     awake = device.shell("settings get global stay_on_while_plugged_in").strip()
     results = {package: [] for package in packages}
@@ -213,9 +221,9 @@ def run(device, packages, rounds, keys, idle, say, sleep=time.sleep):
     return results
 
 
-ROWS = (("cold_start_ms", "Cold start until shown (ms, coarse)"), ("p50", "Frame time, median (ms)"),
+ROWS = (("shown_ms", "Test field until keyboard shown (ms, coarse)"), ("p50", "Frame time, median (ms)"),
         ("p95", "Frame time, 95 percent (ms)"), ("frames", "Frames drawn"), ("janky", "Janky frames"),
-        ("cpu_ms_per_1000_keys", "CPU time per 1000 taps (ms)"), ("memory_kb", "Memory (PSS, kB)"),
+        ("cpu_ms_per_1000_keys", "CPU time per 1000 taps (ms)"), ("memory_before_kb", "Memory before the taps (PSS, kB)"), ("memory_kb", "Memory after the taps (PSS, kB)"),
         ("idle_wakeups", "Wakeups while hidden"), ("idle_cpu_ms", "CPU time while hidden (ms)"),
         ("apk_bytes", "App size (bytes)"))
 
@@ -250,7 +258,7 @@ def parse(argv):
     parser.add_argument("-h", "--help", action="help", help=_("show this help"))
     parser._optionals.title = _("options")
     parser.description = _("Measure Cadmus and HeliBoard 4.2 on a phone or emulator, in turns with the same taps: "
-                           "start, frames, CPU, memory, wakeups and size.")
+                           "time to show, frames, CPU, memory, wakeups and size.")
     parser.epilog = _("Examples:\n  See the plan:\n    {prog} -n\n  Measure and keep the result:\n    {prog} -o audit.md\n"
                       "  A quick look on one of two devices:\n    {prog} -s emulator-5554 --rounds 1").format(prog="tools/audit/measure.py")
     parser.formatter_class = argparse.RawDescriptionHelpFormatter

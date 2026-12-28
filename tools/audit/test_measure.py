@@ -88,6 +88,12 @@ class RunTest(unittest.TestCase):
         sent = [c.count("input tap") for c in device.commands if c.startswith("input tap")]
         self.assertEqual(sent, [200, 200, 50])
 
+    def test_refuses_while_a_copy_is_in_use(self):
+        device = FakeDevice()
+        with self.assertRaises(measure.MeasureError):
+            measure.run(device, ["old.board", "a.one"], 1, 6, 0, print)
+        self.assertFalse([c for c in device.commands if c.startswith(("ime set", "ime enable", "am ", "svc "))])
+
     def test_missing_app_changes_nothing(self):
         device = FakeDevice()
         with self.assertRaises(measure.MeasureError):
