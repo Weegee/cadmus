@@ -65,6 +65,7 @@ class SuggestTest {
         // the tests were written for this value, Cadmus starts with the other
         latinIME.prefs().edit { putBoolean(Settings.PREF_CENTER_SUGGESTION_TEXT_TO_ENTER, false) }
         currentTypingLocale = Locale.ENGLISH
+        knownWords = emptySet()
         tapTypingSuggestions = suggestionResults(emptyList())
         glideTypingSuggestions = suggestionResults(emptyList())
         nextWordSuggestions = suggestionResults(emptyList())
@@ -692,6 +693,14 @@ class SuggestTest {
         assert(!result.last())
     }
 
+    @Test fun `a known word is not replaced even when very aggressive`() {
+        fun corrected() = shouldBeAutoCorrected("form", listOf(suggestion("from", 900000, Locale.ENGLISH)),
+            null, null, Locale.ENGLISH, confidenceVeryAggressive).last()
+        assert(corrected())
+        knownWords = setOf("form")
+        assertFalse(corrected())
+    }
+
     private fun shouldBeAutoCorrected(word: String, // typed word
                               suggestions: List<SuggestedWordInfo>, // suggestions ordered by score, including suggestion for typed word if in dictionary
                               firstSuggestionForEmpty: SuggestedWordInfo?, // first suggestion if typed word would be empty (null if none)
@@ -727,6 +736,7 @@ class SuggestTest {
 }
 
 private var currentTypingLocale = Locale.ENGLISH
+private var knownWords = emptySet<String>()
 private var tapTypingSuggestions = suggestionResults(emptyList())
 private var glideTypingSuggestions = suggestionResults(emptyList())
 private var nextWordSuggestions = suggestionResults(emptyList())
@@ -758,6 +768,8 @@ class ShadowFacilitator {
     fun getMainLocale(): Locale = currentTypingLocale
     @Implementation
     fun hasAtLeastOneInitializedMainDictionary() = true // otherwise no autocorrect
+    @Implementation
+    fun isValidSuggestionWord(word: String) = word in knownWords
     @Implementation
     // what is relevant for facilitator?
     // only detecting whether we want next word suggestions (typed word empty and not batch mode)

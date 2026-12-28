@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Autocorrect changes fewer words you meant: a word the dictionary knows stays, a learned word replaces only a close one.
 - New: the space bar shows a waiting space and Backspace takes back just that; up to three copied texts side by side; drag pinned clips into your order; a correction can still be undone after "." and a space.
 - iPhone bottom row and 123/#+= pages; mail and web fields add @ or .com; clipboard and settings: hold the emoji key.
 - Gone: floating and split keyboard, the number pad key on the 123 page, the dead "Arrow key pad" switch.

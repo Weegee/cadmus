@@ -267,7 +267,10 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             // is determined, see #isAllowedByAutoCorrectionWithSpaceFilter.
             val allowed = isAllowedByAutoCorrectionWithSpaceFilter(firstSuggestion)
                 && (firstSuggestion.isKindOf(SuggestedWordInfo.KIND_WHITELIST)
-                    || CorrectionRules.allows(consideredWord, firstSuggestion.word, firstSuggestion.sourceDict.mLocale))
+                    || (CorrectionRules.allows(consideredWord, firstSuggestion.word, firstSuggestion.sourceDict.mLocale)
+                        && CorrectionRules.closeEnough(consideredWord, firstSuggestion)
+                        // a word a dictionary knows was most likely meant
+                        && !mDictionaryFacilitator.isValidSuggestionWord(consideredWord)))
             if (allowed && typedWordInfo != null && typedWordInfo.score > scoreLimit) {
                 // typed word is valid and has good score
                 // do not auto-correct if typed word is better match than first suggestion

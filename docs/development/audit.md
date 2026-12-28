@@ -1,6 +1,6 @@
 # Audit: speed, energy, memory and size
 
-Compared with HeliBoard 4.2 (2026-12-28, checkout after 0.6.0). Speed and size are no worse. **Open: on German, Cadmus falsely corrects more than twice as large a share of the words typed right.** What needs Android is still open.
+Compared with HeliBoard 4.2 (2026-12-28, checkout after 0.6.0). Speed and size are no worse. False corrections on German are lowered but still above 4.2 (3.2 % against 2.1 %), at far fewer word errors. What needs Android is still open.
 
 ## Results
 
@@ -10,16 +10,38 @@ Compared with HeliBoard 4.2 (2026-12-28, checkout after 0.6.0). Speed and size a
 | The same, 19 of 20 below | 3.15 ms | 2.96 ms | |
 | The same with both kinds of learning on, median | 2.04 ms | 2.03 ms | `replay.py --learn all` |
 | The same, 19 of 20 below | 3.17 ms | 3.58 ms | |
-| Word errors, German | 13.8 % (85 of 614) | 22.5 % (138 of 614) | replay, newer words |
-| False corrections, German | 4.5 % (17 of 375) | 2.1 % (7 of 335) | of the words typed right |
+| Word errors, German | 13.4 % (82 of 614) | 22.5 % (138 of 614) | replay, newer words, after the two rules below |
+| False corrections, German | 3.2 % (12 of 375) | 2.1 % (7 of 335) | of the words typed right, after the two rules below |
 | APK, release, arm64 only | 9.0 MB | 21.0 MB | both built from source with the same tools |
 | APK, gzipped | 6.6 MB | 18.7 MB | stands in for the download |
 
 By the rule of the replay (slower from 10 percent) suggestions are not slower. English had too few words to say anything.
 
-## Open: false corrections
+## False corrections
 
-The replay says "Cadmus fails the keep rule" because of them. It is not fixed and not justified: Cadmus makes far fewer word errors (85 against 138), but changes 10 more words that were right. Which correction rule causes this has not been looked at. Weighing the two against each other decides how eagerly Cadmus corrects, so it is a task of its own.
+The first measurement had 4.5 % (17 of 375). The main cause is the correction strength Cadmus starts with: 0.9, "very aggressive", against 0.24 in 4.2. At that strength a word needs much less to be replaced, also one a dictionary knows.
+
+Two rules lower them without touching the strength (`CorrectionRules.kt`, `Suggest.kt`). Shortcuts of a dictionary are exempt from both.
+
+- A word a dictionary of the current language knows is not replaced, only suggested.
+- A word from the typing history replaces only a close match (normalized score from 0.19, the threshold of 4.2).
+
+| Against the state before the rules | False corrections | Word errors |
+| --- | --- | --- |
+| Newest 30 % of the words | 17 to 12 of 375 | 85 to 82 of 614 |
+| Newest 50 % of the words, as a check | 27 to 24 of 606 | 146 to 147 of 1023 |
+
+The rules were picked on the newest 30 %, so the second line is the more careful one. It overlaps the first and is no independent sample. On it, English has one word error more (8 to 9 of 52).
+
+The rest is a matter of strength. Calculated from one replay with the newest 30 % (only 0.9 was also measured with the built rules):
+
+| Strength | False corrections | Word errors |
+| --- | --- | --- |
+| 0.9 (now) | 12 of 375 | 82 |
+| 0.5 | 9 of 375 | 94 |
+| 0.24 (4.2) | 6 of 375 | 111 |
+
+The strength stays at 0.9: each false correction avoided costs about five word errors. It can be changed in the settings.
 
 ## Size and permissions
 
