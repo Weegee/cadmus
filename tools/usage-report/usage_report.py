@@ -139,6 +139,10 @@ class Layout:
         self.edge = {char for row in rows.values() for _x, char in (min(row), max(row))}
         self.orientation = "landscape" if self.w >= 2.2 * self.h else "portrait"
 
+    def is_centre(self, char, x, y):
+        key = self.keys.get(BASE_LETTER.get(char, char) if char not in self.keys else char)
+        return bool(key) and abs(x - key[0]) <= 1 and abs(y - key[1]) <= 1
+
     def key_at(self, x, y):
         def distance(char):
             _cx, _cy, left, top, width, height = self.keys[char]
@@ -400,7 +404,9 @@ def samples_of(word, scale):
             if aim_key in layout.keys:
                 out.append(Sample(layout, aim_key, hit, x, y, scale, held, pause, travel, code == 0, aim))
     elif word.old_x and word.old_y:
-        for aim, x, y in zip(align(word.typed, word.intended), word.old_x, word.old_y):
+        for typed, aim, x, y in zip(word.typed.lower(), align(word.typed, word.intended), word.old_x, word.old_y):
+            if layout.is_centre(typed, x, y):
+                continue  # not a touch: the first format holds the middle of the key for a word taken up again
             aim = BASE_LETTER.get(aim, aim) if aim not in layout.keys else aim
             if aim in layout.keys and x >= 0 and y >= 0:
                 out.append(Sample(layout, aim, layout.key_at(x, y), x, y, scale))
@@ -430,9 +436,19 @@ def backspaces(word):
     return len(word.old_deleted)
 
 
-def changed(word):
-    """not written as meant at the first go"""
-    return word.typed.lower() != word.intended.lower() or backspaces(word) > 0
+def change(word):
+    """how the word meant differs from what was typed: None, "completion", "umlaut" or "typo" """
+    typed, meant = word.typed.lower(), word.intended.lower()
+    if typed == meant:
+        return None
+    if meant.startswith(typed):
+        return "completion"
+    plain = str.maketrans(BASE_LETTER)
+    return "umlaut" if typed.translate(plain) == meant.translate(plain) else "typo"
+
+
+def mistyped(word):
+    return change(word) == "typo" or backspaces(word) > 0
 
 
 def overview(data, words, language, orientation):
@@ -453,7 +469,9 @@ def overview(data, words, language, orientation):
     return [
         (_("Words"), len(words)),
         (_("Swiped, of tapped and swiped words"), share(len(swiped), len(swiped) + len(tapped))),
-        (_("Tapped words not right at the first go"), share(sum(map(changed, tapped)), len(tapped))),
+        (_("Tapped words with a typo or a delete press"), share(sum(map(mistyped, tapped)), len(tapped))),
+        (_("Tapped words completed from a suggestion"), share(sum(change(w) == "completion" for w in tapped), len(tapped))),
+        (_("Tapped words that only got their umlaut or ß"), share(sum(change(w) == "umlaut" for w in tapped), len(tapped))),
         (_("Words corrected later or taken back"), share(sum(w.corrected or w.reverted for w in words), len(words))),
         (_("Swipes deleted at once"), share(rejected, rejected + len(swiped))),
         (_("Delete presses per 100 characters"), f"{num(100 * sum(map(backspaces, tapped)) / chars)} (n={chars})" if chars else "–"),
@@ -500,11 +518,11 @@ def umlaut_report(words, samples):
     pause_other = [s.pause for s in samples if s.char not in UMLAUTS and s.char != " " and s.pause]
     rows = [(_("Umlauts and ß per 1000 characters"), f"{num(1000 * total / chars)} (n={total})" if chars else "–")]
     rows += [(_("written by: %s") % way, share(count, total)) for way, count in ways.most_common()]
-    wrong = lambda ws: share(sum(w.corrected or w.reverted or changed(w) for w in ws if not w.swipe),
+    wrong = lambda ws: share(sum(w.corrected or w.reverted or mistyped(w) for w in ws if not w.swipe),
                              sum(not w.swipe for w in ws))
     rows += [
-        (_("Words with umlaut not right at the first go"), wrong(with_umlaut)),
-        (_("Other words not right at the first go"), wrong(without)),
+        (_("Words with umlaut with a typo or corrected"), wrong(with_umlaut)),
+        (_("Other words with a typo or corrected"), wrong(without)),
         (_("Long press for an umlaut held in ms, median (quartiles)"), quartiles(held)),
         (_("Tap held in ms, median (quartiles)"), quartiles(tap_held)),
         (_("Pause before an umlaut in ms, median (quartiles)"), quartiles(pause_umlaut)),
@@ -668,7 +686,7 @@ def build_reports(data, screen_mm, min_n):
         tapped = [w for w in words if is_tapped(w)]
         swiped = sum(bool(w.swipe) for w in words)
         letters = [s for s in samples if s.meant != " "]
-        row = [title, len(words), share(swiped, swiped + len(tapped)), share(sum(map(changed, tapped)), len(tapped)),
+        row = [title, len(words), share(swiped, swiped + len(tapped)), share(sum(map(mistyped, tapped)), len(tapped)),
                share(sum(s.hit == s.meant for s in letters), len(letters)), "–", "–"]
         summary.append(row)
         main += f"## {title}\n\n" + table([_("Measure"), _("Value")], overview(data, words, language, orientation))
@@ -690,9 +708,9 @@ def build_reports(data, screen_mm, min_n):
                     row[5 if columns == 10 else 6] = f"{num(100 * miss)} % ({interval(miss, n)})"
             main += layout_table([row for row in result if row[1] == 1.0 or row[2] == 0], n)
             detail += "### " + _("The same touches on other layouts") + "\n\n" + layout_table(result, n) + "\n"
-            main += "\n" + _("A calculation, not a test: fingers adapt to other keys.") + " "
+            main += "\n" + _("A calculation, not a test: fingers adapt to other keys.")
             if n < NEEDED_FOR_LAYOUTS:
-                main += _("To tell layouts one point apart, about %d touches are needed; there are %d.") % (
+                main += " " + _("To tell layouts one point apart, about %d touches are needed; there are %d.") % (
                     NEEDED_FOR_LAYOUTS, n)
             main += "\n\n"
     if data.traces:
@@ -701,7 +719,7 @@ def build_reports(data, screen_mm, min_n):
              _("With umlaut")], trace_rows(data.traces))
     if summary:
         head += "## " + _("Summary") + "\n\n" + table(
-            [_("Group"), _("Words"), _("Swiped"), _("Not right at the first go"), _("Hit"),
+            [_("Group"), _("Words"), _("Swiped"), _("Typo or delete"), _("Hit"),
              _("Missed, 10 columns"), _("Missed, 11 columns")], summary) + "\n"
     return head + main.rstrip("\n") + "\n\n" + notes, detail
 

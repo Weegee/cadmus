@@ -61,7 +61,7 @@ def lines():
         word("zorp", "zörp", kind=2),
         {"t": "flunk", "c": "flunk", "k": 0, "l": "de", "s": [[1, 2], [1, 2], [0, 300]]},
         {"n": "grmpf", "s": [[1], [1], [0]]},
-        {"t": "quxx", "c": "quux", "k": 2, "l": "de", "x": [centre(c)[0] for c in "quxx"],
+        {"t": "quxx", "c": "quux", "k": 2, "l": "de", "x": [centre(c)[0] + 10 for c in "quxx"],
          "y": [centre(c)[1] for c in "quxx"], "d": [[ord("e"), 1, 1]]},
         word("nixda", language="en_US"),
         '{"t": "grmpf", broken\n',
@@ -126,6 +126,19 @@ class Reading(unittest.TestCase):
         self.assertEqual(list("blafa"), report.align("blafs", "blafa"))
         self.assertEqual(list("quu"), report.align("quu", "quuxel"))
         self.assertEqual([None] * 4, report.align("quux", "nixda"))
+
+    def test_completions_and_umlauts_are_no_typos(self):
+        rows = [layout(), word("qu", "quux", kind=1), word("zorp", "zörp", kind=2), word("blafs", "blafa", kind=2)]
+        words = self.read(folder_with(self.directory.name, rows)).words
+        self.assertEqual(["completion", "umlaut", "typo"], [report.change(w) for w in words])
+
+    def test_key_middles_of_the_first_format_are_no_touches(self):
+        key = layout()["layout"]["keys"][0]
+        middle = key[1] + key[3] // 2, key[2] + key[4] // 2
+        rows = [layout(), {"t": "qq", "c": "qq", "k": 0, "l": "de",
+                           "x": [middle[0], middle[0] + 20], "y": [middle[1], middle[1]]}]
+        words = self.read(folder_with(self.directory.name, rows)).words
+        self.assertEqual(1, len(report.samples_of(words[0], 10)))
 
     def test_offsets_in_key_widths_and_millimetres(self):
         data = self.read(folder_with(self.directory.name, [layout(), word("q", touches=[touch("q", dx=25)])]))
