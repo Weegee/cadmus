@@ -170,33 +170,56 @@ class ClipboardHistoryManager(
     }
 
     fun clearHistory() {
-        clipboardDao?.clearNonPinned()
-        ClipboardManagerCompat.clearPrimaryClip(clipboardManager)
+        finishRemoval()
+        val dao = clipboardDao
+        val removed = dao?.getAll()?.filter { !it.isPinned }.orEmpty()
+        // the undo bar is part of the clipboard view: from elsewhere the clips are deleted at once
+        if (removed.isNotEmpty() && dao?.listener != null) {
+            removedEntries.addAll(removed)
+            historyCleared = true
+            dao?.removeNonPinned()
+        } else {
+            dao?.clearNonPinned()
+            ClipboardManagerCompat.clearPrimaryClip(clipboardManager)
+        }
         removeClipboardSuggestion()
     }
 
     fun canRemove(index: Int) = clipboardDao?.isPinned(index) == false
 
-    /** the clip that was deleted last, until it can't be brought back any more */
-    var removedEntry: ClipboardHistoryEntry? = null
+    /** the clips that were deleted last, until they can't be brought back any more */
+    private val removedEntries = mutableListOf<ClipboardHistoryEntry>()
+    val hasRemovedEntries: Boolean get() = removedEntries.isNotEmpty()
+    var historyCleared = false
         private set
 
     fun removeWithUndo(id: Long) {
         finishRemoval()
-        removedEntry = clipboardDao?.remove(id)
+        clipboardDao?.remove(id)?.let { removedEntries.add(it) }
     }
 
     fun undoRemoval() {
-        removedEntry?.let { clipboardDao?.restore(it) }
-        removedEntry = null
+        removedEntries.forEach { clipboardDao?.restore(it) }
+        removedEntries.clear()
+        historyCleared = false
     }
 
     fun finishRemoval() {
-        val entry = removedEntry ?: return
-        removedEntry = null
-        clipboardDao?.finishRemoval(entry)
+        if (removedEntries.isEmpty()) return
+        val entries = removedEntries.toList()
+        removedEntries.clear()
+        val clearPrimary = historyCleared
+        historyCleared = false
+        clipboardDao?.finishRemoval(entries)
+        if (clearPrimary) {
+            ClipboardManagerCompat.clearPrimaryClip(clipboardManager)
+            return
+        }
         val primary = clipboardManager.primaryClip ?: return
-        if (ClipboardManagerCompat.getClipTimestamp(primary) == entry.timeStamp || entry.text != null && getPrimaryClipIfText() == entry.text)
+        if (entries.any {
+                ClipboardManagerCompat.getClipTimestamp(primary) == it.timeStamp
+                    || it.text != null && getPrimaryClipIfText() == it.text
+            })
             latinIME.prefs().edit { putLong(PREF_DELETED_CLIP, ClipboardManagerCompat.getClipTimestamp(primary)) }
     }
 

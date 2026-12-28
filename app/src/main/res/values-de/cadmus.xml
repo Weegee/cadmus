@@ -20,6 +20,7 @@
     <string name="cadmus_edit_clip">Bearbeiten</string>
     <string name="cadmus_undo">Rückgängig</string>
     <string name="cadmus_clip_deleted">Eintrag gelöscht</string>
+    <string name="cadmus_clipboard_cleared">Zwischenablage geleert</string>
     <string name="cadmus_pinned">angeheftet</string>
     <string name="cadmus_no_clip_found">Kein Eintrag enthält das</string>
     <string name="cadmus_clear_search">Suche leeren</string>

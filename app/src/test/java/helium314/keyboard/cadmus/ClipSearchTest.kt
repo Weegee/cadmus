@@ -46,6 +46,18 @@ class ClipSearchTest {
         assertEquals(before, texts())
     }
 
+    @Test fun clearingNonPinnedClipsCanBeUndone() {
+        dao.addClip(4, true, "Angeheftet")
+        val before = texts()
+        val removed = dao.removeNonPinned()
+        assertEquals(listOf<String?>("Angeheftet"), texts())
+        assertEquals(3, removed.size)
+        removed.forEach { dao.restore(it) }
+        assertEquals(before, texts())
+        dao.finishRemoval(dao.removeNonPinned())
+        assertEquals(listOf<String?>("Angeheftet"), texts())
+    }
+
     @Test fun editedTextReplacesItsTwin() {
         dao.updateText(id("Hafermilch und Brot"), "Brot aus Kassel")
         assertEquals(listOf<String?>("Brot aus Kassel", "Bahnhofstraße 12, Kassel"), texts())

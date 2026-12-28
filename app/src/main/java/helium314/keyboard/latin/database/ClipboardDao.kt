@@ -186,6 +186,16 @@ class ClipboardDao private constructor(private val db: Database) {
         entry
     }
 
+    /** takes all non-pinned clips out of the list only, [finishRemoval] deletes them for good and [restore] brings them back */
+    fun removeNonPinned(): List<ClipboardHistoryEntry> = synchronized(this) {
+        val entries = cache.filter { !it.isPinned }
+        if (entries.isEmpty()) return@synchronized emptyList()
+        val firstIndex = cache.indexOf(entries.first())
+        cache.removeAll(entries)
+        listener?.onClipsRemoved(firstIndex, entries.size)
+        entries
+    }
+
     fun restore(entry: ClipboardHistoryEntry) = synchronized(this) {
         if (cache.any { it.id == entry.id }) return@synchronized
         cache.add(entry)
@@ -193,7 +203,9 @@ class ClipboardDao private constructor(private val db: Database) {
         listener?.onClipInserted(cache.indexOf(entry))
     }
 
-    fun finishRemoval(entry: ClipboardHistoryEntry) = delete(listOf(entry))
+    fun finishRemoval(entry: ClipboardHistoryEntry) = finishRemoval(listOf(entry))
+
+    fun finishRemoval(entries: List<ClipboardHistoryEntry>) = delete(entries)
 
     /** a clip that has the new text already is replaced by the edited one */
     fun updateText(id: Long, text: String) = synchronized(this) {

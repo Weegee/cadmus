@@ -241,14 +241,14 @@ class ClipboardHistoryView @JvmOverloads constructor(
 
     /** shows how many clips can be searched, or for a moment how to bring back the deleted one */
     private fun updateSearchBar() {
-        val removed = clipboardHistoryManager.removedEntry != null
+        val removed = clipboardHistoryManager.hasRemovedEntries
         val count = clipboardHistoryManager.getHistorySize()
         searchBar.isInvisible = count == 0 && !removed
         searchBar.isClickable = !removed
         searchBar.findViewById<View>(R.id.clipboard_search_icon).isVisible = !removed
         searchBar.findViewById<View>(R.id.clipboard_undo).isVisible = removed
         searchBar.findViewById<TextView>(R.id.clipboard_search_text).text =
-            if (removed) context.getString(R.string.cadmus_clip_deleted)
+            if (removed) context.getString(if (clipboardHistoryManager.historyCleared) R.string.cadmus_clipboard_cleared else R.string.cadmus_clip_deleted)
             else resources.getQuantityString(R.plurals.cadmus_search_clips, count, count)
     }
 
@@ -286,6 +286,10 @@ class ClipboardHistoryView @JvmOverloads constructor(
     override fun onClipsRemoved(position: Int, count: Int) {
         clipboardAdapter.notifyItemRangeRemoved(position, count)
         updateSearchBar()
+        if (clipboardHistoryManager.hasRemovedEntries) {
+            removeCallbacks(finishRemoval)
+            postDelayed(finishRemoval, UNDO_MILLIS)
+        }
     }
 
     override fun onClipMoved(oldPosition: Int, newPosition: Int) {

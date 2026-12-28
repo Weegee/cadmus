@@ -20,6 +20,7 @@
     <string name="cadmus_edit_clip">Edit</string>
     <string name="cadmus_undo">Undo</string>
     <string name="cadmus_clip_deleted">Clip deleted</string>
+    <string name="cadmus_clipboard_cleared">Clipboard cleared</string>
     <string name="cadmus_pinned">pinned</string>
     <string name="cadmus_no_clip_found">No clip contains this</string>
     <string name="cadmus_clear_search">Clear search</string>
