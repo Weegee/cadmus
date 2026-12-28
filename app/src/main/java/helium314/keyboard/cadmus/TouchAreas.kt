@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.cadmus
 
+import android.content.res.Configuration
 import helium314.keyboard.keyboard.Keyboard
+import helium314.keyboard.latin.settings.Settings
 
 /**
  * Where a [keyboard] takes touches, which is more than where it draws keys. Reasons: docs/development/layout-decision.md
@@ -23,8 +25,9 @@ class TouchAreas(private val keyboard: Keyboard) {
 
     /** the letter rows end where the row with the space bar starts */
     private val lettersEnd = if (keyboard.mId.element.isAlphabet) keyboard.getKey(' '.code)?.hitBox?.top ?: 0 else 0
-    private val lettersShift = if (keyboard.mOccupiedWidth < LANDSCAPE * keyboard.mOccupiedHeight)
-        (LETTERS_LEFT * keyboard.mMostCommonKeyWidth).toInt() else 0
+    // the orientation of the phone, as a low keyboard in portrait has the proportions of one in landscape
+    private val lettersShift = if (Settings.getValues().mDisplayOrientation == Configuration.ORIENTATION_LANDSCAPE) 0
+        else (LETTERS_LEFT * keyboard.mMostCommonKeyWidth).toInt()
 
     /** the x at which to look for the key touched at [x], [y] */
     fun x(x: Int, y: Int): Int {
@@ -44,7 +47,5 @@ class TouchAreas(private val keyboard: Keyboard) {
     companion object {
         /** share of a key width by which the letters take touches further left, in portrait */
         const val LETTERS_LEFT = 0.1f
-        /** a keyboard this many times wider than high is in landscape */
-        private const val LANDSCAPE = 2.2f
     }
 }

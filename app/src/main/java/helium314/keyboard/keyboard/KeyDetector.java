@@ -46,8 +46,7 @@ public class KeyDetector {
         }
         mCorrectionX = (int)correctionX;
         mCorrectionY = (int)correctionY;
-        if (keyboard != mKeyboard)
-            mTouchAreas = keyboard.mId.getElement().isEmojiLayout() ? null : new TouchAreas(keyboard);
+        mTouchAreas = keyboard.mId.getElement().isEmojiLayout() ? null : new TouchAreas(keyboard);
         mKeyboard = keyboard;
     }
 

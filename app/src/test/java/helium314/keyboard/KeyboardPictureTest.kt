@@ -218,6 +218,27 @@ class KeyboardPictureTest {
         assertEquals('s'.code, detector(landscape).detectHitKey(d.left - near, d.centerY())?.code)
     }
 
+    /** a low keyboard in portrait has the proportions of one in landscape, but thumbs land as in portrait */
+    @Test fun lettersTakeTouchesFurtherLeftAtEveryHeightInPortrait() {
+        val prefs = RuntimeEnvironment.getApplication().prefs()
+        val keys = listOf("_false_false", "_true_false").map { Settings.PREF_KEYBOARD_HEIGHT_SCALE_PREFIX + it }
+        try {
+            for (height in listOf(0.3f, 0.5f, 1.5f)) {
+                prefs.edit(commit = true) { keys.forEach { putFloat(it, height) } }
+                for ((qualifiers, expected) in listOf(PORTRAIT to 'd', LANDSCAPE to 's')) {
+                    val (switcher, _) = start(qualifiers)
+                    val keyboard = switcher.keyboard!!
+                    val near = (keyboard.mMostCommonKeyWidth * TouchAreas.LETTERS_LEFT / 2).toInt()
+                    val d = keyboard.getKey('d'.code)!!.hitBox
+                    assertEquals(expected.code, detector(switcher).detectHitKey(d.left - near, d.centerY())?.code,
+                        "$qualifiers at $height, ${keyboard.mOccupiedWidth} x ${keyboard.mOccupiedHeight}")
+                }
+            }
+        } finally { // the preferences outlive a test
+            prefs.edit(commit = true) { keys.forEach { remove(it) } }
+        }
+    }
+
     /** sizes in dp hold on every phone; reasons in docs/development/layout-decision.md */
     @Test fun rowsAreHighEnoughOnSmallAndLargePhones() {
         fun rowInDp(qualifiers: String): Float {

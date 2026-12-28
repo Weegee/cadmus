@@ -7,13 +7,9 @@
 - The 123 and #+= pages are arranged like on the iPhone, and an apostrophe there takes you back to the letters. Holding a letter gives the same symbols as before.
 - The number pad key left the 123 page. The clipboard and settings that sat on the comma key are now on the emoji key: hold it.
 - Fewer wrong letters: in landscape the keys are higher, like on the iPhone (a height you set yourself stays), touches at the edge of the keyboard hit a key, and in portrait the letters react a little further left, where thumbs land.
-- A command in `tools/replay` plays your recorded typing through Cadmus and through HeliBoard 4.2 on a computer and compares word errors, false corrections and time per key.
 - New: a debug log, on from the start, records speed and faults, never what you type. Switch it off, save, share or delete it under Help and about.
 - The typing record, if you turn it on, now also keeps where you tap period and comma, and your own report shows it.
-- A script in `tools/usage-report` turns your own typing records into numbers, in German or English, without writing out a single word.
-- Fixed: your typing record no longer loses the touches of two words when the next finger lands before the space bar is let go.
-- Fixed: your typing record no longer loses the touches of a tapped word when you swipe the next one.
-- Fixed: your typing record now knows how long the space bar was held, also when the next finger is lifted before it.
+- Fixed: your typing record no longer loses touches when you type fast or swipe the next word, and it knows how long the space bar was held.
 
 ## 0.6.0
 
