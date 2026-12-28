@@ -150,8 +150,8 @@ msgstr "In Klammern: 95-Prozent-Bereich und Anzahl, oder die Quartile. ± ist di
 msgid "Delete presses and errors are lower limits: only finished words are recorded."
 msgstr "Rücktasten und Fehler sind Untergrenzen: Aufgezeichnet werden nur fertige Wörter."
 
-msgid "Period and comma: not measurable, the recorder drops the touch that ends a word."
-msgstr "Punkt und Komma: nicht messbar, die Aufzeichnung verwirft die Berührung, die ein Wort beendet."
+msgid "Period and comma: a tap meant for them that landed on another key cannot be told."
+msgstr "Punkt und Komma: Ein Tipp, der ihnen galt und auf einer anderen Taste landete, ist nicht erkennbar."
 
 msgid "Millimetres assume that the widest portrait keyboard is %s mm wide."
 msgstr "Millimeter nehmen an, dass die breiteste Tastatur im Hochformat %s mm breit ist."
@@ -329,6 +329,24 @@ msgstr "11 Spalten beruhen auf einer Annahme: Ohne %d eigene Berührungen auf ei
 
 msgid "unknown arguments: %s"
 msgstr "unbekannte Argumente: %s"
+
+msgid "Period and comma"
+msgstr "Punkt und Komma"
+
+msgid "Period"
+msgstr "Punkt"
+
+msgid "Comma"
+msgstr "Komma"
+
+msgid "Taps"
+msgstr "Tipps"
+
+msgid "Taps per 100 words"
+msgstr "Tipps je 100 Wörter"
+
+msgid "Right after the space bar"
+msgstr "Direkt nach der Leertaste"
 
 msgid "%s needs a positive number, not: %s"
 msgstr "%s braucht eine positive Zahl, nicht: %s"

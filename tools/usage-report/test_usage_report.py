@@ -173,6 +173,55 @@ class Reading(unittest.TestCase):
             self.assertEqual((4, True), (data.traces[0]["length"], data.traces[0]["umlaut"]))
 
 
+def mark(char, before=None, dx=0, pause=300, **more):
+    touches = [touch(before, 32 if before == " " else None)] if before else []
+    x = {".": 800, ",": 250}[char] + dx  # the middle of the keys that layout_with_marks adds
+    touches.append([ord(char), x, 525, x, 525, pause if before else -1, 90, 50, 40, 0, 500])
+    return {"m": touches, **more}
+
+
+def layout_with_marks():
+    line = layout()
+    line["layout"]["keys"] += [[ord(","), 205, 460, 90, 130], [ord("."), 755, 460, 90, 130]]
+    return line
+
+
+class Marks(unittest.TestCase):
+    def read(self, rows):
+        with tempfile.TemporaryDirectory() as directory:
+            data = report.Data()
+            report.read_typing([folder_with(directory, rows)], data)
+        return data
+
+    def test_marks_are_counted_and_placed_but_are_no_words(self):
+        data = self.read([layout_with_marks(), word("blafa"), mark(".", " "), mark(".", "a"),
+                          word("quux"), mark(",", view="SYMBOLS"), {"m": "blafa"}])
+        self.assertEqual((2, 3, 1), (len(data.words), len(data.marks), data.bad_lines))
+        self.assertEqual([False, True], [w.with_marks for w in data.words])
+        self.assertEqual(["de"] * 3, [m.language for m in data.marks])
+        report.set_language("en")
+        report._min_n = 1
+        try:
+            rows = {name: values for name, *values in
+                    report.mark_rows(data.marks, data.words, lambda lay: 10)}
+        finally:
+            report._min_n = 30
+        self.assertEqual([2, 1], rows["Taps"])
+        self.assertEqual("200.0 (n=1)", rows["Taps per 100 words"][0])
+        self.assertIn("n=2", rows["Right after the space bar"][0])
+        self.assertTrue(rows["x in key widths"][0].startswith("0.00"))
+        self.assertEqual("too little data (n=0, needed 1)", rows["x in key widths"][1])  # the symbol view has other keys
+
+    def test_the_report_shows_period_and_comma(self):
+        with tempfile.TemporaryDirectory() as directory:
+            data = report.Data()
+            report.set_language("de")
+            report.read_typing([folder_with(directory, [layout_with_marks()] + [word("blafa"), mark(".", "a")] * 40)], data)
+            text = report.build_reports(data, 70, 30)[0]
+        report.set_language("en")
+        self.assertIn("### Punkt und Komma", text)
+
+
 class CommandLine(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()

@@ -14,6 +14,7 @@ import helium314.keyboard.latin.common.InputPointers
 import helium314.keyboard.latin.common.StringUtils
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.SettingsValues
+import helium314.keyboard.latin.utils.InputTypeUtils
 import helium314.keyboard.latin.utils.Log
 import org.json.JSONArray
 import org.json.JSONObject
@@ -40,6 +41,7 @@ object TypingRecorder {
     private const val NEWEST_BYTES = 4L * 1024 * 1024 // about 10000 words, read in a moment
     private const val MAX_TOUCHES = 96
     private const val MAX_CANDIDATES = 5
+    private const val RECENT_TOUCHES = 4 // the one before a mark, with fingers overlapping
     private const val UNKNOWN_CODE = 0
 
     /** one finger on the keyboard; [code] is what it typed, [UNKNOWN_CODE] for a character from a long press */
@@ -53,6 +55,7 @@ object TypingRecorder {
     private val writer = Executors.newSingleThreadExecutor()
     private val touches = ArrayDeque<Touch>()
     private var lastKeyed: Touch? = null // the latest one that typed something
+    private val recent = ArrayDeque<Touch>() // unlike touches, kept when a word is finished
     private var resumedWord: String? = null
     private var lastLayout = ""
     internal var maxBytes = MAX_BYTES // smaller in tests
@@ -76,6 +79,7 @@ object TypingRecorder {
     /** another text field: nothing from the one before may end up in the next word */
     fun onNewField() {
         touches.clear()
+        recent.clear()
         resumedWord = null
     }
 
@@ -84,13 +88,16 @@ object TypingRecorder {
             Math.toDegrees(event.getOrientation(index).toDouble()).toInt(), (event.getPressure(index) * 1000).toInt()))
 
     fun onTouchDown(pointer: Int, x: Int, y: Int, time: Long, contact: List<Int>) {
-        if (!isAllowed(Settings.getValues())) return
+        if (!isAllowed(Settings.getValues())) return recent.clear()
         if (touches.size >= MAX_TOUCHES) touches.removeFirst()
-        touches.addLast(Touch(pointer, x, y, time, contact))
+        if (recent.size >= RECENT_TOUCHES) recent.removeFirst()
+        val touch = Touch(pointer, x, y, time, contact)
+        touches.addLast(touch)
+        recent.addLast(touch)
     }
 
     fun onTouchUp(pointer: Int, x: Int, y: Int, time: Long) {
-        val touch = touches.lastOrNull { it.pointer == pointer } ?: return
+        val touch = recent.lastOrNull { it.pointer == pointer } ?: touches.lastOrNull { it.pointer == pointer } ?: return
         touch.endX = x
         touch.endY = y
         touch.held = time - touch.time
@@ -98,9 +105,14 @@ object TypingRecorder {
 
     /** the key a touch turned out to be */
     fun onKey(pointer: Int, code: Int) {
-        val touch = touches.lastOrNull { it.pointer == pointer } ?: return
-        touch.code = code
-        lastKeyed = touch
+        touches.lastOrNull { it.pointer == pointer }?.let {
+            it.code = code
+            lastKeyed = it
+        }
+        val at = recent.indexOfLast { it.pointer == pointer }
+        if (at < 0) return
+        recent[at].code = code
+        if (code == '.'.code || code == ','.code) recordMark(recent.getOrNull(at - 1), recent[at])
     }
 
     /**
@@ -124,6 +136,19 @@ object TypingRecorder {
     fun onWordSkipped(isSwipe: Boolean) {
         takeFinished(isSwipe)
         resumedWord = null
+    }
+
+    /**
+     * Period and comma get a line of their own: after the space bar they belong to no word. [before] shows the way
+     * the finger came. Not in fields for addresses and links, where they are part of one.
+     */
+    private fun recordMark(before: Touch?, mark: Touch) {
+        val settings = Settings.getValues()
+        if (!isAllowed(settings) || InputTypeUtils.isUriOrEmailType(settings.mInputAttributes.mInputType)) return
+        val switcher = KeyboardSwitcher.getInstance()
+        val keyboard = switcher.keyboard ?: return
+        val context = switcher.mainKeyboardView?.context ?: return
+        write(context, JSONObject().put("m", toJson(listOfNotNull(before, mark))), keyboard)
     }
 
     /** the cursor went back into a finished word, so what follows is a correction of it */
@@ -155,10 +180,7 @@ object TypingRecorder {
         if (previousWord != null && isPlainWord(previousWord.toString())) line.put("b", previousWord.toString())
         val best = candidates.filter { isPlainWord(it.first) }.distinctBy { it.first }.take(MAX_CANDIDATES)
         if (best.isNotEmpty()) line.put("a", JSONArray(best.map { JSONArray(listOf(it.first, it.second)) }))
-        // digits come from the symbol view, whose keys sit elsewhere
-        val isLetters = keyboard.mId.element.isAlphabet
-        if (!isLetters) line.put("view", keyboard.mId.element.name)
-        write(context, line.toString(), if (isLetters) layout(keyboard) else null)
+        write(context, line, keyboard)
     }
 
     /** the word made of a swipe was wrong: the user deleted it at once */
@@ -230,6 +252,13 @@ object TypingRecorder {
         .toString()
 
     fun today(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+
+    private fun write(context: Context, line: JSONObject, keyboard: Keyboard) {
+        // digits come from the symbol view, whose keys sit elsewhere
+        val isLetters = keyboard.mId.element.isAlphabet
+        if (!isLetters) line.put("view", keyboard.mId.element.name)
+        write(context, line.toString(), if (isLetters) layout(keyboard) else null)
+    }
 
     private fun write(context: Context, line: String, layout: String?) {
         writer.execute {

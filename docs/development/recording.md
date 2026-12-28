@@ -9,12 +9,15 @@
 | tapped | `p`: per touch code, x, y, x and y where the finger left, ms since the touch before (-1 for the first), ms held, long and short side of the finger in pixels, its angle in degrees, pressure times 1000. With deleted letters and the space bar at the end; code 0 is a character from a long press. Missing if the touches do not explain the word |
 | swiped | `s`: x, y and ms since the start |
 | corrected later | `o`: the word before the correction |
+| Tap on period or comma | `m`: the touch before it, if there is one in the same field, then the touch itself, both as in `p`. The pause of the second is the time between the two. Written when the key is typed, so before the word it ends; also after the space bar. `view` as for words |
 | Swipe deleted at once | `n` the wrong word, `s` |
 | Correction taken back | `r` typed, `c` the correction |
 
 `view` names the view if it was not the letters. All positions are pixels of the keyboard.
 
 Never recorded: password, number, phone and date fields, incognito mode, fields that forbid learning, words with anything but letters, digits, apostrophe and hyphen. Changing field drops touches that are not part of a finished word.
+
+`p` is as before: it holds neither the period nor the comma that ended the word. A period or comma from a long press has no line, and neither has one in a field for addresses or links. An address typed in another text field leaves, per period or comma, that tap and the one key before it, never the text.
 
 ## Why these fields
 

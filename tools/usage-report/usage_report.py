@@ -25,6 +25,7 @@ BORROW = {"ü": "p", "ö": "l", "ä": "l"}  # a new key in column 11 is reached 
 BASE_LETTER = {"ä": "a", "ö": "o", "ü": "u", "ß": "s"}
 HEIGHTS = (0.9, 1.0, 1.1, 1.2)
 SHIFTS = (0.0, 0.1, 0.2)     # hit areas moved down, in row heights
+MARKS = ".,"                 # recorded in lines of their own
 LONG_SIDE_PER_SHORT = 2992 / 1344  # Pixel 8 Pro, for data recorded only in landscape
 NEEDED_FOR_LAYOUTS = 4000    # touches to tell miss rates one point apart (about 5 percent, 95 percent)
 
@@ -177,6 +178,7 @@ class Word:
         self.view = "view" in line
         self.reverted = False
         self.corrected = False
+        self.with_marks = False  # recorded by a version that keeps period and comma
 
     @property
     def intended(self):
@@ -187,9 +189,24 @@ class Word:
         return self.layout.orientation if self.layout else "?"
 
 
+class Mark:
+    """the touch of a period or comma, with the touch before it if there was one"""
+
+    def __init__(self, touches, layout, language, view):
+        self.layout, self.language, self.view = layout, language, view
+        self.touch = touches[-1]
+        self.before = touches[0] if len(touches) > 1 else None
+        self.char = chr(int(self.touch[0]))
+
+    @property
+    def orientation(self):
+        return self.layout.orientation if self.layout else "?"
+
+
 class Data:
     def __init__(self):
         self.words = []
+        self.marks = []
         self.rejected = []      # (language, orientation)
         self.days = set()
         self.bad_lines = 0
@@ -202,6 +219,7 @@ def read_typing(paths, data):
     for path in paths:
         here = Counter()
         layout, language = None, "?"
+        unplaced = []           # marks before the first word of the file, which tells their language
         with open(path, encoding="utf-8", errors="replace") as file:
             for text in file:
                 text = text.strip()
@@ -216,7 +234,13 @@ def read_typing(paths, data):
                     here[text] += 1
                     if here[text] <= seen[text]:
                         continue
-                    if "r" in line:
+                    if "m" in line:
+                        check_mark(line)
+                        mark = Mark(line["m"], layout, language, "view" in line)
+                        data.marks.append(mark)
+                        if language == "?":
+                            unplaced.append(mark)
+                    elif "r" in line:
                         take_back(data, line)
                     elif "n" in line:
                         data.rejected.append((language, layout.orientation if layout else "?"))
@@ -230,7 +254,11 @@ def read_typing(paths, data):
                             if correct_earlier(data, line["o"], word.final):
                                 continue  # the same word again, not a new one
                             word.corrected = True
+                        word.with_marks = bool(data.marks)
                         data.words.append(word)
+                        for mark in unplaced:
+                            mark.language = language
+                        unplaced = []
                 except (ValueError, TypeError, KeyError, AttributeError):
                     data.bad_lines += 1  # the line itself is never shown: it holds words
         seen |= here
@@ -248,6 +276,13 @@ def check(line):
     if "s" in line and not (len(line["s"]) == 3 and all(map(numbers, line["s"]))):
         raise ValueError
     if not (numbers(line.get("x", [])) and numbers(line.get("y", []))):
+        raise ValueError
+
+
+def check_mark(line):
+    touches = line["m"]
+    if not (isinstance(touches, list) and 1 <= len(touches) <= 2 and all(numbers(t) and len(t) >= 3 for t in touches)
+            and chr(int(touches[-1][0])) in MARKS):
         raise ValueError
 
 
@@ -608,6 +643,37 @@ def area_rows(samples):
     return rows
 
 
+def mark_rows(marks, words, scale):
+    """one column per mark: how often, where the taps land and the way to them"""
+    columns = []
+    for char in MARKS:
+        part = [m for m in marks if m.char == char]
+        placed, travel, held = [], [], []
+        for mark in part:
+            layout, touch = mark.layout, mark.touch
+            if layout and not mark.view:
+                factor = scale(layout)
+                if char in layout.keys:
+                    placed.append(Sample(layout, char, char, touch[1], touch[2], factor))
+                pause = touch[5] if len(touch) > 5 else -1
+                if mark.before and 0 <= pause < 9999:
+                    travel.append(math.hypot(touch[1] - mark.before[1], touch[2] - mark.before[2]) / factor)
+            if len(touch) > 6 and 0 <= touch[6] < 9999:
+                held.append(touch[6])
+        near = [s for s in placed if s.near]
+        since = sum(w.with_marks for w in words)
+        columns.append((
+            len(part),
+            f"{num(100 * len(part) / since)} (n={since})" if since >= _min_n else thin(since),
+            share(sum(bool(m.before) and m.before[0] == 32 for m in part), len(part)),
+            mean_sd([s.width for s in near]), mean_sd([s.down for s in near]),
+            mean_sd([s.x_mm for s in near], 1), mean_sd([s.y_mm for s in near], 1),
+            quartiles(travel, 1), quartiles(held)))
+    names = (_("Taps"), _("Taps per 100 words"), _("Right after the space bar"), _("x in key widths"),
+             _("y in key widths"), "x mm", "y mm", _("Way from the touch before in mm"), _("Held in ms"))
+    return [(name, *values) for name, *values in zip(names, *columns)]
+
+
 def key_label(char, letters):
     if char == " ":
         return _("space")
@@ -691,7 +757,7 @@ def build_reports(data, screen_mm, min_n):
         _("In brackets: 95 percent interval and count, or the quartiles. ± is the standard deviation."),
         _("Delete presses and errors are lower limits: only finished words are recorded."),
         _("Deleted touches are not placed on a key, their aim is unknown: misses are understated."),
-        _("Period and comma: not measurable, the recorder drops the touch that ends a word."),
+        _("Period and comma: a tap meant for them that landed on another key cannot be told."),
         _("Millimetres assume that the widest portrait keyboard is %s mm wide.") % num(screen_mm),
     )) + "\n"
     for (language, orientation), words in sorted(groups.items(), key=lambda item: -len(item[1])):
@@ -707,6 +773,10 @@ def build_reports(data, screen_mm, min_n):
             main += f"## {title}\n\n" + _("Too few words for a statement: %d, needed at least %d.") % (len(words), min_n) + "\n\n"
             continue
         main += f"## {title}\n\n" + table([_("Measure"), _("Value")], overview(data, words, language, orientation))
+        marks = [m for m in data.marks if (m.language, m.orientation) == (language, orientation)]
+        if marks:
+            main += "\n### " + _("Period and comma") + "\n\n" + table(
+                [_("Measure"), _("Period"), _("Comma")], mark_rows(marks, words, scale))
         main += "\n### " + _("Umlauts") + "\n\n" + table([_("Measure"), _("Value")], umlaut_report(words, samples))
         if not samples:
             main += "\n" + _("No touches that can be placed on a layout.") + "\n\n"

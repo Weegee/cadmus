@@ -115,11 +115,50 @@ class TypingRecorderTest {
         tap('f'.code, 0, 'r'.code, ','.code); commit("für") // the umlaut comes from a long press
         tap("name@"); tap("gut "); commit("gut") // nothing from before the word
         tap("geheim"); TypingRecorder.onNewField(); tap("ja "); commit("ja")
-        val lines = lines().drop(1)
+        val lines = lines().filter { it.has("t") } // without the line of the comma
         assertTrue(!lines[0].has("p"))
         assertEquals(3, lines[1].getJSONArray("p").length())
         assertEquals(4, lines[2].getJSONArray("p").length())
         assertEquals(3, lines[3].getJSONArray("p").length())
+    }
+
+    @Test fun recordsPeriodAndCommaAlsoAfterTheSpaceBar() {
+        record(true)
+        tap("ja,"); commit("ja") // the comma ends the word
+        tap(". ") // after the space bar, ending no word
+        val lines = lines().drop(1)
+        assertEquals(3, lines.size)
+        assertEquals("[[97,10,101,11,103,-1,60,7,5,30,1000],[44,20,102,21,104,100,60,7,5,30,1000]]",
+            lines[0].getJSONArray("m").toString()) // the mark is handled before the word it ends
+        assertEquals("ja", lines[1].getString("t"))
+        assertEquals(2, lines[1].getJSONArray("p").length()) // the word stays as before: without its mark
+        val after = lines[2].getJSONArray("m")
+        assertEquals('.'.code, after.getJSONArray(after.length() - 1).getInt(0))
+        assertEquals(1, TypingRecorder.countWords(ime))
+    }
+
+    @Test fun recordsTheWayFromTheSpaceBarToAMark() {
+        record(true)
+        tap("ja "); commit("ja"); tap(",")
+        val mark = lines().last().getJSONArray("m")
+        assertEquals(listOf(' '.code, ','.code), List(mark.length()) { mark.getJSONArray(it).getInt(0) })
+    }
+
+    @Test fun recordsNoMarkWhenPrivateAndNothingFromTheFieldBefore() {
+        record(true, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        tap("a.,")
+        record(true, InputType.TYPE_CLASS_NUMBER)
+        tap("1.5")
+        record(true, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
+        tap("c.")
+        record(true, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
+        tap("d.")
+        record(false)
+        tap("b.")
+        assertEquals(0, lines().size)
+        record(true)
+        tap("geheim"); TypingRecorder.onNewField(); tap(".")
+        assertEquals(1, lines().last().getJSONArray("m").length())
     }
 
     @Test fun recordsSwipesAndRejectedOnes() {
@@ -168,6 +207,19 @@ class TypingRecorderTest {
         val lines = lines().drop(1)
         assertEquals(codesOf("ja "), codes(lines[1]))
         assertEquals(codesOf("du "), codes(lines[3]))
+    }
+
+    @Test fun recordsAMarkThatLandsBeforeTheSpaceBarIsLeft() {
+        record(true)
+        tap("ja"); down(1); down(2)
+        lift(1); TypingRecorder.onKey(1, ' '.code); commit("ja")
+        lift(2); TypingRecorder.onKey(2, '.'.code)
+        down(1); commit("da", type = LastComposedWord.COMMIT_TYPE_MANUAL_PICK) // takes the finger still down
+        lift(1); TypingRecorder.onKey(1, ','.code)
+        val lines = lines().drop(1)
+        assertEquals(codesOf("ja "), codes(lines[0]))
+        assertEquals(codesOf(" ."), lines[1].getJSONArray("m").let { m -> listOf(m.getJSONArray(0).getInt(0), m.getJSONArray(1).getInt(0)) })
+        assertEquals(','.code, lines[3].getJSONArray("m").getJSONArray(1).getInt(0))
     }
 
     @Test fun aPickedSuggestionTakesEveryTouch() {
