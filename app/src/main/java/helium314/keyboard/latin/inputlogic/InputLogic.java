@@ -2428,7 +2428,7 @@ public final class InputLogic {
         // what user typed. Note: currently this is done much later in
         // LastComposedWord#didCommitTypedWord by string equality of the remembered
         // strings.
-        if (isSnippet || mWordComposer.hasTappedStart()) TypingRecorder.INSTANCE.onNewField();
+        if (isSnippet || mWordComposer.hasTappedStart()) TypingRecorder.INSTANCE.onWordSkipped(mWordComposer.isBatchMode());
         else TypingRecorder.INSTANCE.onWordCommitted(mLatinIME, settingsValues, mWordComposer.getTypedWord(), chosenWord, commitType,
                 mWordComposer.getInputPointers(), mWordComposer.isBatchMode(), mWordComposer.isResumed(),
                 String.valueOf(getDictionaryFacilitatorLocale()), ngramContext.getNthPrevWord(1),

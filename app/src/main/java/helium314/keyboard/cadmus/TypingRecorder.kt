@@ -8,6 +8,7 @@ import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.BuildConfig
+import helium314.keyboard.latin.LastComposedWord
 import helium314.keyboard.latin.suggestions.SuggestedWords
 import helium314.keyboard.latin.common.InputPointers
 import helium314.keyboard.latin.common.StringUtils
@@ -51,6 +52,7 @@ object TypingRecorder {
 
     private val writer = Executors.newSingleThreadExecutor()
     private val touches = ArrayDeque<Touch>()
+    private var lastKeyed: Touch? = null // the latest one that typed something
     private var resumedWord: String? = null
     private var lastLayout = ""
     internal var maxBytes = MAX_BYTES // smaller in tests
@@ -96,7 +98,32 @@ object TypingRecorder {
 
     /** the key a touch turned out to be */
     fun onKey(pointer: Int, code: Int) {
-        touches.lastOrNull { it.pointer == pointer }?.code = code
+        val touch = touches.lastOrNull { it.pointer == pointer } ?: return
+        touch.code = code
+        lastKeyed = touch
+    }
+
+    /**
+     * Takes away the touches of what is finished now. A finger may land before the one on the space bar has left,
+     * so what came after the key that ended it stays for the next word. Without such a key, all go.
+     */
+    private fun takeFinished(isSwipe: Boolean = false, isPicked: Boolean = false, isDeleted: Boolean = false): List<Touch> {
+        val at = if (isPicked) -1 else touches.indexOfFirst { it === lastKeyed } // a suggestion was tapped, no key
+        val code = lastKeyed?.code ?: UNKNOWN_CODE
+        val count = when {
+            at < 0 -> touches.size
+            // the first letter of the next word is what ends a swiped one
+            isPartOfWord(code) -> if (isSwipe) at else touches.size
+            code > 0 || isDeleted && code == KeyCode.DELETE -> at + 1
+            else -> touches.size
+        }
+        return List(count) { touches.removeFirst() }
+    }
+
+    /** a finished word that is not recorded, for example a snippet */
+    fun onWordSkipped(isSwipe: Boolean) {
+        takeFinished(isSwipe)
+        resumedWord = null
     }
 
     /** the cursor went back into a finished word, so what follows is a correction of it */
@@ -115,11 +142,8 @@ object TypingRecorder {
         previousWord: CharSequence?, candidates: List<Pair<String, Int>>
     ) {
         val original = if (isResumed) resumedWord else null
-        val typedWith = if (isSwipe || isResumed) null else touchesOf(typed)
-        // the first letter of the next word is what ends a swiped one
-        val next = touches.lastOrNull()?.takeIf { isSwipe && isPartOfWord(it.code) }
-        touches.clear()
-        next?.let { touches.addLast(it) }
+        val finished = takeFinished(isSwipe, isPicked = commitType == LastComposedWord.COMMIT_TYPE_MANUAL_PICK)
+        val typedWith = if (isSwipe || isResumed) null else touchesOf(finished, typed)
         resumedWord = null
         if (!isAllowed(settings) || !isPlainWord(typed) || !isPlainWord(chosen)) return
         if (isResumed && (original == null || original == chosen || !isPlainWord(original))) return // only looked at
@@ -139,7 +163,7 @@ object TypingRecorder {
 
     /** the word made of a swipe was wrong: the user deleted it at once */
     fun onSwipeRejected(context: Context, settings: SettingsValues, word: String, pointers: InputPointers) {
-        touches.clear()
+        takeFinished(isDeleted = true)
         if (!isAllowed(settings) || !isPlainWord(word)) return
         val keyboard = KeyboardSwitcher.getInstance().keyboard ?: return
         write(context, JSONObject().put("n", word).put("s", path(pointers)).toString(), layout(keyboard))
@@ -147,7 +171,7 @@ object TypingRecorder {
 
     /** the user took an automatic correction back */
     fun onReverted(context: Context, settings: SettingsValues, typed: String, committed: String) {
-        touches.clear()
+        takeFinished(isDeleted = true)
         if (!isAllowed(settings) || !isPlainWord(typed) || !isPlainWord(committed)) return
         write(context, JSONObject().put("r", typed).put("c", committed).toString(), null)
     }
@@ -158,14 +182,14 @@ object TypingRecorder {
      * Each one: code, x, y, x and y where the finger left, ms since the touch before, ms held,
      * long and short side of the finger, its angle and pressure
      */
-    private fun touchesOf(typed: String): JSONArray? {
-        val last = touches.lastOrNull()?.code ?: return null
+    private fun touchesOf(finished: List<Touch>, typed: String): JSONArray? {
+        val last = finished.lastOrNull()?.code ?: return null
         val isEnded = last > 0 && !isPartOfWord(last) // by the separator this very touch typed
-        val end = if (isEnded) touches.size - 1 else touches.size
+        val end = if (isEnded) finished.size - 1 else finished.size
         var start = end
-        while (start > 0 && (touches[start - 1].code <= 0 || isPartOfWord(touches[start - 1].code))) start--
-        if (!explains(touches.subList(start, end), typed)) return null
-        return toJson(touches.subList(start, if (last == ' '.code) end + 1 else end))
+        while (start > 0 && (finished[start - 1].code <= 0 || isPartOfWord(finished[start - 1].code))) start--
+        if (!explains(finished.subList(start, end), typed)) return null
+        return toJson(finished.subList(start, if (last == ' '.code) end + 1 else end))
     }
 
     private fun isPartOfWord(code: Int) = Character.isLetterOrDigit(code) || code == '\''.code || code == '-'.code

@@ -3,6 +3,7 @@
 ## Unreleased
 
 - A script in `tools/usage-report` turns your own typing records into numbers, in German or English, without writing out a single word.
+- Fixed: your typing record no longer loses the touches of two words when the next finger lands before the space bar is let go.
 
 ## 0.6.0
 

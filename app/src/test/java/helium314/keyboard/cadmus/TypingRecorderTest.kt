@@ -10,6 +10,7 @@ import helium314.keyboard.ShadowProximityInfo
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.InputAttributes
+import helium314.keyboard.latin.LastComposedWord
 import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.checkVersionUpgrade
 import helium314.keyboard.latin.common.InputPointers
@@ -59,12 +60,25 @@ class TypingRecorderTest {
 
     private fun tap(text: String) = tap(*text.map { it.code }.toIntArray())
 
-    private fun commit(typed: String, chosen: String = typed, swipe: Boolean = false, resumed: Boolean = false) {
+    /** the finger [pointer] lands and stays */
+    private fun down(pointer: Int) {
+        clock += 100
+        TypingRecorder.onTouchDown(pointer, 10 * pointer, 100, clock, listOf(7, 5, 30, 1000))
+    }
+
+    private fun lift(pointer: Int) = TypingRecorder.onTouchUp(pointer, 10 * pointer, 100, clock + 60)
+
+    private fun commit(typed: String, chosen: String = typed, swipe: Boolean = false, resumed: Boolean = false,
+        type: Int = LastComposedWord.COMMIT_TYPE_DECIDED_WORD) {
         val pointers = InputPointers(48)
         if (swipe) repeat(3) { pointers.addPointer(10 * it, 100 + it, 0, 500 + 20 * it) }
-        TypingRecorder.onWordCommitted(ime, Settings.getValues(), typed, chosen, 1, pointers, swipe, resumed, "de-DE",
+        TypingRecorder.onWordCommitted(ime, Settings.getValues(), typed, chosen, type, pointers, swipe, resumed, "de-DE",
             "mein", listOf(chosen to 90, "halle" to 40, "halle" to 40, "a@b" to 3))
     }
+
+    private fun codes(line: JSONObject) = line.getJSONArray("p").let { p -> (0 until p.length()).map { p.getJSONArray(it).getInt(0) } }
+
+    private fun codesOf(text: String) = text.map { it.code }
 
     private fun lines(): List<JSONObject> {
         val out = ByteArrayOutputStream()
@@ -119,6 +133,50 @@ class TypingRecorderTest {
         assertEquals(3, lines[1].getJSONArray("p").length()) // its first letter ended the swipe
         assertEquals("halt", lines[2].getString("n"))
         assertEquals("[[3],[4],[0]]", lines[2].getJSONArray("s").toString())
+    }
+
+    @Test fun keepsTheFingerThatLandsBeforeTheSpaceBarIsLeft() {
+        record(true)
+        tap("ja"); down(1); down(2) // space bar, then the d of the next word
+        lift(1); TypingRecorder.onKey(1, ' '.code); commit("ja")
+        lift(2); TypingRecorder.onKey(2, 'd'.code); tap("u "); commit("du")
+        val lines = lines().drop(1)
+        assertEquals(codesOf("ja "), codes(lines[0]))
+        assertEquals(codesOf("du "), codes(lines[1]))
+    }
+
+    @Test fun keepsTheFingerThatEndsTheSpaceBarByLeavingFirst() {
+        record(true)
+        tap("ja"); down(1); down(2); lift(2)
+        TypingRecorder.onKey(1, ' '.code); commit("ja") // the keyboard lets go of the space bar first
+        TypingRecorder.onKey(2, 'd'.code); lift(1)
+        tap("u "); commit("du")
+        val lines = lines().drop(1)
+        assertEquals(codesOf("ja "), codes(lines[0]))
+        assertEquals(codesOf("du "), codes(lines[1]))
+    }
+
+    @Test fun keepsTheNextFingerAfterASwipeAndATakenBackWord() {
+        record(true)
+        tap(0); down(1); down(2) // swipe, then the letter that ends it and one more
+        lift(1); TypingRecorder.onKey(1, 'j'.code); commit("hallo", swipe = true)
+        lift(2); TypingRecorder.onKey(2, 'a'.code); tap(" "); commit("ja")
+        down(1); down(2) // delete takes the correction back, the next finger is already there
+        lift(1); TypingRecorder.onKey(1, KeyCode.DELETE)
+        TypingRecorder.onReverted(ime, Settings.getValues(), "ja", "da")
+        lift(2); TypingRecorder.onKey(2, 'd'.code); tap("u "); commit("du")
+        val lines = lines().drop(1)
+        assertEquals(codesOf("ja "), codes(lines[1]))
+        assertEquals(codesOf("du "), codes(lines[3]))
+    }
+
+    @Test fun aPickedSuggestionTakesEveryTouch() {
+        record(true)
+        tap(" "); tap(0); commit("ü", type = LastComposedWord.COMMIT_TYPE_MANUAL_PICK)
+        tap("ja "); commit("ja")
+        val lines = lines().drop(1)
+        assertEquals(listOf(0), codes(lines[0]))
+        assertEquals(codesOf("ja "), codes(lines[1]))
     }
 
     @Test fun recordsWhatAFinishedWordWasChangedTo() {
