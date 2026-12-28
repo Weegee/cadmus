@@ -279,15 +279,23 @@ class InputLogicTest {
     }
 
     @Test fun autospaceWithoutSuggestions() {
-        latinIME.prefs().edit { putBoolean(Settings.PREF_AUTOSPACE_AFTER_PUNCTUATION, true) }
-        setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)
-        chainInput("hello.a")
-        assertEquals("hello. a", textBeforeCursor)
-        reset()
-        latinIME.prefs().edit { putBoolean(Settings.PREF_AUTOSPACE_AFTER_PUNCTUATION, true) }
-        setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)
-        chainInput("3.5")
-        assertEquals("3.5", textBeforeCursor)
+        val prose = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+        for ((inputType, typed, expected) in listOf(
+            Triple(prose, "hello.a", "hello. a"),
+            Triple(prose, "3.5", "3.5"),
+            // user names, filters and code fields do not ask for capitals
+            Triple(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, "john.doe", "john.doe"),
+            Triple(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_FILTER or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, "john.doe", "john.doe"),
+        )) {
+            reset()
+            latinIME.prefs().edit {
+                putBoolean(Settings.PREF_AUTOSPACE_AFTER_PUNCTUATION, true)
+                putBoolean(Settings.PREF_ALWAYS_SHOW_SUGGESTIONS, false) // else these fields compose words like any other
+            }
+            setInputType(inputType)
+            chainInput(typed)
+            assertEquals(expected, textBeforeCursor, "input type $inputType")
+        }
     }
 
     @Test fun autospaceButWithTextAfter() {

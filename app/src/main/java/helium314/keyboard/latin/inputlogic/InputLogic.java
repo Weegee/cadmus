@@ -1212,6 +1212,8 @@ public final class InputLogic {
                 // A double quote behaves like it's usually followed by space if we're inside
                 // a double quote.
                 if ((wasComposingWord || (!settingsValues.needsToLookupSuggestions()
+                        // only where sentences are written: not in user names, search boxes or code
+                        && (settingsValues.mInputAttributes.mInputType & android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES) != 0
                         && settingsValues.isWordCodePoint(mConnection.getCodePointBeforeCursor())))
                         && settingsValues.mAutospaceAfterPunctuation
                         && (settingsValues.isUsuallyFollowedBySpace(codePoint) || isInsideDoubleQuoteOrAfterDigit)) {
