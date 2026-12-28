@@ -34,6 +34,7 @@ object CadmusLog {
     private const val SHARED_LOG_MS = 24 * MEMORY_EVERY_MS
 
     private var mainThread: Thread? = null
+    private var up = false
     private var secret = false
     private var chars = Durations()
     private var suggestions = Durations()
@@ -155,9 +156,14 @@ object CadmusLog {
         if (!secret && log.enabled) views.merge(kind, 1, Int::plus)
     }
 
-    /** The keyboard is about to show; the time runs until the next frame. */
+    /**
+     * The window of the keyboard is about to show; the time runs until the next frame. Does nothing while the
+     * keyboard is up: the framework can not be asked, it calls a view shown before the window is on the screen.
+     */
     @JvmStatic
     fun showing() {
+        if (up) return
+        up = true
         val start = SystemClock.elapsedRealtime()
         Choreographer.getInstance().postFrameCallback {
             log.info("speed", "keyboard.show", "dur_ms" to SystemClock.elapsedRealtime() - start)
@@ -179,6 +185,7 @@ object CadmusLog {
     /** The keyboard went away: writes what was counted since it came up. */
     @JvmStatic
     fun hidden() {
+        up = false
         typedAt = 0
         chars.take()?.let { log.info("speed", "speed.chars", *it) }
         suggestions.take()?.let { log.info("speed", "speed.suggestions", *it) }

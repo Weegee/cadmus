@@ -758,7 +758,6 @@ public class LatinIME extends InputMethodService implements
     }
 
     void onStartInputViewInternal(EditorInfo editorInfo, boolean restarting) {
-        if (!isInputViewShown()) CadmusLog.showing();
         super.onStartInputView(editorInfo, restarting);
 
 
@@ -914,6 +913,13 @@ public class LatinIME extends InputMethodService implements
             setNavigationBarColor();
             workaroundForHuaweiStatusBarIssue();
         }
+    }
+
+    @Override
+    public void showWindow(final boolean showInput) {
+        // before the views are built, so that they are in the time
+        CadmusLog.showing();
+        super.showWindow(showInput);
     }
 
     @Override
