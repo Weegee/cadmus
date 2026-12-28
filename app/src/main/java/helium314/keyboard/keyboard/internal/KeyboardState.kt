@@ -443,6 +443,17 @@ class KeyboardState(private val switchActions: SwitchActions) {
         }
     }
 
+    /** like the iPhone: what was typed is sent, so caps lock is off for the next message (HeliBoard #551) */
+    fun onTextSent(autoCapsFlags: Int, recapitalizeMode: RecapitalizeMode?) {
+        if (shiftMode != ShiftMode.LOCKED) return
+        if (mode == Mode.ALPHABET) {
+            setShifted(ShiftMode.UNSHIFT)
+            onUpdateShiftState(autoCapsFlags, recapitalizeMode)
+        } else {
+            shiftMode = ShiftMode.UNSHIFT
+        }
+    }
+
     fun onEvent(event: Event, autoCapsFlags: Int, recapitalizeMode: RecapitalizeMode?) {
         val code = if (event.isFunctionalKeyEvent) event.keyCode else event.codePoint
         if (DEBUG_EVENT) {

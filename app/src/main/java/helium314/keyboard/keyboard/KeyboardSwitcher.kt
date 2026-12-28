@@ -460,6 +460,10 @@ class KeyboardSwitcher private constructor() {
         state.onUpdateShiftState(autoCapsFlags, recapitalizeMode)
     }
 
+    fun onTextSent(autoCapsFlags: Int, recapitalizeMode: RecapitalizeMode?) {
+        state.onTextSent(autoCapsFlags, recapitalizeMode)
+    }
+
     fun saveKeyboardState() {
         if (keyboard != null || isShowingEmojiPalettes || isShowingClipboardHistory) {
             state.onSaveKeyboardState()

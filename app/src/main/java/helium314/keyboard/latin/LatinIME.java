@@ -6,6 +6,7 @@
 
 package helium314.keyboard.latin;
 
+import android.text.TextUtils;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
@@ -766,6 +767,8 @@ public class LatinIME extends InputMethodService implements
         super.onStartInputView(editorInfo, restarting);
 
 
+        // where the cursor was before the app restarted the input, to notice that it emptied the field
+        final int cursorBefore = mInputLogic.mConnection.getExpectedSelectionStart();
         mDictionaryFacilitator.onStartInput();
         // Switch to the null consumer to handle cases leading to early exit below, for which we
         // also wouldn't be consuming gesture data.
@@ -882,6 +885,9 @@ public class LatinIME extends InputMethodService implements
             // TODO: Come up with a more comprehensive way to reset the keyboard layout when
             // a keyboard layout set doesn't get reloaded in this method.
             mKeyboardSwitcher.resetKeyboardStateToAlphabet();
+            if (cursorBefore > 0 && editorInfo.initialSelStart == 0 && editorInfo.initialSelEnd == 0) {
+                mKeyboardSwitcher.onTextSent(getCurrentAutoCapsState(), getCurrentRecapitalizeState());
+            }
             // In apps like Talk, we come here when the text is sent and the field gets emptied and
             // we need to re-evaluate the shift state, but not the whole layout which would be
             // disruptive.
@@ -981,6 +987,12 @@ public class LatinIME extends InputMethodService implements
         if (isInputViewShown()
                 && mInputLogic.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd,
                 composingSpanStart, composingSpanEnd, settingsValues)) {
+            // the app emptied the field, as messengers do when their send button is pressed
+            if (oldSelStart > 0 && newSelStart == 0 && newSelEnd == 0
+                    && TextUtils.isEmpty(mInputLogic.mConnection.getTextBeforeCursor(1, 0))
+                    && TextUtils.isEmpty(mInputLogic.mConnection.getTextAfterCursor(1, 0))) {
+                mKeyboardSwitcher.onTextSent(getCurrentAutoCapsState(), getCurrentRecapitalizeState());
+            }
             // we don't want to update a manually set shift state if selection changed towards one side
             // because this may end the manual shift, which is unwanted in case of shift + arrow keys for changing selection
             // todo: this is not fully implemented yet, and maybe should be behind a setting

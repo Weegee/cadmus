@@ -8,7 +8,6 @@ import android.view.inputmethod.EditorInfo
 import android.content.ClipboardManager
 import android.content.ClipData
 import helium314.keyboard.latin.common.Constants
-import helium314.keyboard.event.Event
 import kotlin.test.assertFalse
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.settings.Settings
@@ -129,6 +128,16 @@ class InputTest {
         touchKey('f'.code, MotionEvent.ACTION_UP)
         assertEquals("f", ShadowInputMethodService.text)
         assertEquals(KeyboardElement.ALPHABET_SHIFT_LOCKED, keyboardSwitcher.keyboard?.mId?.element)
+    }
+
+    @Test fun capsLockEndsWhenTheAppEmptiesTheField() {
+        touchKey(KeyCode.SHIFT, MotionEvent.ACTION_DOWN)
+        ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
+        touchKey(KeyCode.SHIFT, MotionEvent.ACTION_UP)
+        tap('A'.code, 100)
+        assertEquals(KeyboardElement.ALPHABET_SHIFT_LOCKED, element())
+        keyboardSwitcher.onTextSent(0, null)
+        assertEquals(KeyboardElement.ALPHABET, element())
     }
 
     /** @return the text after moving up from a key by this share of a row */
