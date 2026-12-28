@@ -245,6 +245,15 @@ class TypingRecorderTest {
         assertEquals("[32,10,100,12,103,100,300,7,5,30,1000]", space.toString())
     }
 
+    @Test fun stillSeesTheSpaceBarLeaveAfterSeveralMoreTaps() {
+        record(true)
+        tap("ja"); down(1); down(2); lift(2)
+        TypingRecorder.onKey(1, ' '.code); commit("ja")
+        TypingRecorder.onKey(2, 'd'.code); tap("und"); leave(1, 200)
+        val space = lines()[1].getJSONArray("p").getJSONArray(2)
+        assertEquals("[32,10,100,12,103,100,600,7,5,30,1000]", space.toString())
+    }
+
     @Test fun learnsWhenAMarkIsLeftAfterTheKeyboardLetGoOfIt() {
         record(true)
         tap("ja"); down(1); down(2); lift(2)
