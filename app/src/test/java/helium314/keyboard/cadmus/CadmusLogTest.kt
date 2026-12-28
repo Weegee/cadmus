@@ -3,6 +3,7 @@ package helium314.keyboard.cadmus
 
 import androidx.core.content.edit
 import helium314.keyboard.ShadowInputMethodManager2
+import helium314.keyboard.keyboard.internal.keyboard_parser.loadEmojiDefaultVersionsAndPopupSpecs
 import helium314.keyboard.latin.App
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.Log
@@ -111,6 +112,18 @@ class CadmusLogTest {
         CadmusLog.log.enabled = true
         CadmusLog.hidden()
         assertFalse(text(), "speed.chars" in text())
+    }
+
+    @Test
+    fun readingAnEmojiFileOnTheMainThreadIsTimed() {
+        // another skin tone than before, so that the file is read again
+        app.prefs().edit { putString(Settings.PREF_EMOJI_SKIN_TONE, "\uD83C\uDFFF") }
+        loadEmojiDefaultVersionsAndPopupSpecs(app)
+        app.prefs().edit { remove(Settings.PREF_EMOJI_SKIN_TONE) }
+        loadEmojiDefaultVersionsAndPopupSpecs(app)
+        CadmusLog.hidden()
+        val log = text()
+        assertTrue(log, log.lines().any { "\"event\":\"main.io\"" in it && "\"name\":\"emoji.read\"" in it && "\"count\":2" in it })
     }
 
     @Test

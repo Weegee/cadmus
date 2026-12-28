@@ -10,7 +10,7 @@ Cadmus's side is `cadmus/CadmusLog.kt` (what is measured) and `cadmus/DebugLogSe
 | `service.destroy` | | service ends |
 | `keyboard.show` | `dur_ms` from `showWindow`, with building the views, until the next frame | each time the hidden keyboard comes up |
 | `speed.chars`, `speed.suggestions` | `count`, `p50_ms`, `p95_ms`, `max_ms` | keyboard goes |
-| `main.io` | `name` of the access, the same figures | keyboard goes; database of the clipboard, file of blocked words, loading a layout |
+| `main.io` | `name` of the access, the same figures | keyboard goes; database of the clipboard, file of blocked words, emoji files, loading a layout |
 | `touch.dropped` | `name`, `count` | keyboard goes; the noise filter |
 | `view.changes` | `view`, `count` | keyboard goes |
 | `memory.used` | `pss_kb`, `java_kb`, `native_kb` | keyboard goes, at most hourly |
