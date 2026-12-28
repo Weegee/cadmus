@@ -195,7 +195,8 @@ abstract class AndroidWordLevelSpellCheckerSession(private val mService: Android
     }
 
     private fun getSuggestionInfoForUncheckable(text: String, capitalizeType: Int, checkability: Checkabiliy): SuggestionsInfo {
-        if (checkability == Checkabiliy.FIRST_LETTER_UNCHECKABLE || checkability == Checkabiliy.TOO_MANY_NON_LETTERS)
+        if (checkability == Checkabiliy.FIRST_LETTER_UNCHECKABLE || checkability == Checkabiliy.TOO_MANY_NON_LETTERS
+            || checkability == Checkabiliy.TOO_SHORT || checkability == Checkabiliy.EMAIL_OR_URL)
             return AndroidSpellCheckerService.getNotInDictEmptySuggestions(false)
 
         // Checkabiliy.CONTAINS_PERIOD Typo should not be reported when text is a valid word followed by a single period (end of sentence).

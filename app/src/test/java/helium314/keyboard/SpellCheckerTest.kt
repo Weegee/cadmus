@@ -29,4 +29,14 @@ class SpellCheckerTest {
         val result = checker.onGetSuggestions(TextInfo("$"), 2)
         assertNotEquals(SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_TYPO, result.suggestionsAttributes)
     }
+
+    @Test fun `single letter is not a typo`() {
+        val result = checker.onGetSuggestions(TextInfo("q"), 2)
+        assertNotEquals(SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_TYPO, result.suggestionsAttributes)
+    }
+
+    @Test fun `link is not a typo`() {
+        val result = checker.onGetSuggestions(TextInfo("https://example.com"), 2)
+        assertNotEquals(SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_TYPO, result.suggestionsAttributes)
+    }
 }
