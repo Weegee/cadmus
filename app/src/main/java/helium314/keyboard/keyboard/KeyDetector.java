@@ -85,6 +85,12 @@ public class KeyDetector {
         }
         final int rawX = getTouchX(x);
         final int rawY = getTouchY(y);
+        if (mTouchAreas != null) {
+            final Key learned = mTouchAreas.learnedKey(rawX, rawY);
+            if (learned != null) {
+                return learned;
+            }
+        }
         final int touchY = mTouchAreas == null ? rawY : mTouchAreas.y(rawY);
         final int touchX = mTouchAreas == null ? rawX : mTouchAreas.x(rawX, touchY);
 

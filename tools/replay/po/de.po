@@ -84,6 +84,12 @@ msgstr "Ordner für Zwischenstände; getippte Wörter werden wieder gelöscht"
 msgid "language of the output"
 msgstr "Sprache der Ausgabe"
 
+msgid "let this checkout first learn from the older words where the fingers land"
+msgstr "diesen Stand zuerst aus den älteren Wörtern lernen lassen, wo die Finger landen"
+
+msgid "Cadmus learned"
+msgstr "Cadmus gelernt"
+
 msgid "show this help"
 msgstr "diese Hilfe zeigen"
 

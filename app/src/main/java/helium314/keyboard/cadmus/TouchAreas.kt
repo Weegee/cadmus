@@ -2,6 +2,7 @@
 package helium314.keyboard.cadmus
 
 import android.content.res.Configuration
+import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.latin.settings.Settings
 
@@ -11,6 +12,8 @@ import helium314.keyboard.latin.settings.Settings
  * - The keys at the edge also take touches up to half a key outside, as long as they are on the keyboard. Further out
  *   nothing reacts: in landscape the hands hold the phone there.
  * - In portrait the letter keys take touches a little further left than they are drawn, where thumbs land.
+ *
+ * - If learning is switched on, the areas follow where the user taps, see [TouchLearning].
  *
  * Only the choice of the key changes. Correction and swiping still get the place that was touched.
  */
@@ -28,6 +31,26 @@ class TouchAreas(private val keyboard: Keyboard) {
     // the orientation of the phone, as a low keyboard in portrait has the proportions of one in landscape
     private val lettersShift = if (Settings.getValues().mDisplayOrientation == Configuration.ORIENTATION_LANDSCAPE) 0
         else (LETTERS_LEFT * keyboard.mMostCommonKeyWidth).toInt()
+
+    private val layoutId = if (keyboard.mId.element.isAlphabet) TouchLearning.layoutIdOf(keyboard.sortedKeys) else null
+
+    /** the key meant by a touch at [x], [y] after what was learned, or null to look it up at [x] and [y] as usual */
+    fun learnedKey(x: Int, y: Int): Key? {
+        val profile = TouchLearning.profile(layoutId) ?: return null
+        if (profile.keys.isEmpty()) return null
+        if (x !in 0 until keyboard.mOccupiedWidth || y !in 0 until keyboard.mOccupiedHeight || right <= left) return null
+        val atX = into(x, left, right, reachX)
+        val atY = y(y)
+        val near = keyboard.getNearestKeys(atX, atY).filter { !it.isSpacer }
+        val spots = near.map {
+            val box = it.hitBox
+            val prior = if (box.top < lettersEnd) -lettersShift.toFloat() / keyboard.mMostCommonKeyWidth else 0f
+            TouchModel.Spot(Character.toLowerCase(it.code), box.left, box.top, box.right, box.bottom,
+                it.x + it.width / 2f, it.y + it.height / 2f, it.width, it.height, prior)
+        }
+        return near.getOrNull(TouchModel.choose(atX, atY, spots, keyboard.mMostCommonKeyWidth,
+            keyboard.mMostCommonKeyHeight, profile))
+    }
 
     /** the x at which to look for the key touched at [x], [y] */
     fun x(x: Int, y: Int): Int {

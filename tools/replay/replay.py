@@ -330,9 +330,10 @@ def drop_block(text, name):
     return text
 
 
-def replay(tree, run, cases, library, home):
+def replay(tree, run, cases, library, home, learn=False):
     """results and times of one replay of a tree; the folder with the words is removed again"""
-    env = dict(os.environ, JAVA_HOME=home, CADMUS_REPLAY=str(run), CADMUS_REPLAY_LIB=str(library))
+    env = dict(os.environ, JAVA_HOME=home, CADMUS_REPLAY=str(run), CADMUS_REPLAY_LIB=str(library),
+               CADMUS_REPLAY_LEARN="1" if learn else "0")
     env.setdefault("ANDROID_HOME", str(Path.home() / "Android" / "Sdk"))
     command = ["./gradlew", "--no-daemon", "--max-workers=3", "-Pandroid.builder.sdkDownload=false",
                ":app:testDebugUnitTest", "--tests", "helium314.keyboard.cadmus.ReplayTest", "--rerun"]
@@ -370,6 +371,8 @@ def parse(argv):
                         help=_("folder with the exports cadmus-typing-*.jsonl"))
     parser.add_argument("--against", default=HELIBOARD_42, metavar="COMMIT",
                         help=_("version to compare with; default HeliBoard 4.2"))
+    parser.add_argument("--learn", action="store_true",
+                        help=_("let this checkout first learn from the older words where the fingers land"))
     parser.add_argument("-o", "--output", type=Path, metavar="FILE", help=_("also save the result as Markdown"))
     parser.add_argument("--repeat", type=int, default=3, metavar="N", help=_("replays per version, for the times; judged from 3 (default 3)"))
     parser.add_argument("--work", type=Path, metavar="FOLDER", default=Path.home() / ".cache/cadmus-replay",
@@ -420,12 +423,13 @@ def main(argv=None):
             for index, (side, folder, run) in enumerate(sides):
                 print(_("Replaying through {name}, run {turn} of {count} ...").format(
                     name=side, turn=turn + 1, count=args.repeat), file=sys.stderr)
-                results[index], times = replay(folder, run, cases, libraries[index], home)
+                results[index], times = replay(folder, run, cases, libraries[index], home,
+                                               args.learn and index == 0)
                 rounds[index].append(times)
         numbers = [measure(cases, results[index], rounds[index]) for index in range(2)]
         older = Counter(c["language"] for c in cases if c["split"] == "train")
         colour = sys.stdout.isatty() and "NO_COLOR" not in os.environ and os.environ.get("TERM") != "dumb"
-        names = ("Cadmus", name)
+        names = (_("Cadmus learned") if args.learn else "Cadmus", name)
         print("\n".join(report(*numbers, older, skipped, names, colour)))
         if args.output:
             head = _("# Replay: {date}, Cadmus {new} against {old}").format(

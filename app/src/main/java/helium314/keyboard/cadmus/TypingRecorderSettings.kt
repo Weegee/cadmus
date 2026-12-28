@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.cadmus
 
+import helium314.keyboard.keyboard.KeyboardLayoutSet
+import androidx.compose.ui.res.stringResource
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -30,10 +32,31 @@ import kotlinx.coroutines.launch
 
 const val EXPORT_TYPING = "cadmus_export_typing"
 const val DELETE_TYPING = "cadmus_delete_typing"
+const val RESET_LEARNED = "cadmus_reset_learned"
 
 fun createTypingRecorderSettings(context: Context) = listOf(
     Setting(context, TypingRecorder.PREF_RECORD_TYPING, R.string.cadmus_record_typing, R.string.cadmus_record_typing_summary) {
         SwitchPreference(it, TypingRecorder.DEFAULT_RECORD_TYPING)
+    },
+    Setting(context, TouchLearning.PREF, R.string.cadmus_learn_touches, R.string.cadmus_learn_touches_summary) {
+        SwitchPreference(it, TouchLearning.DEFAULT) { KeyboardLayoutSet.onKeyboardThemeChanged() }
+    },
+    Setting(context, RESET_LEARNED, R.string.cadmus_reset_learned) { setting ->
+        val ctx = LocalContext.current
+        var ask by remember { mutableStateOf(false) }
+        Preference(name = setting.title, onClick = { ask = true })
+        if (ask) ConfirmationDialog(
+            onDismissRequest = { ask = false },
+            onConfirmed = {
+                TouchLearning.ensure(ctx)
+                TouchLearning.reset()
+                KeyboardLayoutSet.onKeyboardThemeChanged()
+                Toast.makeText(ctx, R.string.cadmus_learned_reset, Toast.LENGTH_SHORT).show()
+            },
+            title = { Text(setting.title) },
+            content = { Text(stringResource(R.string.cadmus_reset_learned_question)) },
+            confirmButtonText = stringResource(R.string.cadmus_reset)
+        )
     },
     createHitMapSetting(context),
     Setting(context, EXPORT_TYPING, R.string.cadmus_export_typing) { setting ->

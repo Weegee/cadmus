@@ -132,6 +132,8 @@ private fun writingSections(prefs: SharedPreferences): List<SettingsSection> {
             HIT_MAP,
             EXPORT_TYPING,
             DELETE_TYPING,
+            TouchLearning.PREF,
+            RESET_LEARNED,
         )),
     )
 }

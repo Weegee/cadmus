@@ -30,6 +30,7 @@ import android.view.inputmethod.InputMethodSubtype;
 import helium314.keyboard.accessibility.AccessibilityUtils;
 import helium314.keyboard.cadmus.SelectionMode;
 import helium314.keyboard.cadmus.CadmusLog;
+import helium314.keyboard.cadmus.TouchLearning;
 import helium314.keyboard.cadmus.TypingRecorder;
 import helium314.keyboard.compat.IsLockedCompatKt;
 import helium314.keyboard.compat.ConfigurationCompatKt;
@@ -488,6 +489,7 @@ public class LatinIME extends InputMethodService implements
         AccessibilityUtils.init(this);
         mDisplayContext = KtxKt.getDisplayContext(this);
         KeyboardSwitcher.init(this);
+        TouchLearning.INSTANCE.init(this);
         super.onCreate();
 
         loadSettings();

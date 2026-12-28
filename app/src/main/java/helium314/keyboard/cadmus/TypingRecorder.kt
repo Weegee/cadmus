@@ -73,8 +73,13 @@ object TypingRecorder {
         return File(folder, "typing.jsonl")
     }
 
-    private fun isAllowed(settings: SettingsValues?) = settings != null && settings.mRecordTyping
-        && !settings.mIncognitoModeEnabled && !settings.mInputAttributes.mIsPasswordField
+    private fun isAllowed(settings: SettingsValues?) = settings != null && settings.mRecordTyping && isPrivacyOk(settings)
+
+    /** touches are kept in memory for the recording and for [TouchLearning], which stores numbers per key only */
+    private fun isCollecting(settings: SettingsValues?) = settings != null
+        && (settings.mRecordTyping || settings.mLearnTouches) && isPrivacyOk(settings)
+
+    private fun isPrivacyOk(settings: SettingsValues) = !settings.mIncognitoModeEnabled && !settings.mInputAttributes.mIsPasswordField
         // number, phone and date fields hold codes and card numbers, and cannot say that they forbid learning
         && settings.mInputAttributes.mInputType and InputType.TYPE_MASK_CLASS == InputType.TYPE_CLASS_TEXT
 
@@ -84,6 +89,7 @@ object TypingRecorder {
     /** another text field: nothing from the one before may end up in the next word */
     fun onNewField() {
         writeWaiting(all = true)
+        TouchLearning.confirmPending()
         touches.clear()
         recent.clear()
         resumedWord = null
@@ -98,7 +104,7 @@ object TypingRecorder {
     }
 
     fun onTouchDown(pointer: Int, x: Int, y: Int, time: Long, contact: List<Int>) {
-        if (!isAllowed(Settings.getValues())) return recent.clear()
+        if (!isCollecting(Settings.getValues())) return recent.clear()
         if (touches.size >= MAX_TOUCHES) touches.removeFirst()
         if (recent.size >= RECENT_TOUCHES) recent.removeFirst()
         val touch = Touch(pointer, x, y, time, contact)
@@ -184,6 +190,7 @@ object TypingRecorder {
 
     /** the cursor went back into a finished word, so what follows is a correction of it */
     fun onWordResumed(word: String) {
+        TouchLearning.dropPending()
         resumedWord = word
     }
 
@@ -201,6 +208,11 @@ object TypingRecorder {
         val finished = takeFinished(isSwipe, isPicked = commitType == LastComposedWord.COMMIT_TYPE_MANUAL_PICK)
         val typedWith = if (isSwipe || isResumed) null else touchesOf(finished, typed)
         resumedWord = null
+        if (typedWith != null && isCollecting(settings) && isPlainWord(typed) && isPlainWord(chosen)) {
+            KeyboardSwitcher.getInstance().keyboard?.let { keyboard ->
+                TouchLearning.onWord(keyboard, typedWith.map { intArrayOf(it.code, it.x, it.y) }, typed, chosen)
+            }
+        } else TouchLearning.confirmPending()
         if (!isAllowed(settings) || !isPlainWord(typed) || !isPlainWord(chosen)) return
         if (isResumed && (original == null || original == chosen || !isPlainWord(original))) return // only looked at
         val keyboard = KeyboardSwitcher.getInstance().keyboard ?: return
@@ -226,6 +238,7 @@ object TypingRecorder {
     /** the user took an automatic correction back */
     fun onReverted(context: Context, settings: SettingsValues, typed: String, committed: String) {
         takeFinished(isDeleted = true)
+        TouchLearning.dropPending()
         if (!isAllowed(settings) || !isPlainWord(typed) || !isPlainWord(committed)) return
         val line = JSONObject().put("r", typed).put("c", committed).toString()
         writeInOrder { write(context, line, null) }

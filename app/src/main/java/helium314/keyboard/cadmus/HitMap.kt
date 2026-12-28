@@ -71,7 +71,8 @@ class HitMap(val width: Int, val height: Int, val keys: Map<Int, Rect>, val taps
                     }
                 }
                 val touches = line.optJSONArray("p") ?: return@forEach
-                if (!line.has("view")) taps.addAll(tapsOf(touches.arrays(), line.getString("c"), keys))
+                if (!line.has("view")) taps.addAll(tapsOf(touches.arrays().map { intArrayOf(it.getInt(0), it.getInt(1), it.getInt(2)) },
+                    line.getString("c"), keys))
             }
             return if (keys.isEmpty() || width <= 0 || height <= 0) null else HitMap(width, height, keys, taps)
         }
@@ -82,28 +83,28 @@ class HitMap(val width: Int, val height: Int, val keys: Map<Int, Rect>, val taps
          * The word the user kept tells which key each tap was meant for. A tap on another key only counts as a miss if
          * that key is next to it, everything else is a spelling mistake or a change of mind.
          */
-        private fun tapsOf(touches: List<JSONArray>, chosen: String, keys: Map<Int, Rect>): List<Tap> {
+        fun tapsOf(touches: List<IntArray>, chosen: String, keys: Map<Int, Rect>): List<Tap> {
             val taps = mutableListOf<Tap>()
             val letters = chosen.lowercase().map { it.code } + ' '.code
-            fun add(touch: JSONArray, meant: Int) {
-                val hit = Character.toLowerCase(touch.getInt(0))
+            fun add(touch: IntArray, meant: Int) {
+                val hit = Character.toLowerCase(touch[0])
                 val key = keys[meant] ?: return
                 if (hit != meant && !areNeighbors(key, keys[hit] ?: return)) return
-                taps.add(Tap(meant, hit, (touch.getInt(1) - key.exactCenterX()) / key.width(), (touch.getInt(2) - key.exactCenterY()) / key.height()))
+                taps.add(Tap(meant, hit, (touch[1] - key.exactCenterX()) / key.width(), (touch[2] - key.exactCenterY()) / key.height()))
             }
-            val written = ArrayList<JSONArray>()
-            val deleted = HashMap<Int, JSONArray>() // by position, the last one there
+            val written = ArrayList<IntArray>()
+            val deleted = HashMap<Int, IntArray>() // by position, the last one there
             touches.forEach { touch ->
-                if (touch.getInt(0) == KeyCode.DELETE) {
+                if (touch[0] == KeyCode.DELETE) {
                     if (written.isNotEmpty()) deleted[written.lastIndex] = written.removeAt(written.lastIndex)
                 } else written.add(touch)
             }
-            val count = if (written.lastOrNull()?.getInt(0) == ' '.code) written.size - 1 else written.size
+            val count = if (written.lastOrNull()?.get(0) == ' '.code) written.size - 1 else written.size
             if (count != letters.size - 1) return emptyList() // letters are missing or too many, so no telling which is which
             written.forEachIndexed { i, touch -> add(touch, letters[i]) }
             deleted.forEach { (i, touch) ->
                 val meant = letters.getOrNull(i) ?: return@forEach
-                if (Character.toLowerCase(touch.getInt(0)) != meant) add(touch, meant) // else it was only in the way
+                if (Character.toLowerCase(touch[0]) != meant) add(touch, meant) // else it was only in the way
             }
             return taps
         }

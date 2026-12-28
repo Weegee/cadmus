@@ -29,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -90,6 +91,11 @@ fun HitMapContent(map: HitMap?, isLoading: Boolean, onClickBack: () -> Unit) = S
         Text(stringResource(R.string.cadmus_hit_map_empty), Modifier.padding(vertical = 16.dp))
         SettingsCard(listOf { TypingRecorderSwitch() })
     }
+    val context = LocalContext.current
+    val learned = remember(map) {
+        TouchLearning.ensure(context)
+        TouchLearning.learnedOn(map.keys.filterKeys { Character.isLetter(it) })
+    }
     var showsTaps by rememberSaveable { mutableStateOf(false) }
     BoxWithConstraints(Modifier.padding(innerPadding)) {
         // sideways the keyboard would leave no room for the text
@@ -105,12 +111,13 @@ fun HitMapContent(map: HitMap?, isLoading: Boolean, onClickBack: () -> Unit) = S
                     SettingsHeading(stringResource(R.string.cadmus_misses))
                     SettingsCard(map.misses.map { { MissRow(it) } })
                 }
+                if (learned != null) Text(stringResource(R.string.cadmus_learned_legend), Modifier.padding(horizontal = 16.dp))
                 Text(pluralStringResource(R.plurals.cadmus_hit_map_taps, map.taps.size, map.taps.size), Modifier.padding(16.dp),
                     MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             }
             Box(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)), Alignment.Center) {
-                KeyboardWithTaps(map, showsTaps, Modifier.width(keyboardWidth).aspectRatio(map.width.toFloat() / map.height))
+                KeyboardWithTaps(map, learned, showsTaps, Modifier.width(keyboardWidth).aspectRatio(map.width.toFloat() / map.height))
             }
         }
     }
@@ -139,7 +146,7 @@ private fun keyName(code: Int) = if (code == Constants.CODE_SPACE) stringResourc
     else String(Character.toChars(code))
 
 @Composable
-private fun KeyboardWithTaps(map: HitMap, showsTaps: Boolean, modifier: Modifier) {
+private fun KeyboardWithTaps(map: HitMap, learned: TouchModel.Profile?, showsTaps: Boolean, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val textMeasurer = rememberTextMeasurer()
     val style = MaterialTheme.typography.titleLarge.copy(color = colors.onSurface)
@@ -181,6 +188,14 @@ private fun KeyboardWithTaps(map: HitMap, showsTaps: Boolean, modifier: Modifier
             val oval = Size(2 * area.radiusX * scale, 2 * area.radiusY * scale)
             drawOval(color.copy(alpha = if (area.key in missed) 0.3f else 0.12f), topLeft, oval)
             drawOval(color, topLeft, oval, style = Stroke((if (area.key in missed) 2 else 1).dp.toPx()))
+        }
+        learned?.keys?.keys?.forEach { code -> // crosses, so that they differ from taps and ovals by shape
+            val key = map.keys[code] ?: return@forEach
+            val at = Offset(map.positionX(key, learned.offsetX(code, 0f)) * scale,
+                map.positionY(key, learned.offsetY(code, 0f)) * scale)
+            val arm = 5.dp.toPx()
+            drawLine(colors.onSurface, at - Offset(arm, 0f), at + Offset(arm, 0f), 2.dp.toPx())
+            drawLine(colors.onSurface, at - Offset(0f, arm), at + Offset(0f, arm), 2.dp.toPx())
         }
     }
 }

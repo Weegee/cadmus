@@ -50,6 +50,7 @@ class ReplayTest {
         val split = line[1]
         val id = line[2]
         val before = line[3]
+        val target = line[4]
         /** per touch: the recorded character, then the offset from the centre of its key in key widths and heights */
         val touches = line[5].split(' ').map { it.split(':') }
     }
@@ -71,8 +72,8 @@ class ReplayTest {
             packageName = ime.packageName
         }
         ReflectionHelpers.setField(ime, "mInputEditorInfo", field)
-        // older words ("train") are for a stage that learns from them; none does yet
-        val cases = File(dir, "cases.tsv").readLines().map { Case(it.split('\t')) }.filter { it.split == "test" }
+        // the older words ("train") are only for learning where the fingers land
+        val (older, cases) = File(dir, "cases.tsv").readLines().map { Case(it.split('\t')) }.partition { it.split == "train" }
         val results = StringBuilder()
         val times = StringBuilder()
         for ((tag, words) in cases.groupBy { it.locale }) {
@@ -86,6 +87,8 @@ class ReplayTest {
             (ReflectionHelpers.getField<Any>(ime, "mDictionaryFacilitator") as DictionaryFacilitator)
                 .waitForLoadingMainDictionaries(60, TimeUnit.SECONDS)
             engine.load(locale)
+            engine.learn(switcher, older.filter { it.locale == tag }.map { taps(switcher.keyboard!!, it) to it.target })
+            shadowOf(Looper.getMainLooper()).idle()
             val keyboard = switcher.keyboard!!
             val detector = KeyDetector().apply { setKeyboard(keyboard, 0f, 0f) }
             var warm = 0
@@ -105,6 +108,20 @@ class ReplayTest {
         File(dir, "results.tsv").writeText(results.toString())
         File(dir, "times.tsv").writeText(times.toString())
     }
+
+    /** the touches of a word as code, x and y on [keyboard] */
+    private fun taps(keyboard: Keyboard, word: Case) = word.touches.mapNotNull { touch ->
+        val code = touch[0].toInt()
+        val key = if (touch.size < 3) null else keyFor(keyboard, code)
+        key?.let {
+            intArrayOf(code, (it.x + it.width * (0.5f + touch[1].toFloat())).roundToInt(),
+                (it.y + it.height * (0.5f + touch[2].toFloat())).roundToInt())
+        }
+    }
+
+    /** a version that learns has this in its [ReplayEngine], which then comes first */
+    @Suppress("UNUSED_PARAMETER", "EXTENSION_SHADOWED_BY_MEMBER")
+    private fun ReplayEngine.learn(switcher: KeyboardSwitcher, words: List<Pair<List<IntArray>, String>>) {}
 
     /** the message of an error may hold the word, which must not reach a log: only its kind and place do */
     private fun <T> quietly(word: Case, block: () -> T): T = try {

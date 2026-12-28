@@ -2,6 +2,10 @@
 package helium314.keyboard.cadmus
 
 import android.content.Context
+import androidx.core.content.edit
+import helium314.keyboard.keyboard.KeyboardLayoutSet
+import helium314.keyboard.keyboard.KeyboardSwitcher
+import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.latin.DictionaryFacilitatorImpl
 import helium314.keyboard.latin.InputStyle
@@ -17,6 +21,20 @@ import java.util.concurrent.TimeUnit
 internal class ReplayEngine(private val context: Context) {
     private val facilitator = DictionaryFacilitatorImpl()
     private val suggest = Suggest(facilitator)
+    private val learns = System.getenv("CADMUS_REPLAY_LEARN") == "1"
+
+    init {
+        context.prefs().edit { putBoolean(TouchLearning.PREF, learns) }
+    }
+
+    /** learns where the fingers land from [words] as typed on the keyboard shown, each with the word that stayed */
+    fun learn(switcher: KeyboardSwitcher, words: List<Pair<List<IntArray>, String>>) {
+        if (!learns) return
+        for ((taps, word) in words) TouchLearning.onWord(switcher.keyboard!!, taps, word, word)
+        // the sweet spots of the correction are set when a keyboard is built
+        KeyboardLayoutSet.onKeyboardThemeChanged()
+        switcher.reloadMainKeyboard()
+    }
 
     fun load(locale: Locale) {
         facilitator.resetDictionaries(context, locale, false, false, false, "", null)

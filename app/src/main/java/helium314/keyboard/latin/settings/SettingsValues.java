@@ -17,6 +17,7 @@ import android.view.inputmethod.InputMethodSubtype;
 import androidx.annotation.NonNull;
 
 import helium314.keyboard.cadmus.Snippets;
+import helium314.keyboard.cadmus.TouchLearning;
 import helium314.keyboard.cadmus.TypingRecorder;
 import helium314.keyboard.compat.ConfigurationCompatKt;
 import helium314.keyboard.compat.IsLockedCompatKt;
@@ -161,6 +162,7 @@ public class SettingsValues {
     public final boolean mSuggestClipboardContent;
     public final boolean mIncognitoModeEnabled;
     public final boolean mRecordTyping;
+    public final boolean mLearnTouches;
     public final boolean mLongPressSymbolsForNumpad;
 
     // From the input box
@@ -270,6 +272,7 @@ public class SettingsValues {
                   || !prefs.getBoolean(Settings.PREF_ALWAYS_SHOW_SUGGESTIONS_EXCEPT_WEB_TEXT, Defaults.PREF_ALWAYS_SHOW_SUGGESTIONS_EXCEPT_WEB_TEXT));
         mSuggestionsEnabled = prefs.getBoolean(Settings.PREF_SHOW_SUGGESTIONS, Defaults.PREF_SHOW_SUGGESTIONS)
             && (mInputAttributes.mShouldShowSuggestions || mOverrideShowingSuggestions) && !mSuggestionStripHiddenPerUserSettings;
+        mLearnTouches = prefs.getBoolean(TouchLearning.PREF, TouchLearning.DEFAULT);
         mRecordTyping = prefs.getBoolean(TypingRecorder.PREF_RECORD_TYPING, TypingRecorder.DEFAULT_RECORD_TYPING);
         mIncognitoModeEnabled = prefs.getBoolean(Settings.PREF_ALWAYS_INCOGNITO_MODE, Defaults.PREF_ALWAYS_INCOGNITO_MODE) || mInputAttributes.mNoLearning
                 || mInputAttributes.mIsPasswordField;

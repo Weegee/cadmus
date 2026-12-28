@@ -3,7 +3,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="cadmus_category">Learning</string>
     <string name="cadmus_record_typing">Record my typing for learning</string>
-    <string name="cadmus_record_typing_summary">Keeps your touches, swipes, corrections and the finished words on this phone. Not in password fields and not in incognito mode. A later version learns from them.</string>
+    <string name="cadmus_record_typing_summary">Keeps your touches, swipes, corrections and the finished words on this phone. Not in password fields and not in incognito mode.</string>
     <string name="cadmus_export_typing">Save recording as a file</string>
     <string name="cadmus_delete_typing">Delete recording</string>
     <string name="cadmus_deleted_typing">Recording deleted</string>
@@ -163,4 +163,11 @@
     <string name="cadmus_tour_next">Next</string>
     <string name="cadmus_tour_done">Done</string>
     <string name="cadmus_slogan">Learns how you type. Nothing leaves your phone.</string>
+    <string name="cadmus_learn_touches">Learn where I tap</string>
+    <string name="cadmus_learn_touches_summary">Shifts the touch areas of the keys, invisibly, to where your taps land. Keeps only numbers per key, no words. Not in password fields and not in incognito mode.</string>
+    <string name="cadmus_reset_learned">Reset what was learned</string>
+    <string name="cadmus_reset_learned_question">The touch areas go back to where they are without learning.</string>
+    <string name="cadmus_reset">Reset</string>
+    <string name="cadmus_learned_reset">Learned touch areas reset</string>
+    <string name="cadmus_learned_legend">The crosses mark where the middle of each touch area has moved.</string>
 </resources>

@@ -68,6 +68,7 @@ object Backup {
         "layouts/.*${LayoutUtilsCustom.CUSTOM_LAYOUT_PREFIX}+\\..{0,4}" to Part.SETTINGS,
         "dicts/.*/.*user\\.dict" to Part.SETTINGS,
         "UserHistoryDictionary.*/UserHistoryDictionary.*\\.(body|header)" to Part.LEARNED_WORDS,
+        Regex.escape(TouchLearning.FILE) to Part.SETTINGS,
         "custom_background_image.*" to Part.SETTINGS,
         "custom_font" to Part.SETTINGS,
         "custom_emoji_font" to Part.SETTINGS,
@@ -146,6 +147,7 @@ object Backup {
         try {
             unpack(input, new)
             replace(context, parts, new, old)
+            TouchLearning.init(context)
         } finally {
             new.deleteRecursively()
             old.deleteRecursively()

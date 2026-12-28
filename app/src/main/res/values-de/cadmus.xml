@@ -3,7 +3,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="cadmus_category">Lernen</string>
     <string name="cadmus_record_typing">Mein Tippen zum Lernen aufzeichnen</string>
-    <string name="cadmus_record_typing_summary">Behält Berührungen, Wischwege, Korrekturen und die fertigen Wörter auf diesem Telefon. Nicht in Passwortfeldern und nicht im Inkognitomodus. Eine spätere Version lernt daraus.</string>
+    <string name="cadmus_record_typing_summary">Behält Berührungen, Wischwege, Korrekturen und die fertigen Wörter auf diesem Telefon. Nicht in Passwortfeldern und nicht im Inkognitomodus.</string>
     <string name="cadmus_export_typing">Aufzeichnung als Datei speichern</string>
     <string name="cadmus_delete_typing">Aufzeichnung löschen</string>
     <string name="cadmus_deleted_typing">Aufzeichnung gelöscht</string>
@@ -163,4 +163,11 @@
     <string name="cadmus_tour_next">Weiter</string>
     <string name="cadmus_tour_done">Fertig</string>
     <string name="cadmus_slogan">Lernt, wie du tippst. Nichts verlässt dein Telefon.</string>
+    <string name="cadmus_learn_touches">Lernen, wo ich tippe</string>
+    <string name="cadmus_learn_touches_summary">Verschiebt die Trefferflächen der Tasten unsichtbar dorthin, wo du tippst. Speichert nur Zahlen je Taste, keine Wörter. Nicht in Passwortfeldern und nicht im Inkognitomodus.</string>
+    <string name="cadmus_reset_learned">Gelerntes zurücksetzen</string>
+    <string name="cadmus_reset_learned_question">Die Trefferflächen liegen danach wieder wie ohne Lernen.</string>
+    <string name="cadmus_reset">Zurücksetzen</string>
+    <string name="cadmus_learned_reset">Gelernte Trefferflächen zurückgesetzt</string>
+    <string name="cadmus_learned_legend">Die Kreuze zeigen, wohin die Mitte jeder Trefferfläche gerückt ist.</string>
 </resources>

@@ -12,6 +12,7 @@ import helium314.keyboard.latin.utils.Log;
 import androidx.annotation.NonNull;
 
 import helium314.keyboard.keyboard.Key;
+import helium314.keyboard.cadmus.TouchLearning;
 import helium314.keyboard.keyboard.internal.TouchPositionCorrection;
 import helium314.keyboard.latin.common.Constants;
 import helium314.keyboard.latin.utils.JniUtils;
@@ -175,6 +176,7 @@ public class ProximityInfo {
             final int rows = touchPositionCorrection.getRows();
             final float defaultRadius = DEFAULT_TOUCH_POSITION_CORRECTION_RADIUS
                     * (float)Math.hypot(mMostCommonKeyWidth, mMostCommonKeyHeight);
+            final String learnedLayout = TouchLearning.idFor(sortedKeys);
             for (int infoIndex = 0, keyIndex = 0; keyIndex < sortedKeys.size(); keyIndex++) {
                 final Key key = sortedKeys.get(keyIndex);
                 // Excluding from touch position correction arrays
@@ -197,6 +199,10 @@ public class ProximityInfo {
                     sweetSpotRadii[infoIndex] =
                             touchPositionCorrection.getRadius(row) * hitBoxDiagonal;
                 }
+                sweetSpotCenterXs[infoIndex] = TouchLearning.sweetSpot(learnedLayout, key,
+                        sweetSpotCenterXs[infoIndex], mMostCommonKeyWidth, true);
+                sweetSpotCenterYs[infoIndex] = TouchLearning.sweetSpot(learnedLayout, key,
+                        sweetSpotCenterYs[infoIndex], mMostCommonKeyHeight, false);
                 if (DEBUG) {
                     Log.d(TAG, String.format(Locale.US,
                             "  [%2d] row=%d x/y/r=%7.2f/%7.2f/%5.2f %s code=%s", infoIndex, row,
