@@ -11,6 +11,8 @@ import helium314.keyboard.latin.utils.prefs
 
 object SupportedEmojis {
     private val unsupportedEmojis = hashSetOf<String>()
+    /** the system [Settings.PREF_EMOJI_MAX_SDK] was determined on, as an update may bring new emojis */
+    private const val PREF_DETERMINED_ON = "emoji_max_sdk_system"
 
     fun load(context: Context) {
         determineMaxSdk(context)
@@ -25,7 +27,8 @@ object SupportedEmojis {
     }
 
     private fun determineMaxSdk(context: Context) {
-        if (context.prefs().contains(Settings.PREF_EMOJI_MAX_SDK)) return
+        val prefs = context.prefs()
+        if (prefs.contains(Settings.PREF_EMOJI_MAX_SDK) && prefs.getString(PREF_DETERMINED_ON, null) == Build.FINGERPRINT) return
         val paint = Paint()
         (KeyboardTypeface.emojiTypeface() ?: KeyboardTypeface.customTypeface())
             ?.let { paint.setTypeface(it) }
@@ -34,8 +37,12 @@ object SupportedEmojis {
             val supported = paint.hasGlyph(s[1])
             if (supported) s.first().toInt() else 0
         }
-        val newMax = maxApi.coerceAtLeast(Build.VERSION.SDK_INT)
-        context.prefs().edit { putInt(Settings.PREF_EMOJI_MAX_SDK, newMax) }
+        // never lower than before: a value set by hand stays when it is higher
+        val newMax = maxOf(maxApi, Build.VERSION.SDK_INT, prefs.getInt(Settings.PREF_EMOJI_MAX_SDK, 0))
+        prefs.edit {
+            putInt(Settings.PREF_EMOJI_MAX_SDK, newMax)
+            putString(PREF_DETERMINED_ON, Build.FINGERPRINT)
+        }
     }
 
     fun isUnsupported(emoji: String) = emoji in unsupportedEmojis
