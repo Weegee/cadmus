@@ -1330,6 +1330,7 @@ public final class InputLogic {
                 && showsAsPendingSpace(sv);
         setSpaceState(SpaceState.NONE);
         if (dropsPendingSpace) {
+            TypingRecorder.INSTANCE.onPendingSpaceDropped();
             inputTransaction.requireShiftUpdate(InputTransaction.SHIFT_UPDATE_NOW);
             return;
         }
