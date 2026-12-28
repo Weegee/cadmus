@@ -159,6 +159,16 @@ class InputTest {
         assertEquals(android.R.id.cut, ShadowInputMethodService.lastContextMenuAction)
     }
 
+    @Test fun copyingEndsTheSelection() {
+        latinIME.onTextInput("one two")
+        ShadowInputMethodService.selectionStart = 0
+        latinIME.onUpdateSelection(7, 7, 0, 7, -1, -1)
+        latinIME.onEvent(Event.createSoftwareKeypressEvent(KeyCode.CLIPBOARD_COPY, 0,
+            Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false))
+        assertEquals("", ShadowInputMethodService.selectedText)
+        assertEquals(7, ShadowInputMethodService.cursor)
+    }
+
     private fun touchKey(code: Int, action: Int, eventTime: Long = 0L) {
         val kb = keyboardSwitcher.keyboard!!
         val key = kb.getKey(code)!!

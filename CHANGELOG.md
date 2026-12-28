@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- After Copy the selection ends and the cursor stands behind the copied text.
 - A word in all capitals keeps its sharp s as ẞ instead of turning into SS.
 - The search field of the settings asks your keyboard for the language of the settings.
 - A one-time code or card number just copied shows as asterisks next to the suggestions. A tap still pastes it.

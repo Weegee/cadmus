@@ -753,6 +753,8 @@ public final class InputLogic {
                 break;
             case KeyCode.CLIPBOARD_COPY:
                 mConnection.copyText(true);
+                if (mConnection.hasSelection()) // copied, so the cursor goes behind it
+                    mConnection.setSelection(mConnection.getExpectedSelectionEnd(), mConnection.getExpectedSelectionEnd());
                 break;
             case KeyCode.CLIPBOARD_COPY_ALL:
                 mConnection.copyText(false);
