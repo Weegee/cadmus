@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin
 
+import kotlin.test.assertFalse
+import helium314.keyboard.latin.NgramContext
 import androidx.core.content.edit
 import helium314.keyboard.ShadowBinaryDictionaryUtils
 import helium314.keyboard.ShadowInputMethodManager2
@@ -239,6 +241,32 @@ class SuggestTest {
         )
         assert(!result.last()) // should not be corrected
         // not even allowed to check because of low score for ne
+    }
+
+    // HeliBoard #1559
+    @Test fun `a short word of the personal dictionary stays as typed`() {
+        val personal = object : Dictionary(TYPE_USER, Locale.ENGLISH) {
+            override fun getSuggestions(composedData: ComposedData, ngramContext: NgramContext, proximityInfoHandle: Long,
+                settingsValuesForSuggestion: SettingsValuesForSuggestion, sessionId: Int, weightForLocale: Float,
+                inOutWeightOfLangModelVsSpatialModel: FloatArray) = null
+            override fun isInDictionary(word: String) = word == "btw"
+        }
+        val typed = SuggestedWordInfo("btw", "", 100, KIND_FLAG_APPROPRIATE_FOR_AUTO_CORRECTION, personal, 0, 0)
+        val result = shouldBeAutoCorrected("btw", listOf(suggestion("bow", 900000, Locale.ENGLISH), typed),
+            null, null, Locale.ENGLISH, confidenceAggressive)
+        assertFalse(result.last())
+        // without the personal dictionary it would be corrected
+        assert(shouldBeAutoCorrected("btw", listOf(suggestion("bow", 900000, Locale.ENGLISH)),
+            null, null, Locale.ENGLISH, confidenceAggressive).last())
+    }
+
+    // HeliBoard #2963
+    @Test fun `two letters are not turned into capitals`() {
+        val result = shouldBeAutoCorrected("mw", listOf(suggestion("MW", 900000, Locale.GERMAN)),
+            null, null, Locale.GERMAN, confidenceAggressive)
+        assertFalse(result.last())
+        assert(shouldBeAutoCorrected("mw", listOf(suggestion("my", 900000, Locale.GERMAN)),
+            null, null, Locale.GERMAN, confidenceAggressive).last())
     }
 
     @Test fun `shortcuts might be autocorrected by default`() {

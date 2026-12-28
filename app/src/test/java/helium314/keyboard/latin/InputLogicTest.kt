@@ -772,6 +772,15 @@ class InputLogicTest {
         assertEquals("\uD83E\uDEC6\uD83E\uDEC6", text)
     }
 
+    // HeliBoard #1559
+    @Test fun `a mail address is not learned`() {
+        lastAddedWord = ""
+        setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT)
+        chainInput("mail@example.com ")
+        assertFalse('@' in lastAddedWord, lastAddedWord)
+        assertFalse("example" in lastAddedWord, lastAddedWord)
+    }
+
     @Test fun `revert autocorrect on delete`() {
         setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT)
         chainInput("hullo")
