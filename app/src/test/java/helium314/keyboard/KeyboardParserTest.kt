@@ -495,6 +495,16 @@ f""", // no newline at the end
         }
     }
 
+    @Test fun `language key is on the symbol pages too, so the space bar keeps its width`() {
+        val data = LayoutParser.parseJsonString(File("src/main/assets/layouts/functional/functional_keys.json").readText())
+        val p = KeyboardParams()
+        for (element in listOf(KeyboardElement.ALPHABET, KeyboardElement.SYMBOLS, KeyboardElement.SYMBOLS_SHIFTED)) {
+            p.mId = KeyboardLayoutSet.getFakeKeyboardId(element).copy(languageSwitchKeyEnabled = true)
+            val labels = data.flatten().mapNotNull { it.compute(p)?.label }
+            assertTrue("language_switch" in labels, "missing on $element")
+        }
+    }
+
     @Test fun parseExistingLayouts() {
         val dir = File("src/main/assets/layouts")
         dir.walk().forEach {

@@ -12,7 +12,11 @@
       },
       "uri": { "label": "symbol_alpha", "width": 0.125 }
     },
-    { "$": "keyboard_state_selector", "languageKeyEnabled": { "$": "keyboard_state_selector", "alphabet": { "label": "language_switch" }}},
+    { "$": "keyboard_state_selector", "languageKeyEnabled": { "$": "keyboard_state_selector",
+      "alphabet": { "label": "language_switch" },
+      "symbols": { "label": "language_switch" },
+      "moreSymbols": { "label": "language_switch" }
+    }},
     { "$": "variation_selector",
       "default": { "$": "keyboard_state_selector", "emojiKeyEnabled": { "$": "keyboard_state_selector",
         "alphabet": { "label": "emoji", "width": 0.125, "groupId": 1 },
