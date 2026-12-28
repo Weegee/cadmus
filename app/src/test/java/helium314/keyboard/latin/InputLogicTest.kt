@@ -1032,6 +1032,12 @@ class InputLogicTest {
 
     private val dict = Dictionary.PhonyDictionary("null")
     // like selecting a suggestion from strip
+    @Test fun emojiFromTheStripGoesNextToTheWord() {
+        chainInput("pizza")
+        pickSuggestion("\uD83C\uDF55")
+        assertEquals("pizza \uD83C\uDF55", text)
+    }
+
     private fun pickSuggestion(suggestion: String, wordToReplace: String? = null) {
         val info = SuggestedWordInfo(suggestion, "", 0, 0, dict, 0, 0)
         info.wordToReplace = wordToReplace

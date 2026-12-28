@@ -269,6 +269,9 @@ public final class InputLogic {
     // interface
     public InputTransaction onPickSuggestionManually(SettingsValues settingsValues, SuggestedWordInfo suggestionInfo,
             CapsMode keyboardCapsMode, LatinIME.UIHandler handler) {
+        // an emoji offered for the word being typed goes next to it (HeliBoard #2704), a searched one takes its place
+        final boolean keepWordBeforeEmoji = !isInlineEmojiSearchAction() && suggestionInfo.isEmoji()
+                && mWordComposer.isComposingWord() && !mWordComposer.getTypedWord().equals(suggestionInfo.getWord());
         if (isInlineEmojiSearchAction()) {
             deleteTextReplacedByEmoji();
         }
@@ -319,6 +322,12 @@ public final class InputLogic {
             return inputTransaction;
         }
 
+        if (keepWordBeforeEmoji) {
+            commitTyped(settingsValues, LastComposedWord.NOT_A_SEPARATOR);
+            if (settingsValues.mSpacingAndPunctuations.mCurrentLanguageHasSpaces) {
+                mConnection.commitCodePoint(Constants.CODE_SPACE);
+            }
+        }
         commitChosenWord(settingsValues, suggestion, suggestionInfo, LastComposedWord.COMMIT_TYPE_MANUAL_PICK, LastComposedWord.NOT_A_SEPARATOR);
         mConnection.endBatchEdit();
         // Don't allow cancellation of manual pick
