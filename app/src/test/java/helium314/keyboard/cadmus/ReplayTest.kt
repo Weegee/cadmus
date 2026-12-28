@@ -51,8 +51,6 @@ class ReplayTest {
         val split = line[1]
         val id = line[2]
         val before = line[3]
-        /** the word that stayed */
-        val target = line[4]
         /** per touch: the recorded character, then the offset from the centre of its key in key widths and heights */
         val touches = line[5].split(' ').map { it.split(':') }
     }
@@ -74,8 +72,8 @@ class ReplayTest {
             packageName = ime.packageName
         }
         ReflectionHelpers.setField(ime, "mInputEditorInfo", field)
-        // the older words ("train") are learned from, the newer ones are replayed
-        val (cases, older) = File(dir, "cases.tsv").readLines().map { Case(it.split('\t')) }.partition { it.split == "test" }
+        // older words ("train") are for a stage that learns from them; none does yet
+        val cases = File(dir, "cases.tsv").readLines().map { Case(it.split('\t')) }.filter { it.split == "test" }
         val results = StringBuilder()
         val times = StringBuilder()
         for ((tag, words) in cases.groupBy { it.locale }) {
@@ -89,11 +87,11 @@ class ReplayTest {
             (ReflectionHelpers.getField<Any>(ime, "mDictionaryFacilitator") as DictionaryFacilitator)
                 .waitForLoadingMainDictionaries(60, TimeUnit.SECONDS)
             engine.load(locale)
-            learn(engine, ime, locale, older.filter { it.locale == tag })
             val keyboard = switcher.keyboard!!
             val detector = KeyDetector().apply { setKeyboard(keyboard, 0f, 0f) }
             var warm = 0
             var next = 0
+            learnWords(engine, ime, locale, dir, tag)
             while (warm < WARM_UP_KEYS) {
                 val word = words[next++ % words.size]
                 quietly(word) { type(engine, keyboard, detector, word, null) }
@@ -108,34 +106,6 @@ class ReplayTest {
         }
         File(dir, "results.tsv").writeText(results.toString())
         File(dir, "times.tsv").writeText(times.toString())
-    }
-
-    /**
-     * Lets the version under test learn the older words, as it did when they were typed. The call for new dictionaries
-     * has another number of switches in HeliBoard 4.2, in both the personal ones come last but one.
-     */
-    private fun learn(engine: ReplayEngine, context: Context, locale: Locale, words: List<Case>) {
-        val facilitator = ReflectionHelpers.getField<Any>(engine, "facilitator") as DictionaryFacilitator
-        val reset = facilitator.javaClass.methods.first { it.name == "resetDictionaries" }
-        val switches = reset.parameterTypes.count { it == Boolean::class.javaPrimitiveType }
-        var switch = 0
-        reset.invoke(facilitator, *reset.parameterTypes.map {
-            when (it) {
-                Context::class.java -> context
-                Locale::class.java -> locale
-                Boolean::class.javaPrimitiveType -> ++switch == switches - 1
-                String::class.java -> ""
-                else -> null
-            }
-        }.toTypedArray())
-        facilitator.waitForLoadingMainDictionaries(60, TimeUnit.SECONDS)
-        val now = TimeUnit.MILLISECONDS.toSeconds(System.currentTimeMillis())
-        for (word in words) quietly(word) {
-            val before = if (word.before.isEmpty()) NgramContext.BEGINNING_OF_SENTENCE
-                else NgramContext(NgramContext.WordInfo(word.before))
-            facilitator.addToUserHistory(word.target, false, before, now, false)
-        }
-        Thread.sleep(LEARNING_TAKES)
     }
 
     /** the message of an error may hold the word, which must not reach a log: only its kind and place do */
@@ -174,6 +144,36 @@ class ReplayTest {
             time?.invoke(System.nanoTime() - start)
         }
         return composer.typedWord to (correction ?: composer.typedWord)
+    }
+
+    /**
+     * Lets the version under test learn the older words ("train") of one language, as it did when they were typed. The
+     * call for new dictionaries has another number of switches in HeliBoard 4.2, in both the personal ones come last
+     * but one.
+     */
+    private fun learnWords(engine: ReplayEngine, context: Context, locale: Locale, dir: File, tag: String) {
+        val older = File(dir, "cases.tsv").readLines().map { it.split('\t') }.filter { it[0] == tag && it[1] == "train" }
+        val facilitator = ReflectionHelpers.getField<Any>(engine, "facilitator") as DictionaryFacilitator
+        val reset = facilitator.javaClass.methods.first { it.name == "resetDictionaries" }
+        val switches = reset.parameterTypes.count { it == Boolean::class.javaPrimitiveType }
+        var switch = 0
+        reset.invoke(facilitator, *reset.parameterTypes.map {
+            when (it) {
+                Context::class.java -> context
+                Locale::class.java -> locale
+                Boolean::class.javaPrimitiveType -> ++switch == switches - 1
+                String::class.java -> ""
+                else -> null
+            }
+        }.toTypedArray())
+        facilitator.waitForLoadingMainDictionaries(60, TimeUnit.SECONDS)
+        val now = TimeUnit.MILLISECONDS.toSeconds(System.currentTimeMillis())
+        for (line in older) quietly(Case(line)) {
+            val before = if (line[3].isEmpty()) NgramContext.BEGINNING_OF_SENTENCE
+                else NgramContext(NgramContext.WordInfo(line[3]))
+            facilitator.addToUserHistory(line[4], false, before, now, false)
+        }
+        Thread.sleep(LEARNING_TAKES)
     }
 
     private fun keyFor(keyboard: Keyboard, code: Int): Key? =

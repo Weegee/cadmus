@@ -28,17 +28,17 @@ A stage stays only if word errors fall, the share of false corrections does not 
 | Delete presses per 100 characters | the recorded ones, plus those to fix each wrong result right after the space bar; a calculation, not measured typing |
 | Time per key | time of one call for suggestions on this computer, median and 95 percent |
 
-Per language each version first learns the older 70 % of the words, as if they were typed; the newer 30 % are replayed. Each touch is turned into key widths and heights with the recorded layout, so that old records hold on a new layout. The version under test then finds the key at that spot with its own code.
+Per language the older 70 % of the words are kept for stages that learn (none does yet); the newer 30 % are replayed. Each touch is turned into key widths and heights with the recorded layout, so that old records hold on a new layout. The version under test then finds the key at that spot with its own code.
 
 ## Limits
 
 - The target is the word that stayed. A wrong correction nobody noticed counts as right, which favours the version that was used for typing. The line "makes the same ... as the phone did" shows how close the replay is to the phone.
-- Both versions run with their own default settings, not those of the phone, without own words. They know only the words learned from the older part.
+- Both versions run with their own default settings, not those of the phone, without own words. Before it replays, each version learns the older words of the language as if they were typed.
 - Swiped words are left out: the swipe library is closed and never bundled. So are words from other views than the letters, without touches, or completed by a tap.
 - Computer times compare two versions. They are not the times of the phone.
 
 ## How it works
 
-`ReplayTest.kt` is a unit test that does nothing unless `replay.py` sets `CADMUS_REPLAY`. `replay.py` builds the native dictionary code for the computer, unpacks the other version into `~/.cache/cadmus-replay`, and puts the test into it. What differs between the two versions is in `ReplayEngine.kt` and `tools/replay/ReplayEngine-4.2.kt`. A change of those interfaces needs the same change there. Learning the older words is in `ReplayTest.kt`.
+`ReplayTest.kt` is a unit test that does nothing unless `replay.py` sets `CADMUS_REPLAY`. `replay.py` builds the native dictionary code for the computer, unpacks the other version into `~/.cache/cadmus-replay`, and puts the test into it. What differs between the two versions is in `ReplayEngine.kt` and `tools/replay/ReplayEngine-4.2.kt`. A change of those interfaces needs the same change there. A stage that learns reads the older words in `ReplayTest.kt`.
 
 The words of the recording go into a folder only you can read and are removed after each replay. Tests of the calculations, with invented words: `PYTHONPATH=tools/usage-report python3 -m unittest discover -s tools/replay`.
