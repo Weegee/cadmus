@@ -11,6 +11,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
 
+import helium314.keyboard.cadmus.IosKeys;
 import helium314.keyboard.keyboard.internal.KeyDrawParams;
 import helium314.keyboard.keyboard.internal.KeySpecParser;
 import helium314.keyboard.keyboard.internal.KeyVisualAttributes;
@@ -312,14 +313,15 @@ public class Key implements Comparable<Key> {
         final float horizontalGapFloat = isSpacer() ? 0 : (keyParams.mKeyboardParams.mRelativeHorizontalGap * keyParams.mKeyboardParams.mOccupiedWidth);
         mHorizontalGap = Math.round(horizontalGapFloat);
         mVerticalGap = Math.round(keyParams.mKeyboardParams.mRelativeVerticalGap * keyParams.mKeyboardParams.mOccupiedHeight);
-        mWidth = Math.round(keyParams.mAbsoluteWidth - horizontalGapFloat);
+        final int drawInset = IosKeys.drawInset(mCode, keyParams.mKeyboardParams, keyParams.mAbsoluteWidth);
+        mWidth = Math.round(keyParams.mAbsoluteWidth - horizontalGapFloat) - drawInset;
         // height is always rounded down, because rounding up may make the keyboard too high to fit, leading to issues
         mHeight = (int) (keyParams.mAbsoluteHeight - keyParams.mKeyboardParams.mVerticalGap);
         if (!isSpacer() && (mWidth == 0 || mHeight == 0)) {
             throw new IllegalStateException("key needs positive width and height");
         }
         // Horizontal gap is divided equally to both sides of the key.
-        mX = Math.round(keyParams.xPos + horizontalGapFloat / 2);
+        mX = Math.round(keyParams.xPos + horizontalGapFloat / 2) + (mCode == KeyCode.DELETE ? drawInset : 0);
         mY = Math.round(keyParams.yPos);
         mHitBox.set(Math.round(keyParams.xPos), Math.round(keyParams.yPos), Math.round(keyParams.xPos + keyParams.mAbsoluteWidth) + 1,
                 Math.round(keyParams.yPos + keyParams.mAbsoluteHeight));
