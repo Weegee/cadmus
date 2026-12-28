@@ -215,7 +215,7 @@ Found on the way, without a report: swiping on the delete key counted words twic
 | 1971 | A swipe from the delete key only selects until the finger is lifted, moving back undoes it |
 | 1357 | Toolbar keys use the long press delay of Android |
 | 2213 | Only affects a setting that is off by default |
-| 1048, 2597, 2598, 2892 | They want a word with a mistyped digit corrected. Cadmus never corrects a word with a digit, on purpose since 0.3.0 (`Suggest.kt`, `isPartOfWordWithDigits`, `:234`) |
+| 1048, 2597, 2598, 2892 | They want a word with a mistyped digit corrected. Cadmus never corrects a word with a digit, on purpose since 0.3.0 (`Suggest.kt`, `isPartOfWordWithDigits` and `shouldBeAutoCorrected`) |
 
 ### Outside what Cadmus is
 
