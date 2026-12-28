@@ -2,19 +2,17 @@
 
 ## Unreleased
 
-- After Copy the selection ends and the cursor stands behind the copied text.
-- A word in all capitals keeps its sharp s as ẞ instead of turning into SS.
+- The bottom row is the iPhone's: 123, emoji, space, enter. Comma and period keys are gone (type the space bar twice for a period), and shift and delete look narrower.
+- The 123 and #+= pages are arranged as on the iPhone, an apostrophe there returns to the letters, and mail and web address fields show their own keys such as @ or .com.
+- The number pad key left the 123 page. Clipboard and settings are now on the emoji key: hold it.
+- The floating and the split keyboard are gone, with their settings, toolbar keys and long-press entry.
+- Cut without a selection takes the whole text, Copy ends the selection, and words in all capitals keep ß as ẞ.
+- A copied one-time code or card number shows as asterisks in the suggestion, where a tap still pastes it.
 - The search field of the settings asks your keyboard for the language of the settings.
-- A one-time code or card number just copied shows as asterisks next to the suggestions. A tap still pastes it.
-- Cut without a selection takes the whole text, as Copy does.
-- The floating and the split keyboard are gone, with their settings, their toolbar keys and the floating entry in the long press of a key.
-- The bottom row is the iPhone's now: 123, emoji, space, enter. The comma and period keys are gone; type the space bar twice for a period (on from the start), or find both under 123. Shift and delete look narrower.
-- Mail and web address fields show @ and period, or period, slash and .com.
-- The 123 and #+= pages are arranged like on the iPhone, and an apostrophe there takes you back to the letters. Holding a letter gives the same symbols as before.
-- The number pad key left the 123 page. The clipboard and settings that sat on the comma key are now on the emoji key: hold it.
 - Fewer wrong letters: in landscape the keys are higher, like on the iPhone (a height you set yourself stays), touches at the edge of the keyboard hit a key, and in portrait the letters react a little further left, where thumbs land.
 - New: a debug log, on from the start, records speed and faults, never what you type. Switch it off, save, share or delete it under Help and about.
-- The typing record, if you turn it on, now also keeps where you tap period and comma, and your own report shows it.
+- New: `tools/replay` compares your recorded typing in Cadmus and HeliBoard 4.2, `tools/usage-report` turns it into numbers without words, and the record keeps taps on period and comma.
+- Fixed: the typing record no longer loses touches when fingers overlap, and knows how long the space bar was held.
 - Fixed: your typing record no longer loses touches when you type fast or swipe the next word, and it knows how long the space bar was held.
 
 ## 0.6.0

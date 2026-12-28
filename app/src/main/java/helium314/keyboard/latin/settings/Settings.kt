@@ -31,4 +31,3 @@ fun createPrefKeyForBooleanSettings(prefix: String, index: Int, number: Int): St
 
 fun getTransitionAnimationScale(context: Context) =
     Global.getFloat(context.contentResolver, Global.TRANSITION_ANIMATION_SCALE, 1f)
-

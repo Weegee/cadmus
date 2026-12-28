@@ -90,7 +90,7 @@ object Defaults {
     // DEFAULT_SIZE_SCALE for portrait, 0 for landscape (normal and folded)
     val PREF_BOTTOM_PADDING_SCALE = arrayOf(DEFAULT_SIZE_SCALE, 0f, DEFAULT_SIZE_SCALE, 0f)
     @JvmField
-    // index 1 is landscape, neither folded nor split
+    // index 1 is landscape when not folded
     val PREF_SIDE_PADDING_SCALE = Array(4) { if (it == 1) 1.5f else 0f }
     @JvmField
     val PREF_KEY_GAP_SCALE = Array(4) { DEFAULT_SIZE_SCALE }
