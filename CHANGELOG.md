@@ -5,6 +5,7 @@
 - The typing record, if you turn it on, now also keeps where you tap period and comma, and your own report shows it.
 - A script in `tools/usage-report` turns your own typing records into numbers, in German or English, without writing out a single word.
 - Fixed: your typing record no longer loses the touches of two words when the next finger lands before the space bar is let go.
+- Fixed: your typing record no longer loses the touches of a tapped word when you swipe the next one.
 - Fixed: your typing record now knows how long the space bar was held, also when the next finger is lifted before it.
 
 ## 0.6.0

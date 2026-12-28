@@ -9,6 +9,7 @@ import androidx.core.content.edit
 import helium314.keyboard.ShadowInputMethodManager2
 import helium314.keyboard.ShadowProximityInfo
 import helium314.keyboard.keyboard.KeyboardSwitcher
+import helium314.keyboard.keyboard.PointerTracker
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.InputAttributes
 import helium314.keyboard.latin.LastComposedWord
@@ -222,6 +223,20 @@ class TypingRecorderTest {
         assertEquals(codesOf("ja "), codes(lines[0]))
         assertEquals(codesOf(" ."), lines[1].getJSONArray("m").let { m -> listOf(m.getJSONArray(0).getInt(0), m.getJSONArray(1).getInt(0)) })
         assertEquals(','.code, lines[3].getJSONArray("m").getJSONArray(1).getInt(0))
+    }
+
+    @Test fun leavesTheSwipingFingerForTheSwipedWord() {
+        record(true)
+        tap("jaa"); tap(KeyCode.DELETE); down(1) // the next word is swiped
+        PointerTracker.getPointerTracker(1).onStartBatchInput() // finishes the tapped word
+        commit("ja")
+        lift(1)
+        tap("d"); commit("hallo", swipe = true)
+        tap("u "); commit("du")
+        val lines = lines().drop(1)
+        assertEquals(codesOf("jaa") + KeyCode.DELETE, codes(lines[0]))
+        assertTrue(lines[1].has("s"))
+        assertEquals(codesOf("du "), codes(lines[2]))
     }
 
     @Test fun aPickedSuggestionTakesEveryTouch() {

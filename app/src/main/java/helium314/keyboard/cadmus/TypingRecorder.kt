@@ -58,6 +58,7 @@ object TypingRecorder {
     private val writer = Executors.newSingleThreadExecutor()
     private val touches = ArrayDeque<Touch>()
     private var lastKeyed: Touch? = null // the latest one that typed something
+    private var swiping: Touch? = null // began a swipe, set until the next word is finished
     private val recent = ArrayDeque<Touch>() // unlike touches, kept when a word is finished
     private val waiting = ArrayDeque<Line>() // in the order they were made
     private var resumedWord: String? = null
@@ -115,6 +116,11 @@ object TypingRecorder {
         writeWaiting()
     }
 
+    /** the finger [pointer] turned out to swipe, which may finish a tapped word while it is still down */
+    fun onSwipeStart(pointer: Int) {
+        swiping = touches.lastOrNull { it.pointer == pointer }
+    }
+
     /** the key a touch turned out to be */
     fun onKey(pointer: Int, code: Int) {
         touches.lastOrNull { it.pointer == pointer }?.let {
@@ -130,6 +136,7 @@ object TypingRecorder {
     /**
      * Takes away the touches of what is finished now. A finger may land before the one on the space bar has left,
      * so what came after the key that ended it stays for the next word. Without such a key, all go.
+     * A swiping finger that is still down belongs to the next word too.
      */
     private fun takeFinished(isSwipe: Boolean = false, isPicked: Boolean = false, isDeleted: Boolean = false): List<Touch> {
         val at = if (isPicked) -1 else touches.indexOfFirst { it === lastKeyed } // a suggestion was tapped, no key
@@ -141,7 +148,9 @@ object TypingRecorder {
             code > 0 || isDeleted && code == KeyCode.DELETE -> at + 1
             else -> touches.size
         }
-        return List(count) { touches.removeFirst() }
+        val swipeAt = touches.indexOfFirst { it === swiping && it.held < 0 }
+        swiping = null
+        return List(if (swipeAt < 0) count else minOf(count, swipeAt)) { touches.removeFirst() }
     }
 
     /** a finished word that is not recorded, for example a snippet */
