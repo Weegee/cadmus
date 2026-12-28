@@ -8,7 +8,8 @@ package helium314.keyboard.cadmus
 class AutoClose {
     private val added = ArrayList<Int>()
 
-    fun newField() = added.clear()
+    /** a new field, or the cursor went elsewhere: what is behind it now was not added for this place */
+    fun forget() = added.clear()
 
     /** whether [code] is already there because it was added here, so the cursor only has to pass it */
     fun typesOver(code: Int, after: Int): Boolean {
@@ -18,8 +19,11 @@ class AutoClose {
     }
 
     /** @return the closing mark to put behind the cursor after [code] was typed, or 0 */
-    fun closerFor(code: Int, before: Int, after: Int): Int {
+    fun closerFor(code: Int, textBefore: CharSequence, after: Int): Int {
         if (!isEnd(after) && after !in CLOSERS) return 0
+        // ":(" and ";-{" are faces, not the start of a bracket
+        if (code != '"'.code && code != '„'.code && FACE_STARTS.any { textBefore.endsWith(it) }) return 0
+        val before = if (textBefore.isEmpty()) -1 else Character.codePointBefore(textBefore, textBefore.length)
         val closer = when (code) {
             '('.code -> ')'.code
             '['.code -> ']'.code
@@ -46,5 +50,6 @@ class AutoClose {
         val PAIRS = mapOf('('.code to ')'.code, '['.code to ']'.code, '{'.code to '}'.code, '"'.code to '"'.code, '„'.code to '“'.code)
         val OPENERS = listOf('('.code, '['.code, '{'.code)
         val CLOSERS = PAIRS.values
+        val FACE_STARTS = listOf(":", ";", ":-", ";-")
     }
 }

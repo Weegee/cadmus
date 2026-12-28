@@ -1055,6 +1055,36 @@ class InputLogicTest {
         assertEquals("\"", textBeforeCursor)
     }
 
+    @Test fun facesAreNotClosed() {
+        latinIME.prefs().edit { putBoolean(Settings.PREF_AUTO_CLOSE, true) }
+        for (face in listOf(":(", ";(", ":-(", ":-{")) {
+            setText("")
+            type(face)
+            assertEquals(face, text)
+        }
+    }
+
+    @Test fun aBracketTypedByHandStaysAfterTheCursorMoved() {
+        latinIME.prefs().edit { putBoolean(Settings.PREF_AUTO_CLOSE, true) }
+        // moved in the text field
+        setText("")
+        type("(")
+        setCursorPosition(0)
+        setCursorPosition(1)
+        type(")")
+        assertEquals("())", text)
+        // moved with a cursor key
+        setText("")
+        type("(")
+        latinIME.onEvent(Event.createSoftwareKeypressEvent(KeyCode.ARROW_RIGHT, 0, 0, 0, false))
+        setCursorPosition(1)
+        type(")")
+        assertEquals("())", text)
+    }
+
+    /** to the keyboard directly: the input helpers expect nothing behind the cursor to change */
+    private fun type(typed: String) = typed.forEach { latinIME.onEvent(Event.createEventForCodePointFromUnknownSource(it.code)) }
+
     private fun pickSuggestion(suggestion: String, wordToReplace: String? = null) {
         val info = SuggestedWordInfo(suggestion, "", 0, 0, dict, 0, 0)
         info.wordToReplace = wordToReplace

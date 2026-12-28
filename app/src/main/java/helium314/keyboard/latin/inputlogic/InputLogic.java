@@ -160,7 +160,7 @@ public final class InputLogic {
      * @param settingsValues the current settings values
      */
     public void startInput(final SettingsValues settingsValues) {
-        mAutoClose.newField();
+        mAutoClose.forget();
         mConnection.onStartInput();
         resetComposingState(true /* alsoResetLastComposedWord */);
         mDeleteCount = 0;
@@ -380,6 +380,7 @@ public final class InputLogic {
         if (mConnection.isBelatedExpectedUpdate(oldSelStart, newSelStart, oldSelEnd, newSelEnd, composingSpanStart, composingSpanEnd)) {
             // return whether we expect a user-initiated explicit cursor move (i.e. not as result of other input, but e.g. space swipe)
             // note that arrow keys are not considered, because for them isBelatedExpectedUpdate returns false
+            if (expectCursorMove) mAutoClose.forget();
             return expectCursorMove;
         }
 
@@ -391,6 +392,7 @@ public final class InputLogic {
         // We set this to NONE because after a cursor move, we don't want the space
         // state-related special processing to kick in.
         mSpaceState = SpaceState.NONE;
+        mAutoClose.forget();
 
         final boolean selectionChangedOrSafeToReset =
                 oldSelStart != newSelStart || oldSelEnd != newSelEnd // selection changed
@@ -461,6 +463,7 @@ public final class InputLogic {
     public InputTransaction onCodeInput(SettingsValues settingsValues, @NonNull Event event,
             CapsMode keyboardCapsMode, LatinIME.UIHandler handler) {
         mJustRevertedACommit = false;
+        if (helium314.keyboard.cadmus.SelectionMode.INSTANCE.isCursorKey(event.getKeyCode())) mAutoClose.forget();
 
         Event processedEvent = mWordComposer.processEvent(event);
         InputTransaction inputTransaction = new InputTransaction(settingsValues,
@@ -1239,7 +1242,7 @@ public final class InputLogic {
             mConnection.commitCodePoint(codePoint);
             return;
         }
-        final int before = mConnection.getCodePointBeforeCursor();
+        final CharSequence textBefore = mConnection.getTextBeforeCursor(2, 0);
         final int after = codePointAfterCursor();
         if (mAutoClose.typesOver(codePoint, after)) {
             final int position = mConnection.getExpectedSelectionStart() + 1;
@@ -1247,7 +1250,7 @@ public final class InputLogic {
             return;
         }
         mConnection.commitCodePoint(codePoint);
-        final int closer = mAutoClose.closerFor(codePoint, before, after);
+        final int closer = mAutoClose.closerFor(codePoint, textBefore == null ? "" : textBefore.toString(), after);
         if (closer != 0) {
             final int position = mConnection.getExpectedSelectionStart();
             mConnection.commitCodePoint(closer);
