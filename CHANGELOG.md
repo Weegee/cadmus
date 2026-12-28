@@ -2,29 +2,14 @@
 
 ## Unreleased
 
-- New: select a word and tap a suggestion to replace it. Clearing the clipboard history in the clipboard view can be undone.
-- The language key stays on the 123 page, the spell checker knows all your keyboard languages, and the dead "Arrow key pad" switch is gone.
-- The 123 and #+= pages are arranged as on the iPhone, an apostrophe there returns to the letters, and mail and web address fields show keys such as @ or .com. The number pad key is gone from the 123 page; clipboard and settings are on the emoji key (hold it).
-- Cut without a selection takes the whole text, Copy ends the selection, words in all capitals keep ß as ẞ, and a copied one-time code or card number is suggested as asterisks (a tap still pastes it).
-- Fixed: your typing record no longer loses touches when fingers overlap, when you type fast or swipe the next word, and it knows how long the space bar was held.
-- A new word is learned after typing it twice (four times if it looks like a typo), also with two languages, though not from a capital at a sentence start. Possible typos are marked at the top of Learned.
-- New under Writing, both off from the start: "Learn where I tap" moves the touch areas, "Learn from my slips" weighs confused letters in the correction and stops what you keep taking back. Numbers only, no words.
-- The 123 and #+= pages are arranged as on the iPhone and lost the number pad key; mail and web address fields show keys such as @ or .com. Clipboard and settings: hold the emoji key.
-- The bottom row is the iPhone's (123, emoji, space, enter), and the 123 and #+= pages are arranged as on the iPhone. Mail and web address fields show keys such as @ or .com.
-- Clipboard and settings are on the emoji key: hold it. The floating and the split keyboard are gone.
-- Brackets and quotes close by themselves (switch it off under Writing). Caps lock ends once a message is sent. An emoji from the suggestions goes next to the word.
-- The toolbar stays open while you use arrows, undo and redo, switched-on keys are coloured, and closing the number pad or D-pad returns to the letters.
-- Fixed: your typing record no longer loses touches when fingers overlap or you swipe the next word, and it knows how long the space bar was held.
-- A copied one-time code or card number shows as asterisks in the suggestion. The settings search asks for the language of the settings.
-- Fewer wrong letters: higher keys in landscape (a height you set stays), edge touches hit a key, and in portrait the letters react a little further left.
-- New: a debug log, on from the start, records speed and faults, never what you type. It is under Help and about.
-- New: `tools/replay` compares your recorded typing in Cadmus and HeliBoard 4.2, `tools/usage-report` turns it into numbers without words.
-- Fixed: the typing record no longer loses touches when fingers overlap or you swipe the next word, keeps period and comma, and knows how long the space bar was held.
-- A copied one-time code or card number shows as asterisks in the suggestion. The settings have a field to try the keyboard in, and their search field uses your language.
-- Fewer wrong letters: higher keys in landscape, touches at the edge hit a key, and letters in portrait react a little further left.
-- New: a debug log that records speed and faults, never what you type (Help and about), and tools to compare your recorded typing without showing words.
-- Fixed: single letters and links are not underlined, a space follows punctuation without suggestions, words starting with digits are suggested earlier, - and + offer a minus sign.
-- Fixed: your typing record no longer loses touches when you type fast or fingers overlap, and knows how long the space bar was held.
+- iPhone bottom row and 123/#+= pages; mail and web fields add @ or .com; clipboard and settings: hold the emoji key.
+- Gone: floating and split keyboard, the number pad key on the 123 page, the dead "Arrow key pad" switch.
+- New: select a word and tap a suggestion to replace it; brackets and quotes close by themselves; clearing the clipboard in its view can be undone.
+- New, both off: "Learn where I tap" and "Learn from my slips" (numbers only). A new word is learned after two uses, four if it looks like a typo.
+- Keys: fewer wrong letters at edges and in landscape; Cut takes the whole text, Copy ends the selection; the toolbar stays open for arrows and undo.
+- Text: ẞ in all capitals, codes and card numbers suggested as asterisks, links not underlined, spell check in all keyboard languages.
+- New: a debug log without your words (Help and about), a field to try the keyboard in Settings, tools to compare recorded typing.
+- Fixed: the typing record loses no touches when you type fast and knows how long the space bar was held.
 
 ## 0.6.0
 
