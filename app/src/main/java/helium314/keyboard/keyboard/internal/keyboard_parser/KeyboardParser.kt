@@ -18,6 +18,9 @@ import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.LayoutType
 import helium314.keyboard.latin.utils.POPUP_KEYS_LAYOUT
 import helium314.keyboard.latin.utils.POPUP_KEYS_NUMBER
+import helium314.keyboard.latin.utils.LayoutUtilsCustom
+import helium314.keyboard.latin.utils.ToolbarKey
+import helium314.keyboard.latin.utils.toolbarKeyStrings
 import helium314.keyboard.latin.utils.replaceFirst
 import helium314.keyboard.latin.utils.splitAt
 import helium314.keyboard.latin.utils.sumOf
@@ -233,19 +236,22 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
             return
         // replace comma / period if 2 keys in normal bottom row
         if (baseKeys.last().size == 2) {
-            val newComma = baseKeys.last()[0]
-            functionalKeysBottom.replaceFirst(
-                { it.label == KeyLabel.COMMA || it.groupId == KeyData.GROUP_COMMA},
-                { newComma.copy(newGroupId = 1, newType = newComma.type, newLabelFlags = it.labelFlags or newComma.labelFlags) }
-            )
-            val newPeriod = baseKeys.last()[1]
-            functionalKeysBottom.replaceFirst(
-                { it.label == KeyLabel.PERIOD || it.groupId == KeyData.GROUP_PERIOD},
-                { newPeriod.copy(newGroupId = 2, newType = newPeriod.type, newLabelFlags = it.labelFlags or newPeriod.labelFlags) }
-            )
+            val (newComma, newPeriod) = baseKeys.last()
+            // the default row has no comma and period keys, then the two keys go left and right of the space bar
+            functionalKeysBottom.replaceOrAddBesideSpace(newComma, KeyData.GROUP_COMMA, KeyLabel.COMMA, 0)
+            functionalKeysBottom.replaceOrAddBesideSpace(newPeriod, KeyData.GROUP_PERIOD, KeyLabel.PERIOD, 1)
             baseKeys.removeAt(baseKeys.lastIndex)
         }
         baseKeys.add(mutableListOf())
+    }
+
+    private fun MutableList<KeyData>.replaceOrAddBesideSpace(key: KeyData, group: Int, label: String, offset: Int) {
+        // the emoji key carries the popups of the comma key, but it must stay
+        val old = indexOfFirst { it.label == label || (it.groupId == group && it.label != toolbarKeyStrings[ToolbarKey.EMOJI]) }
+        if (old >= 0)
+            set(old, key.copy(newGroupId = group, newType = key.type, newLabelFlags = get(old).labelFlags or key.labelFlags))
+        else
+            add(indexOfFirst { it.label == KeyLabel.SPACE } + offset, key.copy(newGroupId = group, newType = key.type))
     }
 
     // ideally we would get all functional keys in a nice list of pairs from the start, but at least it works...
@@ -283,13 +289,21 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
     }
 
     private fun addSymbolPopupKeys(baseKeys: MutableList<MutableList<KeyData>>) {
-        val layout = LayoutParser.parseLayout(LayoutType.SYMBOLS, params, context)
-        layout.forEachIndexed { i, row ->
+        symbolPopupLayout().forEachIndexed { i, row ->
             val baseRow = baseKeys.getOrNull(i) ?: return@forEachIndexed
             row.forEachIndexed { j, key ->
                 baseRow.getOrNull(j)?.popup?.symbol = key.label
             }
         }
+    }
+
+    // the default symbols view is arranged like on the iPhone; holding a letter still gives the same symbols as before
+    private fun symbolPopupLayout(): List<List<KeyData>> {
+        val name = params.mId.subtype.layouts[LayoutType.SYMBOLS] ?: Settings.readDefaultLayoutName(LayoutType.SYMBOLS, context.prefs())
+        if (LayoutUtilsCustom.isCustomLayout(name))
+            return LayoutParser.parseLayout(LayoutType.SYMBOLS, params, context)
+        val text = context.assets.open("cadmus/symbol_popups.txt").reader().use { it.readText() }
+        return LayoutParser.parseSimpleString(text)
     }
 
     private fun getNumberRow(): MutableList<KeyData> =

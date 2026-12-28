@@ -3,11 +3,14 @@ package helium314.keyboard
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.text.InputType
 import android.view.View
+import android.view.inputmethod.EditorInfo
 import androidx.core.content.edit
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.KeyboardElement
 import helium314.keyboard.keyboard.internal.LayoutDirective
+import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.common.LocaleUtils.constructLocale
 import helium314.keyboard.latin.settings.Settings
@@ -42,7 +45,7 @@ import kotlin.test.assertTrue
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(shadows = [ShadowInputMethodManager2::class, ShadowProximityInfo::class])
 class KeyboardPictureTest {
-    private fun start(qualifiers: String): Pair<KeyboardSwitcher, View> {
+    private fun start(qualifiers: String, inputType: Int? = null): Pair<KeyboardSwitcher, View> {
         RuntimeEnvironment.setQualifiers(qualifiers)
         System.getenv("CADMUS_SETTINGS")?.takeIf { it.isNotEmpty() }?.let { restore(File(it).readLines()) }
         val ime = Robolectric.setupService(LatinIME::class.java)
@@ -50,6 +53,7 @@ class KeyboardPictureTest {
         val subtype = if (ime.prefs().contains(Settings.PREF_SELECTED_SUBTYPE)) SubtypeSettings.getSelectedSubtype(ime.prefs())
             else SubtypeSettings.getEnabledSubtypes().first { it.locale() == "de-DE".constructLocale() }
         ime.switchToSubtype(subtype)
+        inputType?.let { type -> ime.onStartInput(EditorInfo().apply { this.inputType = type }, false) }
         val switcher = KeyboardSwitcher.getInstance()
         val view = switcher.onCreateInputView(ime, false)
         switcher.reloadMainKeyboard()
@@ -108,12 +112,50 @@ class KeyboardPictureTest {
         assertTrue(enabled.all { it.mainLayoutName() == "qwertz" && it.hasExtraValueOf("SecondaryLocales") })
     }
 
-    @Test fun commaAndPeriodBesideSpace() {
+    /** labels or icons of the whole bottom row */
+    private fun bottomRow(switcher: KeyboardSwitcher): List<String?> {
+        val row = switcher.keyboard!!.sortedKeys.filter { !it.isSpacer }
+        val space = row.first { it.code == ' '.code }
+        return row.filter { it.y == space.y }.sortedBy { it.x }
+            .map { if (it.code == ' '.code) "space" else it.label ?: it.iconName }
+    }
+
+    @Test fun bottomRowOfATextFieldIsTheIPhones() {
         val (switcher, _) = start(PORTRAIT)
-        assertEquals(listOf<String?>(",", "."), besideSpace(switcher))
+        assertEquals(listOf<String?>("123", "emoji_normal_key", "space", "enter_key"), bottomRow(switcher))
+        val space = switcher.keyboard!!.getKey(' '.code)!!
+        assertTrue(space.width + space.horizontalGap > 0.48f * switcher.keyboard!!.mOccupiedWidth)
+        // what sat on the comma key is on the emoji key
+        assertTrue(switcher.keyboard!!.getKey(KeyCode.EMOJI)!!.popupKeys!!.any { it.mCode == KeyCode.SETTINGS })
         switcher.toggleLayout(LayoutDirective.Utility.SYMBOLS, 0, null)
-        assertEquals(KeyboardElement.SYMBOLS, switcher.keyboard!!.mId.element)
-        assertEquals(listOf<String?>(",", "."), besideSpace(switcher))
+        assertEquals(listOf<String?>("ABC", "emoji_normal_key", "space", "enter_key"), bottomRow(switcher))
+    }
+
+    @Test fun mailAndAddressFieldsShowTheirCharacters() {
+        for ((type, expected) in listOf(
+            InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS to listOf("123", "emoji_normal_key", "space", "@", ".", "enter_key"),
+            InputType.TYPE_TEXT_VARIATION_URI to listOf("123", ".", "/", "space", ".com", "enter_key"),
+        )) {
+            val (switcher, _) = start(PORTRAIT, InputType.TYPE_CLASS_TEXT or type)
+            assertEquals(expected, bottomRow(switcher))
+        }
+    }
+
+    @Test fun symbolPagesAreTheIPhones() {
+        val (switcher, _) = start(PORTRAIT)
+        fun row(of: Char) = switcher.keyboard!!.sortedKeys.filter { !it.isSpacer }.let { keys ->
+            val y = keys.first { it.code == of.code }.y
+            keys.filter { it.y == y && it.code > ' '.code }.sortedBy { it.x }.joinToString("") { it.label!! }
+        }
+        // holding a letter still gives the symbols it gave before
+        assertTrue(switcher.keyboard!!.getKey('a'.code)!!.popupKeys!!.any { it.mCode == '@'.code })
+        switcher.toggleLayout(LayoutDirective.Utility.SYMBOLS, 0, null)
+        assertEquals("1234567890", row('1'))
+        assertEquals("-/:;()€&@\"", row('-'))
+        assertEquals(".,?!'", row('?'))
+        switcher.toggleLayout(LayoutDirective.Utility.SYMBOLS_SHIFTED, 0, null)
+        assertEquals("[]{}#%^*+=", row('['))
+        assertEquals(".,?!'", row('?'))
     }
 
     @Test fun drawAll() {

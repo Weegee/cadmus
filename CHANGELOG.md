@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The bottom row is the iPhone's now: 123, emoji, space, enter. The comma and period keys are gone; type the space bar twice for a period (on from the start), or find both under 123.
+- Mail and web address fields show @ and period, or period, slash and .com.
+- The 123 and #+= pages are arranged like on the iPhone. Holding a letter gives the same symbols as before.
+- An apostrophe typed under 123 takes you back to the letters.
+- The number pad key left the 123 page. The clipboard and settings that sat on the comma key are now on the emoji key: hold it.
 - New: a debug log, on from the start, records speed and faults, never what you type. Switch it off, save, share or delete it under Help and about.
 - The typing record, if you turn it on, now also keeps where you tap period and comma, and your own report shows it.
 - A script in `tools/usage-report` turns your own typing records into numbers, in German or English, without writing out a single word.
