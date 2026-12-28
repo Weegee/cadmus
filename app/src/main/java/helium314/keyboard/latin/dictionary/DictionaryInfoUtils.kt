@@ -9,7 +9,7 @@ import android.content.Context
 import android.text.TextUtils
 import com.android.inputmethod.latin.utils.BinaryDictionaryUtils
 import helium314.keyboard.cadmus.EmojiDictionaries
-import helium314.keyboard.latin.common.FileUtils
+import helium314.keyboard.cadmus.writeWhole
 import helium314.keyboard.latin.common.LocaleUtils.constructLocale
 import helium314.keyboard.latin.common.loopOverCodePoints
 import helium314.keyboard.latin.define.DecoderSpecificConstants
@@ -145,10 +145,9 @@ object DictionaryInfoUtils {
         val cacheDir = getCacheDirectoryForLocale(locale, context) ?: return null
         val targetFile = File(cacheDir, "${dictionaryFileName.substringBefore("_")}.dict")
         try {
-            FileUtils.copyStreamToNewFile(
-                context.assets.open(ASSETS_DICTIONARY_FOLDER + File.separator + dictionaryFileName),
-                targetFile
-            )
+            // several loaders may unpack and read the same file at once
+            writeWhole(context.assets.open(ASSETS_DICTIONARY_FOLDER + File.separator + dictionaryFileName),
+                targetFile, context.cacheDir)
         } catch (e: IOException) {
             Log.e(TAG, "Could not extract assets dictionary $dictionaryFileName", e)
             return null
