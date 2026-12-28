@@ -10,7 +10,7 @@
 - Cut without a selection takes the whole text, Copy ends the selection, and words in all capitals keep ß as ẞ.
 - Caps lock ends once your message is sent, and an emoji from the suggestions goes next to the word instead of replacing it.
 - The toolbar stays open while you use its arrows, undo and redo, and switched-on keys have a coloured background.
-- The top of the settings has a field to try the keyboard in.
+- Brackets and quotes close by themselves (switch it off under Writing), and the top of the settings has a field to try the keyboard in.
 - Fixed: single letters and links are no longer underlined, fields without suggestions get the space after punctuation, words starting with digits are suggested earlier, and - and + offer a real minus sign.
 - A copied one-time code or card number shows as asterisks in the suggestion, where a tap still pastes it.
 - The search field of the settings asks your keyboard for the language of the settings.

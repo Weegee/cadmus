@@ -112,6 +112,7 @@ public final class InputLogic {
     public LastComposedWord mLastComposedWord = LastComposedWord.NOT_A_COMPOSED_WORD;
     // This has package visibility so it can be accessed from InputLogicHandler.
     /* package */ final WordComposer mWordComposer;
+    private final helium314.keyboard.cadmus.AutoClose mAutoClose = new helium314.keyboard.cadmus.AutoClose();
     public final RichInputConnection mConnection;
     private final RecapitalizeStatus mRecapitalizeStatus = new RecapitalizeStatus();
 
@@ -159,6 +160,7 @@ public final class InputLogic {
      * @param settingsValues the current settings values
      */
     public void startInput(final SettingsValues settingsValues) {
+        mAutoClose.newField();
         mConnection.onStartInput();
         resetComposingState(true /* alsoResetLastComposedWord */);
         mDeleteCount = 0;
@@ -1216,7 +1218,7 @@ public final class InputLogic {
 
             enterInlineEmojiSearchIfNeeded(codePoint, settingsValues);
 
-            mConnection.commitCodePoint(codePoint);
+            commitAndClose(codePoint, settingsValues);
 
             if (isInlineEmojiSearchAction()) {
                 inputTransaction.setRequiresUpdateSuggestions();
@@ -1228,6 +1230,34 @@ public final class InputLogic {
         }
 
         inputTransaction.requireShiftUpdate(InputTransaction.SHIFT_UPDATE_NOW);
+    }
+
+    private void commitAndClose(final int codePoint, final SettingsValues settingsValues) {
+        // not where marks are typed one by one: passwords, addresses, terminals
+        if (!settingsValues.mAutoClose || !settingsValues.shouldInsertSpacesAutomatically() || mConnection.hasSelection()
+                || InputTypeUtils.isUriOrEmailType(settingsValues.mInputAttributes.mInputType)) {
+            mConnection.commitCodePoint(codePoint);
+            return;
+        }
+        final int before = mConnection.getCodePointBeforeCursor();
+        final int after = codePointAfterCursor();
+        if (mAutoClose.typesOver(codePoint, after)) {
+            final int position = mConnection.getExpectedSelectionStart() + 1;
+            mConnection.setSelection(position, position);
+            return;
+        }
+        mConnection.commitCodePoint(codePoint);
+        final int closer = mAutoClose.closerFor(codePoint, before, after);
+        if (closer != 0) {
+            final int position = mConnection.getExpectedSelectionStart();
+            mConnection.commitCodePoint(closer);
+            mConnection.setSelection(position, position);
+        }
+    }
+
+    private int codePointAfterCursor() {
+        final CharSequence after = mConnection.getTextAfterCursor(2, 0);
+        return TextUtils.isEmpty(after) ? Constants.NOT_A_CODE : Character.codePointAt(after, 0);
     }
 
     /** Deletes the selection, or the character after the cursor. Does not touch the shift state, it would end deleting forward. */
@@ -1276,6 +1306,10 @@ public final class InputLogic {
             resetEntireInputState(mConnection.getExpectedSelectionStart(),
                     mConnection.getExpectedSelectionEnd(), true /* clearSuggestionStrip */);
             // When we exit this if-clause, mWordComposer.isComposingWord() will return false.
+        }
+        if (!mWordComposer.isComposingWord() && !mConnection.hasSelection()
+                && mAutoClose.deletesPair(mConnection.getCodePointBeforeCursor(), codePointAfterCursor())) {
+            mConnection.deleteTextAfterCursor(1);
         }
         if (mWordComposer.isComposingWord()) {
             if (mWordComposer.isBatchMode()) {

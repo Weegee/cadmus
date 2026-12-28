@@ -112,6 +112,7 @@ object Defaults {
     const val PREF_SHIFT_DELETE_FORWARD = true
     const val PREF_CURSOR_SPEED = 100
     const val PREF_AUTOSPACE_AFTER_PUNCTUATION = true
+    const val PREF_AUTO_CLOSE = true
     const val PREF_AUTOSPACE_AFTER_SUGGESTION = true
     const val PREF_AUTOSPACE_AFTER_GESTURE_TYPING = true
     const val PREF_AUTOSPACE_BEFORE_GESTURE_TYPING = true

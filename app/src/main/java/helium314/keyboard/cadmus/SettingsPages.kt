@@ -117,6 +117,7 @@ private fun writingSections(prefs: SharedPreferences): List<SettingsSection> {
         SettingsSection(R.string.cadmus_section_spaces, listOfNotNull(
             Settings.PREF_KEY_USE_DOUBLE_SPACE_PERIOD,
             Settings.PREF_AUTOSPACE_AFTER_PUNCTUATION,
+            Settings.PREF_AUTO_CLOSE,
             Settings.PREF_AUTOSPACE_AFTER_SUGGESTION,
             Settings.PREF_AUTOSPACE_BEFORE_GESTURE_TYPING.takeIf { swipes },
             Settings.PREF_AUTOSPACE_AFTER_GESTURE_TYPING.takeIf { swipes },

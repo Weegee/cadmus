@@ -902,6 +902,7 @@ class InputLogicTest {
 
     /** the tests were written for these values, Cadmus starts with others */
     private fun useHeliBoardDefaults() = latinIME.prefs().edit {
+        putBoolean(Settings.PREF_AUTO_CLOSE, false)
         putBoolean(Settings.PREF_AUTOSPACE_AFTER_PUNCTUATION, false)
         putBoolean(Settings.PREF_URL_DETECTION, false)
         putBoolean(Settings.PREF_KEY_USE_DOUBLE_SPACE_PERIOD, true)
@@ -1036,6 +1037,22 @@ class InputLogicTest {
         chainInput("pizza")
         pickSuggestion("\uD83C\uDF55")
         assertEquals("pizza \uD83C\uDF55", text)
+    }
+
+    @Test fun bracketsAndQuotesCloseThemselves() {
+        latinIME.prefs().edit { putBoolean(Settings.PREF_AUTO_CLOSE, true) }
+        // the input helpers expect nothing behind the cursor to change, so these go to the keyboard directly
+        setText("")
+        "(a)".forEach { latinIME.onEvent(Event.createEventForCodePointFromUnknownSource(it.code)) }
+        assertEquals("(a)", text) // the closing bracket is typed over, not doubled
+        setText("")
+        latinIME.onEvent(Event.createEventForCodePointFromUnknownSource('('.code))
+        assertEquals("()", text)
+        latinIME.onEvent(Event.createSoftwareKeypressEvent(KeyCode.DELETE, 0, 0, 0, false))
+        assertEquals("", text)
+        latinIME.onEvent(Event.createEventForCodePointFromUnknownSource('"'.code))
+        assertEquals("\"\"", text)
+        assertEquals("\"", textBeforeCursor)
     }
 
     private fun pickSuggestion(suggestion: String, wordToReplace: String? = null) {

@@ -40,6 +40,7 @@ Form w5zm98 was answered on 2026-12-28. Build: 551, 818, 890, 908, 1005, 1803, 1
 | 2693 | Closing the number pad or D-pad returns to the letters | `InputTest` |
 | 2704 | An emoji from the strip goes next to the word | `InputLogicTest` |
 | 2905 | A test field at the top of the settings | rendered only |
+| 2483 | Brackets and quotes close by themselves, with a switch | `InputLogicTest` |
 
 ## To take over
 
@@ -121,7 +122,6 @@ No change in the code or the changelog shows that these are fixed.
 | 1005 | Offer several copied texts at once |
 | 818, 2053 | Sort pinned entries yourself |
 | 890 | Suggestions for a selected word |
-| 2483 | Quotes and brackets close by themselves |
 
 2230 and 2304 are the same wish as 771, 1699 and 2966, which is not built.
 

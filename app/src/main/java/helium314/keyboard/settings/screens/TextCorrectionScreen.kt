@@ -90,6 +90,9 @@ fun createCorrectionSettings(context: Context) = createTypingRecorderSettings(co
     ) {
         SwitchPreference(it, Defaults.PREF_KEY_USE_DOUBLE_SPACE_PERIOD)
     },
+    Setting(context, Settings.PREF_AUTO_CLOSE, R.string.cadmus_auto_close) {
+        SwitchPreference(it, Defaults.PREF_AUTO_CLOSE)
+    },
     Setting(context, Settings.PREF_AUTOSPACE_AFTER_PUNCTUATION,
         R.string.autospace_after_punctuation, R.string.autospace_after_punctuation_summary
     ) {
