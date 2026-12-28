@@ -57,7 +57,7 @@ fun createDebugLogSettings(context: Context) = listOf(
             enabled = value
         }
         Preference(name = setting.title, description = setting.description, onClick = { set(!enabled) },
-            icon = R.drawable.ic_settings_about_log) {
+            icon = R.drawable.ic_settings_advanced) {
             Switch(checked = enabled, onCheckedChange = ::set)
         }
     },
