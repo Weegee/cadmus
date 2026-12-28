@@ -189,6 +189,20 @@ class InputLogicTest {
         assertEquals(listOf("open text", "******"), chipTexts())
     }
 
+    @Test fun `a text pasted from the row is not offered again on its own`() {
+        forgetClips()
+        copy("older")
+        Thread.sleep(5)
+        copy("newest")
+        val row = latinIME.clipboardHistoryManager.getClipboardSuggestionView(null, LinearLayout(latinIME)) as ViewGroup
+        row.getChildAt(0).findViewById<TextView>(R.id.clipboard_suggestion_text).performClick()
+        assertEquals("newest", text)
+        setText("")
+        val dao = ClipboardDao.getInstance(latinIME)!!
+        dao.remove(dao.getAll().first { it.text == "older" }.id)
+        assertFalse(isClipSuggested())
+    }
+
     @Test fun `only texts seen being copied stand side by side`() {
         forgetClips()
         copySecret("S3cret")
