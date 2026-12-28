@@ -5,18 +5,32 @@
     { "label": "delete", "width": 0.15 }
   ],
   [
-    { "label": "symbol_alpha", "width": 0.12 },
-    { "$": "keyboard_state_selector", "languageKeyEnabled": { "$": "keyboard_state_selector", "alphabet": { "label": "language_switch" }}},
-    { "$": "keyboard_state_selector", "emojiKeyEnabled": { "$": "keyboard_state_selector", "alphabet": { "label": "emoji" }}},
-    { "$": "keyboard_state_selector", "symbols": { "label": "numpad" } },
     { "$": "variation_selector",
-      "default":  { "label": "comma", "labelFlags": 1073741824 },
-      "email":    { "label": "@", "labelFlags": 1073741824, "groupId": 1, "type": "function" },
-      "uri":      { "label": "/", "labelFlags": 1073741824, "groupId": 1, "type": "function" }
+      "default": { "$": "keyboard_state_selector",
+        "emojiKeyEnabled": { "label": "symbol_alpha", "width": 0.125 },
+        "default": { "label": "symbol_alpha", "width": 0.25 }
+      },
+      "uri": { "label": "symbol_alpha", "width": 0.125 }
     },
+    { "$": "keyboard_state_selector", "languageKeyEnabled": { "$": "keyboard_state_selector", "alphabet": { "label": "language_switch" }}},
+    { "$": "variation_selector",
+      "default": { "$": "keyboard_state_selector", "emojiKeyEnabled": { "$": "keyboard_state_selector",
+        "alphabet": { "label": "emoji", "width": 0.125, "groupId": 1 },
+        "symbols": { "label": "emoji", "width": 0.125, "groupId": 1 },
+        "moreSymbols": { "label": "emoji", "width": 0.125, "groupId": 1 }
+      }},
+      "uri": { "label": ".", "width": 0.125, "labelFlags": 1073741824, "groupId": 2 }
+    },
+    { "$": "variation_selector", "uri": { "label": "/", "width": 0.125, "labelFlags": 1073741824 } },
     { "label": "space" },
     { "$": "keyboard_state_selector", "dpad": { "label": "symbol" } },
-    { "label": "period", "labelFlags": 1073741824 },
-    { "label": "action", "width": 0.2, "labelFlags": 1073741824 }
+    { "$": "variation_selector",
+      "email": { "label": "@", "width": 0.125, "labelFlags": 1073741824 },
+      "uri": { "label": "com", "width": 0.125, "labelFlags": 1073741824 }
+    },
+    { "$": "variation_selector",
+      "email": { "label": ".", "width": 0.125, "labelFlags": 1073741824, "groupId": 2 }
+    },
+    { "label": "action", "width": 0.25, "labelFlags": 1073741824 }
   ]
 ]
