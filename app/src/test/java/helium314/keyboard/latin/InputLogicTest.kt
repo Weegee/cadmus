@@ -1060,6 +1060,8 @@ class InputLogicTest {
         setCursorPosition(0, 3)
         ShadowKeyboardSwitcher.keyboard = keyboard
         latinIME.mInputLogic.restartSuggestionsOnWordTouchedByCursor(settingsValues)
+        // the lookup is a message for the suggestion thread: run it here
+        messages.filter { it.target !== latinIME.mHandler }.forEach { messages.remove(it); it.target.dispatchMessage(it) }
         handleMessages()
         ShadowKeyboardSwitcher.keyboard = null
         assertEquals("teh", latinIME.mInputLogic.mSuggestedWords.typedWordInfo?.word)
