@@ -267,8 +267,8 @@ msgstr "Sprache (Vorgabe: vom System)"
 msgid "width of the screen (default: %(default)s, Pixel 8 Pro)"
 msgstr "Breite des Bildschirms (Vorgabe: %(default)s, Pixel 8 Pro)"
 
-msgid "touches needed for a statement (default: %(default)s)"
-msgstr "nötige Berührungen für eine Aussage (Vorgabe: %(default)s)"
+msgid "cases needed for a statement (default: %(default)s)"
+msgstr "nötige Fälle für eine Aussage (Vorgabe: %(default)s)"
 
 msgid "show this help"
 msgstr "diese Hilfe zeigen"
@@ -323,3 +323,9 @@ msgstr "Langdrücke je 1000 Zeichen"
 
 msgid "Too few words for a statement: %d, needed at least %d."
 msgstr "Zu wenige Wörter für eine Aussage: %d, nötig sind mindestens %d."
+
+msgid "too little data (n=%d, needed %d)"
+msgstr "zu wenige Daten (n=%d, nötig %d)"
+
+msgid "11 columns rest on an assumption: without %d own touches on a new key, ü is taken to scatter like p, ö and ä like l, and ß stays a long press. The 95 percent interval covers only the sample, not this assumption."
+msgstr "11 Spalten beruhen auf einer Annahme: Ohne %d eigene Berührungen auf einer neuen Taste streut ü wie p, ö und ä wie l, und ß bleibt Langdruck. Der 95-Prozent-Bereich deckt nur die Stichprobe ab, nicht diese Annahme."

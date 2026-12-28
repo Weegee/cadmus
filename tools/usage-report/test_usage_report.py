@@ -197,6 +197,19 @@ class CommandLine(unittest.TestCase):
         out = run(self.directory.name, "--lang", "en", "--min-n", "1000", "-o", "-")[1]
         self.assertIn("needed at least 1000", out)
 
+    def test_a_thin_line_says_how_much_is_needed(self):
+        report.set_language("en")
+        rows = [layout()] + [word("blafa", b=str(i)) for i in range(40)] + [word("zorp", "zörp", kind=2)]
+        folder_with(self.directory.name, rows)
+        out = run(self.directory.name, "--lang", "en", "-o", "-")[1]
+        line = next(text for text in out.splitlines() if text.startswith("| written by: correction"))
+        self.assertIn("too little data (n=1, needed 30)", line)
+
+    def test_the_assumption_for_eleven_columns_stands_in_the_report(self):
+        for language, text in (("en", "rest on an assumption"), ("de", "beruhen auf einer Annahme")):
+            out = run(self.directory.name, "--lang", language, "--min-n", "1", "-o", "-")[1]
+            self.assertIn(text, out)
+
     def test_exit_codes(self):
         empty = tempfile.TemporaryDirectory()
         self.addCleanup(empty.cleanup)

@@ -59,6 +59,7 @@ def load_catalog(path):
 
 _catalog = {}
 _german = False
+_min_n = 30  # cases a line needs for a statement, --min-n
 
 
 def _(text):
@@ -84,10 +85,14 @@ def num(value, digits=1):
     return text.replace(".", ",") if _german else text
 
 
+def thin(count):
+    return _("too little data (n=%d, needed %d)") % (count, _min_n)
+
+
 def share(hits, total):
     """percentage with the 95 % Wilson interval and the count"""
-    if not total:
-        return "–"
+    if total < _min_n:
+        return thin(total)
     p, z = hits / total, 1.96
     middle = (p + z * z / (2 * total)) / (1 + z * z / total)
     half = z * math.sqrt(p * (1 - p) / total + z * z / (4 * total * total)) / (1 + z * z / total)
@@ -95,16 +100,16 @@ def share(hits, total):
 
 
 def mean_sd(values, digits=2):
-    if not values:
-        return "–"
+    if len(values) < _min_n:
+        return thin(len(values))
     sd = statistics.stdev(values) if len(values) > 1 else None
     return f"{num(statistics.fmean(values), digits)} ± {num(sd, digits)}"
 
 
 def quartiles(values, digits=0):
     """median with the quartiles"""
-    if not values:
-        return "–"
+    if len(values) < _min_n:
+        return thin(len(values))
     if len(values) < 2:
         return f"{num(values[0], digits)} (n=1)"
     low, middle, high = statistics.quantiles(values, n=4, method="inclusive")
@@ -477,8 +482,8 @@ def overview(data, words, language, orientation):
         (_("Words corrected later or taken back"), share(sum(w.corrected or w.reverted for w in words), len(words))),
         (_("Swipes deleted at once"), share(rejected, rejected + len(swiped))),
         (_("Delete presses per 100 characters"), f"{num(100 * deletes / chars)} ({num(100 * max(0, deletes - spread) / chars)}–"
-                                               f"{num(100 * (deletes + spread) / chars)}, n={chars})" if chars else "–"),
-        (_("Long presses per 1000 characters"), f"{num(1000 * long / new_chars)} (n={new_chars})" if new_chars else "–"),
+                                               f"{num(100 * (deletes + spread) / chars)}, n={chars})" if chars >= _min_n else thin(chars)),
+        (_("Long presses per 1000 characters"), f"{num(1000 * long / new_chars)} (n={new_chars})" if new_chars >= _min_n else thin(new_chars)),
         (_("False corrections, of automatic ones"), share(reverted, len(auto))),
         (_("Pause between two letters in ms, median (quartiles)"), quartiles(pauses)),
         (_("Speed inside a word, words per minute, median (quartiles)"), quartiles([12000 / p for p in pauses])),
@@ -520,7 +525,7 @@ def umlaut_report(words, samples):
     tap_held = [s.held for s in samples if not s.long and s.held is not None]
     pause_umlaut = [s.pause for s in samples if s.char in UMLAUTS and s.pause]
     pause_other = [s.pause for s in samples if s.char not in UMLAUTS and s.char != " " and s.pause]
-    rows = [(_("Umlauts and ß per 1000 characters"), f"{num(1000 * total / chars)} (n={total})" if chars else "–")]
+    rows = [(_("Umlauts and ß per 1000 characters"), f"{num(1000 * total / chars)} (n={chars})" if chars >= _min_n else thin(chars))]
     rows += [(_("written by: %s") % way, share(count, total)) for way, count in ways.most_common()]
     wrong = lambda ws: share(sum(w.corrected or w.reverted or mistyped(w) for w in ws if not w.swipe),
                              sum(not w.swipe for w in ws))
@@ -662,13 +667,20 @@ def trace_rows(traces):
 
 
 def layout_table(result, n):
-    return table([_("Columns"), _("Row height"), _("Hit areas lower by"), _("Missed"), _("95 percent interval"),
+    text = table([_("Columns"), _("Row height"), _("Hit areas lower by"), _("Missed"), _("95 percent interval"),
                   _("Long presses for umlauts per 1000 letters")],
                  [(columns, f"{num(100 * height, 0)} %", f"{num(100 * shift, 0)} %", f"{num(100 * miss)} %",
                    interval(miss, n), num(long)) for columns, height, shift, miss, long in result])
+    if any(row[0] == 11 for row in result):
+        text += "\n" + _("11 columns rest on an assumption: without %d own touches on a new key, ü is taken to scatter like p, "
+                         "ö and ä like l, and ß stays a long press. The 95 percent interval covers only the sample, "
+                         "not this assumption.") % _min_n + "\n"
+    return text
 
 
 def build_reports(data, screen_mm, min_n):
+    global _min_n
+    _min_n = min_n
     groups = defaultdict(list)
     for word in data.words:
         groups[word.language, word.orientation].append(word)
@@ -767,7 +779,7 @@ def parse(argv):
     parser.add_argument("--screen-mm", type=float, default=69.7, metavar="MM",
                         help=_("width of the screen (default: %(default)s, Pixel 8 Pro)"))
     parser.add_argument("--min-n", type=int, default=30, metavar="N",
-                        help=_("touches needed for a statement (default: %(default)s)"))
+                        help=_("cases needed for a statement (default: %(default)s)"))
     parser.add_argument("-h", "--help", action="help", help=_("show this help"))
     return parser.parse_args(argv)
 
