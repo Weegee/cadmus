@@ -768,6 +768,10 @@ public final class InputLogic {
                             event.getX(), event.getY(), event.isKeyRepeat());
                     handleBackspaceEvent(backspaceEvent, inputTransaction, false); // todo: this is unlearning the word (we should reconsider this anyway)
                     inputTransaction.setDidAffectContents();
+                } else { // like copy, cut takes the whole text when nothing is selected
+                    commitTyped(inputTransaction.getSettingsValues(), LastComposedWord.NOT_A_SEPARATOR);
+                    mConnection.cutAll();
+                    inputTransaction.setDidAffectContents();
                 }
                 break;
             case KeyCode.WORD_LEFT:

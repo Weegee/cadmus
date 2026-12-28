@@ -1,5 +1,7 @@
 package helium314.keyboard
 
+import helium314.keyboard.latin.common.Constants
+import helium314.keyboard.event.Event
 import kotlin.test.assertFalse
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.settings.Settings
@@ -149,6 +151,13 @@ class InputTest {
     @Test fun flickUpOnDeleteJoinsWords() = assertEquals("Haustür", moveUp(KeyCode.DELETE, 0.9f, 100, "Haus Tür"))
 
     @Test fun aTapOnDeleteThatSlipsDeletes() = assertEquals("Hau", moveUp(KeyCode.DELETE, 0.1f, 100, "Haus"))
+
+    @Test fun cutWithoutSelectionCutsEverything() {
+        latinIME.onTextInput("one two")
+        latinIME.onEvent(Event.createSoftwareKeypressEvent(KeyCode.CLIPBOARD_CUT, 0,
+            Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false))
+        assertEquals(android.R.id.cut, ShadowInputMethodService.lastContextMenuAction)
+    }
 
     private fun touchKey(code: Int, action: Int, eventTime: Long = 0L) {
         val kb = keyboardSwitcher.keyboard!!

@@ -798,6 +798,13 @@ public final class RichInputConnection implements PrivateCommandPerformer {
         return reloadTextCache();
     }
 
+    /** the app runs both in this order, so it also does the deleting */
+    public void cutAll() {
+        if (!isConnected()) return;
+        mIC.performContextMenuAction(android.R.id.selectAll);
+        mIC.performContextMenuAction(android.R.id.cut);
+    }
+
     public void selectAll() {
         if (!isConnected()) return;
         if (mExpectedSelStart != mExpectedSelEnd && mExpectedSelStart == 0 && !hasTextAfterCursor()) { // all text already selected
