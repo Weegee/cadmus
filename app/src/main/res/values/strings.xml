@@ -929,6 +929,7 @@ New dictionary:
     <string name="cadmus_save_log_summary">Every message in full. Can contain words you typed.</string>
     <!-- Label of the space bar while a space is waiting for the next word; Backspace takes it back -->
     <string name="pending_space">␣ pending · ⌫ removes it</string>
-    <!-- Screen reader name of the handle that drags a pinned clip to another place -->
-    <string name="move_clip">Move</string>
+    <!-- Screen reader actions on a pinned clip, the same as dragging its handle -->
+    <string name="move_clip_up">Move up</string>
+    <string name="move_clip_down">Move down</string>
 </resources>

@@ -106,11 +106,11 @@ class ClipboardHistoryManager(
         val timeStamp = ClipboardManagerCompat.getClipTimestamp(clipData)
         if (timeStamp == latinIME.prefs().getLong(PREF_DELETED_CLIP, 0)) return // Android still holds it, but the user does not want to see it
 
-        if (ClipboardManagerCompat.getClipSensitivity(description) == true) SeveralClips.rememberSecret(timeStamp)
 
         if (description.hasMimeType("text/*")) {
             val content = textOf(clipItem)
             if (content.isEmpty()) return
+            SeveralClips.remember(content, timeStamp, ClipboardManagerCompat.getClipSensitivity(description) == true)
             clipboardDao?.addClip(timeStamp, false, content)
         } else if (maySaveFromUri(clipItem.uri, latinIME)) {
             clipboardDao?.addClipUri(timeStamp, false, clipItem.uri, description, latinIME)
@@ -293,7 +293,7 @@ class ClipboardHistoryManager(
         val timeStamp = ClipboardManagerCompat.getClipTimestamp(clipData)
         if (System.currentTimeMillis() - timeStamp > RECENT_TIME_MILLIS) return null
         if (hasText && latinIME.mSettings.current.mClipboardHistoryEnabled) {
-            val recent = SeveralClips.recentTexts(clipboardDao?.getAll().orEmpty(), System.currentTimeMillis(), RECENT_TIME_MILLIS)
+            val recent = SeveralClips.recent(clipboardDao?.getAll().orEmpty().map { it.text }, System.currentTimeMillis(), RECENT_TIME_MILLIS)
             if (recent.size > 1) {
                 clipboardSuggestionView = severalClips(recent, editorInfo?.inputType ?: InputType.TYPE_NULL, parent)
                 return clipboardSuggestionView
@@ -367,11 +367,11 @@ class ClipboardHistoryManager(
     }
 
     /** up to three recently copied texts of equal width, a tap pastes one; null if none is left to offer */
-    private fun severalClips(recent: List<ClipboardHistoryEntry>, inputType: Int, parent: ViewGroup): View? {
-        recent.filter { isBeforeCursor(it.text!!) }.forEach(SeveralClips::rememberPasted)
+    private fun severalClips(recent: List<SeveralClips.Copy>, inputType: Int, parent: ViewGroup): View? {
+        recent.filter { isBeforeCursor(it.text) }.forEach { SeveralClips.rememberPasted(it.text) }
         val offered = recent.filter { clip ->
-            val text = clip.text!!
-            !SeveralClips.wasPasted(clip)
+            val text = clip.text
+            !clip.isPasted
                     && (!InputTypeUtils.isNumberInputType(inputType) || text.isValidNumber())
         }.take(SeveralClips.MAX)
         if (offered.isEmpty()) return null
@@ -380,7 +380,7 @@ class ClipboardHistoryManager(
         val colors = latinIME.mSettings.current.mColors
         val gap = (6 * latinIME.resources.displayMetrics.density).toInt()
         for (clip in offered) {
-            val text = clip.text!!
+            val text = clip.text
             val chip = ClipboardSuggestionBinding.inflate(LayoutInflater.from(latinIME), row, false)
             chip.clipboardSuggestionClose.isGone = true
             chip.root.setPaddingRelative(0, 0, 0, 0) // three in a row: all the room goes to the text
@@ -389,16 +389,22 @@ class ClipboardHistoryManager(
                 KeyboardTypeface.applyToTextView(this)
                 // the start of an address says nothing about it
                 val shown = text.take(200).removePrefix("https://").replace(lineBreak, ", ")
-                val secret = SeveralClips.isSecret(clip) || InputTypeUtils.isPasswordInputType(inputType)
+                val secret = clip.isSecret || InputTypeUtils.isPasswordInputType(inputType)
                         || isCodeOrCardNumber(text)
                 this.text = if (secret) "*".repeat(shown.length) else shown
                 setTextColor(colors.get(ColorType.KEY_TEXT))
                 setOnClickListener {
-                    SeveralClips.rememberPasted(clip) // before the input, which asks for the next suggestion
+                    SeveralClips.rememberPasted(text) // before the input, which asks for the next suggestion
                     latinIME.onTextInput(text)
                     AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, it, HapticEvent.KEY_PRESS)
                     row.isGone = true
                 }
+            }
+            // no close button in the picked design: a long press waves the whole row away
+            chip.clipboardSuggestionText.setOnLongClickListener {
+                offered.forEach { SeveralClips.rememberPasted(it.text) }
+                removeClipboardSuggestion()
+                true
             }
             colors.setBackground(chip.root, ColorType.CLIPBOARD_SUGGESTION_BACKGROUND)
             val params = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
@@ -446,7 +452,7 @@ class ClipboardHistoryManager(
     private fun dismissCurrentClip() {
         dontShowCurrentSuggestion = true
         val text = getPrimaryClipIfText() ?: return
-        clipboardDao?.getAll()?.filter { it.text == text }?.forEach(SeveralClips::rememberPasted)
+        SeveralClips.rememberPasted(text)
     }
 
     private fun removeClipboardSuggestion() {
