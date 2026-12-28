@@ -13,7 +13,7 @@ Merged at HeliBoard since 4.3-beta2: nothing. Its main branch was still that rel
 | Not reproducible without a certain app or phone | 152 |
 | Recognised by the title only, not checked | 145 |
 
-Read in full (description without template parts, very long ones up to about 4000 characters): to take over, not reproducible, wishes not taken over. Read in part: what counted as already done (first 900 characters) and what waits for a choice (first 450 characters). Not read again: the other entries, which keep their earlier verdict or the one from a short excerpt or the title. Comments, screenshots and logs were not read. "Take over" comes from the report text and the code, not from a test on a phone. Code locations name the file and line on 2026-12-28.
+Read in full (description without template parts, very long ones up to about 4000 characters): to take over, not reproducible, wishes not taken over. Read in part: what counted as already done (first 900 characters) and what waits for a choice (first 450 characters). Not read again: the other entries, which keep their earlier verdict or the one from a short excerpt or the title. Comments, screenshots and logs were not read. "Take over" comes from the report text and the code, not from a test on a phone. Code locations name the file and, where one helps, the function, setting or version.
 
 ## Done, not released yet
 
@@ -48,53 +48,53 @@ Form w5zm98 was answered on 2026-12-28. Build: 551, 818, 890, 908, 1005, 1803, 1
 
 | Report | What | Where |
 |---|---|---|
-| 2864 | On the locked phone the keyboard can switch to "No language" without capitals (two languages). Check on a phone first | `SubtypeSettings.kt:34`, `method.xml:87` |
-| 2866, 2873 | No capital after "!" or "?" in one app, or after "!" and one line break. The code already ends a sentence at both marks: reproduce first | `CapsModeUtils.java:58` |
-| 2527 | Clips copied in the private space may show up outside it. Check on a phone first | `ClipboardHistoryManager.kt:46` |
+| 2864 | On the locked phone the keyboard can switch to "No language" without capitals (two languages). Check on a phone first | `SubtypeSettings.kt`, `getEnabledSubtypes`, `method.xml` |
+| 2866, 2873 | No capital after "!" or "?" in one app, or after "!" and one line break. The code already ends a sentence at both marks: reproduce first | `CapsModeUtils.java`, `getCapsMode` |
+| 2527 | Clips copied in the private space may show up outside it. Check on a phone first | `ClipboardHistoryManager.kt`, `onPrimaryClipChanged` |
 
 ### 2. Typing and symbols
 
 | Report | What | Where |
 |---|---|---|
-| 989 | A key pressed while a long-press popup is open may get lost. Check on a phone first | `PointerTracker.java:709` |
-| 2916 | A slash ends a word in address fields. Read the report first: `InputLogicTest` holds that the whole address stays one word | `InputLogic.java:941` |
+| 989 | A key pressed while a long-press popup is open may get lost. Check on a phone first | `PointerTracker.java`, `onDownEvent` |
+| 2916 | A slash ends a word in address fields. Read the report first: `InputLogicTest` holds that the whole address stays one word | `InputLogic.java`, `handleNonSpecialCharacterEvent` |
 
 ### 3. Keys, toolbar, clipboard
 
 | Report | What | Where |
 |---|---|---|
-| 2796, 2826, 2843 | The space bar keeps its width on the symbol page (the number pad key moves) | `functional_keys.json:11` |
-| 2936 | The D-pad switch in the settings does nothing: repair or remove it | `functional_keys.json:18`, `SettingsPages.kt:183` |
-| 2446, 2447 | An emoji picked in the search can get lost (pull request). Check on a phone first | `StuffReceiver.kt:50` |
-| 930, 2241 | Clearing the whole clipboard history can be undone | `InputLogic.java:757` |
-| 594, 2638 | Colours can stay old after a new wallpaper. Check on a phone first | `LatinIME.java:620` |
+| 2796, 2826, 2843 | The space bar keeps its width on the symbol page (the number pad key moves) | `functional_keys.json` |
+| 2936 | The D-pad switch in the settings does nothing: repair or remove it | `functional_keys.json`, `SettingsPages.kt`, `PREF_SHOW_DPAD_KEY` |
+| 2446, 2447 | An emoji picked in the search can get lost (pull request). Check on a phone first | `StuffReceiver.kt`, `onReceive` |
+| 930, 2241 | Clearing the whole clipboard history can be undone | `InputLogic.java`, `CLIPBOARD_CLEAR_HISTORY` |
+| 594, 2638 | Colours can stay old after a new wallpaper. Check on a phone first | `LatinIME.java`, `onConfigurationChanged` |
 
 ### 4. Hit areas
 
 | Report | What | Where |
 |---|---|---|
-| 1298, 1860, 2227, 2549, 2594, 2821, 2929, 2958 | Keys are hard to hit at the edges, the top row or next to the suggestions; use the results of the research on hit areas | `KeyDetector.java:12`, `HitMap.kt:13` |
+| 1298, 1860, 2227, 2549, 2594, 2821, 2929, 2958 | Keys are hard to hit at the edges, the top row or next to the suggestions; use the results of the research on hit areas | `KeyDetector.java`, `HitMap.kt` |
 
 ### 5. Learning and correction
 
 | Report | What | Where |
 |---|---|---|
-| 135, 552, 780, 1043, 1131, 1584, 1739, 2045, 2490, 2510, 2561 | Capitals in suggestions and corrections (German nouns, a random "The"); measure with the typing recording | `CorrectionRules.kt:7`, `DictionaryFacilitatorImpl.kt:59` |
-| 1736, 2475 | A typed word is replaced ("to" by "two"), and near typos stay: measure with the typing recording | `Suggest.kt:254` |
-| 93, 2504 | The spell checker underlines words of the other language | `AndroidWordLevelSpellCheckerSession.kt:264` |
-| 2124, 2149 | With two languages on one layout, suggest and correct only from the language being typed (2149 is a pull request) | `DictionaryFacilitatorImpl.kt:534` |
+| 135, 552, 780, 1043, 1131, 1584, 1739, 2045, 2490, 2510, 2561 | Capitals in suggestions and corrections (German nouns, a random "The"); measure with the typing recording | `CorrectionRules.kt`, `DictionaryFacilitatorImpl.kt`, `DictionaryFacilitatorImpl` |
+| 1736, 2475 | A typed word is replaced ("to" by "two"), and near typos stay: measure with the typing recording | `Suggest.kt`, `shouldBeAutoCorrected` |
+| 93, 2504 | The spell checker underlines words of the other language | `AndroidWordLevelSpellCheckerSession.kt`, `getCheckabilityInScript` |
+| 2124, 2149 | With two languages on one layout, suggest and correct only from the language being typed (2149 is a pull request) | `DictionaryFacilitatorImpl.kt`, `getSuggestions` |
 
 ### 6. Data
 
 | Report | What | Where |
 |---|---|---|
-| 2799, 2983 | Emoji 18.0 | `emoji-test.txt:2`, `SMILEYS_AND_EMOTION.txt:1` |
+| 2799, 2983 | Emoji 18.0 | `emoji-test.txt`, `SMILEYS_AND_EMOTION.txt` |
 
 ### 7. Audit
 
 | Report | What | Where |
 |---|---|---|
-| 1257, 1724, 2076, 2274 | Speed, memory and energy: part of the audit | `LatinIME.java:90` |
+| 1257, 1724, 2076, 2274 | Speed, memory and energy: part of the audit | `LatinIME.java` |
 
 ### 8. Counted as done before, without proof
 
@@ -102,17 +102,17 @@ No change in the code or the changelog shows that these are fixed.
 
 | Report | Check on a phone first | Where |
 |---|---|---|
-| 1870, 2830 | Capitals are lost after the emoji page or a language switch | `KeyboardState.kt:168` |
-| 2203, 2212, 2262 | Swipe trail after the emoji page, pinned keys with "suggestions only", preselected letter on long press | `SuggestionStripView.kt:166` |
-| 2436, 2804 | Imported dictionary words cannot be deleted, shortcuts fail now and then | `WordsScreen.kt:102` |
-| 427 | Misspellings still reach the personal dictionary after repeated use while the setting is on. Capitals set automatically no longer do | `DictionaryFacilitatorImpl.kt:435` |
-| 2935 | New words reach the personal dictionary while the setting is on. With two languages none is added until one is clearly ahead | `DictionaryFacilitatorImpl.kt:422`, `:435` |
-| 1559 | A short word such as "btw" from the personal dictionary stays as typed. Mail addresses are not learned | `CHANGELOG.md:62` |
-| 2963 | "mw" is no longer corrected to "MW". A removed abbreviation staying away does not show that | `CorrectionRules.kt:12` |
-| 1627 | After a full stop and a space, the correction can still be undone with Backspace | `InputLogic.java:1288` |
-| 1773 | With swipe typing and the swipe library, Shift before a word does not repeat the previous word | `Settings.java:131` |
-| 2339 | With the theme "Dynamic", a grey phone palette gives a grey keyboard | `Colors.kt:105` |
-| 2782 | Toolbar keys vibrate. The report says the phone's own duration, the only one Cadmus has, was silent there | `SuggestionStripView.kt:340` |
+| 1870, 2830 | Capitals are lost after the emoji page or a language switch | `KeyboardState.kt`, `loadLayout` |
+| 2203, 2212, 2262 | Swipe trail after the emoji page, pinned keys with "suggestions only", preselected letter on long press | `SuggestionStripView.kt` |
+| 2436, 2804 | Imported dictionary words cannot be deleted, shortcuts fail now and then | `WordsScreen.kt` |
+| 427 | Misspellings still reach the personal dictionary after repeated use while the setting is on. Capitals set automatically no longer do | `DictionaryFacilitatorImpl.kt`, `addToPersonalDictionaryIfInvalidButInHistory` |
+| 2935 | New words reach the personal dictionary while the setting is on. With two languages none is added until one is clearly ahead | `DictionaryFacilitatorImpl.kt`, `addToPersonalDictionaryIfInvalidButInHistory` |
+| 1559 | A short word such as "btw" from the personal dictionary stays as typed. Mail addresses are not learned | `CHANGELOG.md`, `0.1.0` |
+| 2963 | "mw" is no longer corrected to "MW". A removed abbreviation staying away does not show that | `CorrectionRules.kt`, `allows` |
+| 1627 | After a full stop and a space, the correction can still be undone with Backspace | `InputLogic.java`, `handleBackspaceEvent` |
+| 1773 | With swipe typing and the swipe library, Shift before a word does not repeat the previous word | `Settings.java` |
+| 2339 | With the theme "Dynamic", a grey phone palette gives a grey keyboard | `Colors.kt`, `getAccent` |
+| 2782 | Toolbar keys vibrate. The report says the phone's own duration, the only one Cadmus has, was silent there | `SuggestionStripView.kt`, `onClick` |
 
 ## Chosen in form w5zm98, not built yet
 
@@ -165,42 +165,42 @@ Found on the way, without a report: swiping on the delete key counted words twic
 
 | Report | Why | Where |
 |---|---|---|
-| 1102, 1637 | The spell checker does not underline numbers and symbols | `AndroidWordLevelSpellCheckerSession.kt:197` |
+| 1102, 1637 | The spell checker does not underline numbers and symbols | `AndroidWordLevelSpellCheckerSession.kt`, `getSuggestionInfoForUncheckable` |
 | 1474 | Emoji search and skin tones | `Settings.java`, `PREF_EMOJI_SKIN_TONE` |
-| 879 | The emoji page has a key back to the letters | `emoji_bottom_row.json:1` |
+| 879 | The emoji page has a key back to the letters | `emoji_bottom_row.json` |
 | 1113 | New words are only added when the setting is on, and never one whose capital was set automatically | `Settings.java`, `PREF_ADD_TO_PERSONAL_DICTIONARY` |
-| 2636 | The doubled digit of a picked suggestion was fixed in 0.3.0 (pull request) | `CHANGELOG.md:57` |
-| 2800 | A word with a digit is not corrected, also with the digit first (0.3.0) | `Suggest.kt:130` |
-| 510, 535, 653, 695, 725, 768, 819, 917, 1057, 1136, 1170, 1178, 1292, 1313, 1479, 1639, 1841, 1858, 1882, 1941, 2143, 2263, 2402, 2448, 2477, 2506, 2529, 2576, 2590, 2591, 2595, 2736, 2832, 2836, 2854, 2868, 2875, 2927, 2952, 2968, 2985 | Built from the wishes chosen on 2026-12-26 (0.3.0 to 0.6.0) | `CHANGELOG.md:24` |
-| 1090, 1485, 1673, 1730, 1853, 2258, 2407, 2767, 2780 | Snippets (0.5.0) do this. The personal dictionary keeps its own limits | `Snippets.kt:17` |
-| 1033, 1252, 1270, 1512, 1616, 1932, 2427 | Selecting text with the keyboard (0.5.0) | `SelectionMode.kt:18` |
-| 1708, 2328, 2706 | Arrow keys, D-pad and cursor on the space bar | `dpad.json:1` |
-| 1755, 2150, 2820, 2970 | One page for your words, blocked words (0.6.0) | `WordsScreen.kt:102` |
-| 1955, 2585 | Backup, also every week (0.6.0) | `Backup.kt:36` |
-| 1109, 2238 | Settings sorted anew with jump marks (0.6.0) | `SettingsPages.kt:69` |
+| 2636 | The doubled digit of a picked suggestion was fixed in 0.3.0 (pull request) | `InputLogicTest`, a suggestion replaces the whole word with digits |
+| 2800 | A word with a digit is not corrected, also with the digit first (0.3.0) | `Suggest.kt`, `isPartOfWordWithDigits` |
+| 510, 535, 653, 695, 725, 768, 819, 917, 1057, 1136, 1170, 1178, 1292, 1313, 1479, 1639, 1841, 1858, 1882, 1941, 2143, 2263, 2402, 2448, 2477, 2506, 2529, 2576, 2590, 2591, 2595, 2736, 2832, 2836, 2854, 2868, 2875, 2927, 2952, 2968, 2985 | Built from the wishes chosen on 2026-12-26 (0.3.0 to 0.6.0) | `CHANGELOG.md`, 0.3.0 to 0.6.0 |
+| 1090, 1485, 1673, 1730, 1853, 2258, 2407, 2767, 2780 | Snippets (0.5.0) do this. The personal dictionary keeps its own limits | `Snippets.kt` |
+| 1033, 1252, 1270, 1512, 1616, 1932, 2427 | Selecting text with the keyboard (0.5.0) | `SelectionMode.kt` |
+| 1708, 2328, 2706 | Arrow keys, D-pad and cursor on the space bar | `dpad.json` |
+| 1755, 2150, 2820, 2970 | One page for your words, blocked words (0.6.0) | `WordsScreen.kt` |
+| 1955, 2585 | Backup, also every week (0.6.0) | `Backup.kt` |
+| 1109, 2238 | Settings sorted anew with jump marks (0.6.0) | `SettingsPages.kt`, `SettingsSection` |
 | 736, 2041, 2089, 2141, 2211, 2577 | Clipboard history as a list with search, edit and a time limit; it survives a restart | `Settings.java`, `PREF_CLIPBOARD_HISTORY_RETENTION_TIME` |
 | 1454, 1570, 2229 | Images and files are kept in the clipboard history | `Settings.java`, `PREF_CLIPBOARD_USE_FILES` |
-| 211, 857, 2151, 2589, 2791 | Emoji page: most used first, smileys, search by word | `EmojiCounts.kt:1` |
+| 211, 857, 2151, 2589, 2791 | Emoji page: most used first, smileys, search by word | `EmojiCounts.kt` |
 | 1394, 1718, 1767, 1922 | Emoji suggestions while typing | `Settings.java`, `PREF_SUGGEST_EMOJIS` |
 | 633, 2523 | Toolbar above the suggestions, as its own row | `Settings.java`, `PREF_TOOLBAR_TWO_ROWS` |
 | 433, 816, 1106, 2286 | Space after a picked suggestion, written with the next word | `Settings.java`, `PREF_AUTOSPACE_AFTER_SUGGESTION` |
 | 1032, 1289, 1446, 1747, 2556 | Deleting whole words and forward | `Settings.java`, `PREF_DELETE_HOLD_WORDS` |
 | 408, 1041 | Swipe from the delete key selects, moving back undoes it | `Settings.java`, `PREF_DELETE_SWIPE` |
-| 2165 | Flick up for capitals, flick on delete joins words | `FlickUp.kt:7` |
+| 2165 | Flick up for capitals, flick on delete joins words | `FlickUp.kt` |
 | 927 | Correcting to shortcuts can be switched off | `Settings.java`, `PREF_AUTOCORRECT_SHORTCUTS` |
-| 2395, 2753 | The typed word can always be picked | `CHANGELOG.md:36` |
+| 2395, 2753 | The typed word can always be picked | `CHANGELOG.md`, 0.4.0 |
 | 1103 | New words are not added unless the setting is on | `Settings.java`, `PREF_ADD_TO_PERSONAL_DICTIONARY` |
 | 820 | Shift+Enter sends a line break (toolbar or custom key) | `InputLogic.java`, `SHIFT_ENTER` |
-| 319 | Copy, paste and select as toolbar keys | `ToolbarUtils.kt:115` |
-| 22 | Zero-width joiner emojis are deleted as one | `InputLogic.java:1237` |
-| 997, 2801 | Long press on s gives ß, there is no key of its own; umlauts on long press | `de.txt:5` |
+| 319 | Copy, paste and select as toolbar keys | `ToolbarUtils.kt`, `ToolbarKey` |
+| 22 | Zero-width joiner emojis are deleted as one | `InputLogic.java`, `getGraphemeLengthBeforeCursor` |
+| 997, 2801 | Long press on s gives ß, there is no key of its own; umlauts on long press | `de.txt` |
 | 998 | A number row in the symbols can be switched off | `Settings.java`, `PREF_SHOW_NUMBER_ROW_IN_SYMBOLS` |
-| 2498 | Two languages typed on one layout | `SubtypeScreen.kt:106` |
+| 2498 | Two languages typed on one layout | `SubtypeScreen.kt`, `getAvailableSecondaryLocales` |
 | 2210 | Language switch by swiping the space bar | `Settings.java`, `PREF_SPACE_HORIZONTAL_SWIPE` |
-| 465 | A short introduction that does not block | `Tour.kt:1` |
-| 784, 2904 | Two rows, blocked words, umlauts and the new menus (0.4.0 to 0.6.0) | `CHANGELOG.md:14` |
-| 2079, 2435 | Snippet shortcuts take digits and symbols | `Snippets.kt:17` |
-| 2668 | Clips show their age and can be edited and deleted (0.5.0) | `CHANGELOG.md:20` |
+| 465 | A short introduction that does not block | `Tour.kt` |
+| 784, 2904 | Two rows, blocked words, umlauts and the new menus (0.4.0 to 0.6.0) | `CHANGELOG.md`, 0.4.0 to 0.6.0 |
+| 2079, 2435 | Snippet shortcuts take digits and symbols | `Snippets.kt` |
+| 2668 | Clips show their age and can be edited and deleted (0.5.0) | `CHANGELOG.md`, 0.5.0 |
 
 ## Does not affect Cadmus
 
@@ -215,30 +215,30 @@ Found on the way, without a report: swiping on the delete key counted words twic
 | 1971 | A swipe from the delete key only selects until the finger is lifted, moving back undoes it |
 | 1357 | Toolbar keys use the long press delay of Android |
 | 2213 | Only affects a setting that is off by default |
-| 1048, 2597, 2598, 2892 | They want a word with a mistyped digit corrected. Cadmus never corrects a word with a digit, on purpose since 0.3.0 (`Suggest.kt:130`, `:234`) |
+| 1048, 2597, 2598, 2892 | They want a word with a mistyped digit corrected. Cadmus never corrects a word with a digit, on purpose since 0.3.0 (`Suggest.kt`, `isPartOfWordWithDigits`, `:234`) |
 
 ### Outside what Cadmus is
 
 | Report | Why | Where |
 |---|---|---|
-| 2908 | Importing word lists is only on the debug page | `DebugScreen.kt:119` |
-| 983, 1527, 2292, 2620, 2626, 2669, 2694, 2779, 3001 | Toolbar, key and icon changes that are a matter of habit (mostly pull requests) | `ToolbarUtils.kt:115` |
-| 712, 812, 957, 1383, 1470, 1636, 1686, 1738, 1764, 2052, 2220, 2277, 2439, 2687, 2689, 2810 | Small looks of themes, icons, popups and the toolbar; the interface is redone anyway | `KeyboardTheme.kt:45` |
-| 1783 | Cadmus is its own app, there is no upgrade from HeliBoard | `build.gradle.kts:13` |
-| 700, 1703, 1821 | Cadmus cannot hide its app icon | `AndroidManifest.xml:8` |
-| 1705, 2313 | Dictionaries for German and English come with the app | `method.xml:45` |
-| 48, 291, 539, 668, 814, 865, 1003, 1114, 1133, 1729, 1785, 1924, 2174, 2226, 2337, 2348, 2351, 2469, 2573, 2614, 2828 | The closed swipe library is not part of Cadmus | `JniUtils.java:21` |
-| 1345, 1414, 1791, 2175, 2684, 2925 | Own vibration length or strength needs a permission Cadmus does not have | `AudioAndHapticFeedbackManager.java:102` |
-| 764, 988, 1234, 2516, 2743, 2877, 3003 | Needs a network or another app's service | `AndroidManifest.xml:8` |
-| 1435, 2240, 2774, 2867, 2940, 2941 | Another language, script or layout | `method.xml:45` |
-| 660, 1026, 1130, 1171, 1322, 1377, 1385, 1388, 1752, 1757, 1780, 1830, 1856, 1898, 2279, 2285, 2298, 2378, 2535, 2555, 2572 | Own custom layouts or key codes | `functional_keys.json:1` |
-| 1684 | Android before 12 | `build.gradle.kts:14` |
+| 2908 | Importing word lists is only on the debug page | `DebugScreen.kt` |
+| 983, 1527, 2292, 2620, 2626, 2669, 2694, 2779, 3001 | Toolbar, key and icon changes that are a matter of habit (mostly pull requests) | `ToolbarUtils.kt`, `ToolbarKey` |
+| 712, 812, 957, 1383, 1470, 1636, 1686, 1738, 1764, 2052, 2220, 2277, 2439, 2687, 2689, 2810 | Small looks of themes, icons, popups and the toolbar; the interface is redone anyway | `KeyboardTheme.kt`, `STYLE_HOLO` |
+| 1783 | Cadmus is its own app, there is no upgrade from HeliBoard | `build.gradle.kts`, `applicationId` |
+| 700, 1703, 1821 | Cadmus cannot hide its app icon | `AndroidManifest.xml` |
+| 1705, 2313 | Dictionaries for German and English come with the app | `method.xml` |
+| 48, 291, 539, 668, 814, 865, 1003, 1114, 1133, 1729, 1785, 1924, 2174, 2226, 2337, 2348, 2351, 2469, 2573, 2614, 2828 | The closed swipe library is not part of Cadmus | `JniUtils.java` |
+| 1345, 1414, 1791, 2175, 2684, 2925 | Own vibration length or strength needs a permission Cadmus does not have | `AudioAndHapticFeedbackManager.java`, `performHapticFeedback` |
+| 764, 988, 1234, 2516, 2743, 2877, 3003 | Needs a network or another app's service | `AndroidManifest.xml` |
+| 1435, 2240, 2774, 2867, 2940, 2941 | Another language, script or layout | `method.xml` |
+| 660, 1026, 1130, 1171, 1322, 1377, 1385, 1388, 1752, 1757, 1780, 1830, 1856, 1898, 2279, 2285, 2298, 2378, 2535, 2555, 2572 | Own custom layouts or key codes | `functional_keys.json` |
+| 1684 | Android before 12 | `build.gradle.kts`, `minSdk` |
 | 1450, 2412, 2735, 2939 | Android gives the button or the setting, not the keyboard | - |
 | 733 | HeliBoard's own build and dependency updates (pull request) | - |
-| 1541 | Only changes how the code reads the system bars, no symptom is reported | `KeyboardView.java:150` |
+| 1541 | Only changes how the code reads the system bars, no symptom is reported | `KeyboardView.java` |
 | 1547, 1704, 2433, 2560, 2584, 2829 | Offered on 2026-12-26 and not chosen | - |
-| 2766, 2917 | Keys that only an own layout has | `functional_keys.json:1` |
-| 290, 999, 1886, 2125, 2338, 2406, 2512, 2531, 2670, 2681, 2775 | Pull requests for other languages, physical keyboards, Tasker or the HeliBoard project | `method.xml:45` |
+| 2766, 2917 | Keys that only an own layout has | `functional_keys.json` |
+| 290, 999, 1886, 2125, 2338, 2406, 2512, 2531, 2670, 2681, 2775 | Pull requests for other languages, physical keyboards, Tasker or the HeliBoard project | `method.xml` |
 
 ### Wishes not taken over
 
