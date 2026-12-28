@@ -12,3 +12,8 @@
 # after upgrading to gradle 8, stack traces contain "unknown source"
 -keepattributes SourceFile,LineNumberTable
 -dontobfuscate
+
+# The debug log writes the name of a changed setting only if Settings knows it, see CadmusLog.settingName
+-keepclassmembers class helium314.keyboard.latin.settings.Settings {
+    public static final java.lang.String PREF_*;
+}

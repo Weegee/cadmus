@@ -116,6 +116,16 @@ SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-only
                 android:resource="@xml/clipboard_provider_path"/>
         </provider>
 
+        <!-- the copy of the debug log made for sharing -->
+        <provider android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.debuglog"
+            android:grantUriPermissions="true"
+            android:exported="false">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/debug_log_paths"/>
+        </provider>
+
     </application>
 
     <queries>

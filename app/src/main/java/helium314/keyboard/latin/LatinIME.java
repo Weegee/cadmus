@@ -17,6 +17,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Debug;
 import android.os.Message;
+import android.os.SystemClock;
 import android.view.View;
 import android.view.Window;
 import android.view.inputmethod.CompletionInfo;
@@ -28,6 +29,7 @@ import android.view.inputmethod.InputMethodSubtype;
 
 import helium314.keyboard.accessibility.AccessibilityUtils;
 import helium314.keyboard.cadmus.SelectionMode;
+import helium314.keyboard.cadmus.CadmusLog;
 import helium314.keyboard.cadmus.TypingRecorder;
 import helium314.keyboard.compat.IsLockedCompatKt;
 import helium314.keyboard.compat.ConfigurationCompatKt;
@@ -478,6 +480,7 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void onCreate() {
+        final long started = SystemClock.elapsedRealtime();
         mSettings.startListener();
         KeyboardIconsSet.Companion.getInstance().loadIcons(this);
         mRichImm = RichInputMethodManager.getInstance();
@@ -492,6 +495,7 @@ public class LatinIME extends InputMethodService implements
         mHandler.onCreate();
         mReceiver.register(this);
 
+        CadmusLog.serviceCreated(started);
     }
 
     private void loadSettings() {
@@ -602,6 +606,7 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void onDestroy() {
+        CadmusLog.serviceDestroyed();
         mClipboardHistoryManager.onDestroy();
         mDictionaryFacilitator.closeDictionaries();
         mSettings.onDestroy();
@@ -753,6 +758,7 @@ public class LatinIME extends InputMethodService implements
     }
 
     void onStartInputViewInternal(EditorInfo editorInfo, boolean restarting) {
+        if (!isInputViewShown()) CadmusLog.showing();
         super.onStartInputView(editorInfo, restarting);
 
 
@@ -781,6 +787,7 @@ public class LatinIME extends InputMethodService implements
         mKeyboardSwitcher.updateKeyboardTheme(mDisplayContext);
         MainKeyboardView mainKeyboardView = mKeyboardSwitcher.getMainKeyboardView();
         currentSettingsValues = mSettings.getCurrent(); // settingsValues may have been reloaded
+        CadmusLog.field(currentSettingsValues.mIncognitoModeEnabled);
 
         if (editorInfo == null) {
             Log.e(TAG, "Null EditorInfo in onStartInputView()");
@@ -916,6 +923,7 @@ public class LatinIME extends InputMethodService implements
         mKeyboardSwitcher.closeTour();
         closeMainKeyboard();
         clearNavigationBarColor();
+        CadmusLog.hidden();
     }
 
     void onFinishInputInternal() {
@@ -1225,6 +1233,7 @@ public class LatinIME extends InputMethodService implements
     // This method is public for testability of LatinIME, but also in the future it should
     // completely replace #onCodeInput.
     public void onEvent(@NonNull final Event event) {
+        CadmusLog.keyStarted(!event.isFunctionalKeyEvent(), mSettings.getCurrent().mIncognitoModeEnabled);
         if (KeyCode.VOICE_INPUT == event.getKeyCode()) {
             mRichImm.switchToShortcutIme(this);
         }
@@ -1232,6 +1241,7 @@ public class LatinIME extends InputMethodService implements
                 mInputLogic.onCodeInput(mSettings.getCurrent(), event, mKeyboardSwitcher.getKeyboardCapsMode(), mHandler);
         updateStateAfterInputTransaction(completeInputTransaction);
         mKeyboardSwitcher.onEvent(event, getCurrentAutoCapsState(), getCurrentRecapitalizeState());
+        CadmusLog.keyHandled();
     }
 
     public void onTextInput(@Nullable String rawText) {
@@ -1309,6 +1319,7 @@ public class LatinIME extends InputMethodService implements
                 // We should clear the contextual strip if there is no suggestion from dictionaries.
                 || noSuggestionsFromDictionaries) {
             mSuggestionStripView.setSuggestions(suggestedWords);
+            CadmusLog.suggestionsShown();
             // Auto hide the toolbar if dictionary suggestions are available
             if (currentSettingsValues.mAutoHideToolbar && !noSuggestionsFromDictionaries) {
                 mSuggestionStripView.setToolbarVisibility(false);

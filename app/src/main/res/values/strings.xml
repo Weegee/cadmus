@@ -922,4 +922,16 @@ New dictionary:
     <string name="gesture_above_capital_summary">A swiped word starts with a capital if your finger passes over the suggestions on the way</string>
     <string name="gesture_after_taps">Tap the start, swipe the rest</string>
     <string name="gesture_after_taps_summary">A swipe goes on with the word if you tapped its first letters. After a complete word it starts a new one</string>
+    <string name="cadmus_debug_log">Debug log</string>
+    <string name="cadmus_debug_log_summary">Records speed and faults, never what you type. Stays on this phone.</string>
+    <string name="cadmus_save_debug_log">Save debug log</string>
+    <string name="cadmus_save_debug_log_summary">As a file in a place you choose</string>
+    <string name="cadmus_share_debug_log">Share debug log</string>
+    <string name="cadmus_share_debug_log_summary">Nothing is sent until you choose where to</string>
+    <string name="cadmus_delete_debug_log">Delete debug log</string>
+    <string name="cadmus_delete_debug_log_question">What was recorded so far is gone for good.</string>
+    <string name="cadmus_deleted_debug_log">Debug log deleted</string>
+    <string name="cadmus_debug_log_saved">Debug log saved</string>
+    <string name="cadmus_debug_log_save_failed">The debug log was not saved. Choose another place.</string>
+    <string name="cadmus_debug_log_share_failed">The debug log could not be shared. Try saving it.</string>
 </resources>

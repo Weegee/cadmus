@@ -9,6 +9,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import helium314.keyboard.settings.SettingsActivity
+import helium314.keyboard.settings.SettingsContainer
+import helium314.keyboard.settings.screens.AboutScreen
 import helium314.keyboard.ShadowInputMethodManager2
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.AudioAndHapticFeedbackManager
@@ -71,6 +74,8 @@ class SettingsPictureTest {
         SettingsPage.entries.forEach { page -> draw(page.route, 2400) { SettingsPageScreen(page) { } } }
         draw("page_writing_top") { SettingsPageScreen(SettingsPage.WRITING) { } }
         draw("backup", 1000) { BackupScreen { } }
+        SettingsActivity.settingsContainer = SettingsContainer(context)
+        draw("help", 1500) { AboutScreen { } }
         listOf("dass", "Seplfing", "vieleicht").forEach { BlockedWords.of(Locale.GERMANY, context).add(it) }
         Snippets.write(context.prefs(), mapOf("mfg" to "Mit freundlichen Grüßen\nKim", "adr" to "Musterweg 2, 12345 Musterstadt"))
         WordsTab.entries.filter { it != WordsTab.LEARNED }.forEach { draw("words_" + it.name.lowercase()) { WordsScreen(it) { } } }

@@ -10,6 +10,7 @@ import android.os.SystemClock
 import android.webkit.MimeTypeMap
 import androidx.core.content.FileProvider
 import androidx.core.database.getStringOrNull
+import helium314.keyboard.cadmus.CadmusLog
 import helium314.keyboard.latin.ClipboardHistoryEntry
 import helium314.keyboard.latin.common.FileUtils
 import helium314.keyboard.latin.settings.Defaults
@@ -35,28 +36,30 @@ class ClipboardDao private constructor(private val db: Database) {
     private var lastClearOldClips = 0L
 
     // cache is loaded at start and never dropped
-    private val cache = mutableListOf<ClipboardHistoryEntry>().apply {
-        db.readableDatabase.query(
-            TABLE,
-            arrayOf(COLUMN_ID, COLUMN_TIMESTAMP, COLUMN_PINNED, COLUMN_TEXT, COLUMN_FILE, COLUMN_MIME_TYPE),
-            "$COLUMN_TEXT IS NULL OR LENGTH($COLUMN_TEXT) <= $MAX_TEXT_LENGTH",
-            null,
-            null,
-            null,
-            "$COLUMN_PINNED, $COLUMN_TIMESTAMP DESC" // was only relevant in the initial approach of using a cursor instead of a cache
-        ).use {
-            while (it.moveToNext()) {
-                add(ClipboardHistoryEntry(
-                    it.getLong(0),
-                    it.getLong(1),
-                    it.getInt(2) != 0,
-                    it.getStringOrNull(3),
-                    it.getStringOrNull(4),
-                    it.getStringOrNull(5)?.split('§')?.filter { it.isNotEmpty() },
-                ))
+    private val cache = CadmusLog.io("clips.load") {
+        mutableListOf<ClipboardHistoryEntry>().apply {
+            db.readableDatabase.query(
+                TABLE,
+                arrayOf(COLUMN_ID, COLUMN_TIMESTAMP, COLUMN_PINNED, COLUMN_TEXT, COLUMN_FILE, COLUMN_MIME_TYPE),
+                "$COLUMN_TEXT IS NULL OR LENGTH($COLUMN_TEXT) <= $MAX_TEXT_LENGTH",
+                null,
+                null,
+                null,
+                "$COLUMN_PINNED, $COLUMN_TIMESTAMP DESC" // was only relevant in the initial approach of using a cursor instead of a cache
+            ).use {
+                while (it.moveToNext()) {
+                    add(ClipboardHistoryEntry(
+                        it.getLong(0),
+                        it.getLong(1),
+                        it.getInt(2) != 0,
+                        it.getStringOrNull(3),
+                        it.getStringOrNull(4),
+                        it.getStringOrNull(5)?.split('§')?.filter { it.isNotEmpty() },
+                    ))
+                }
             }
+            sort()
         }
-        sort()
     }
 
     fun addClip(timestamp: Long, pinned: Boolean, text: String) = synchronized(this) {
@@ -126,7 +129,7 @@ class ClipboardDao private constructor(private val db: Database) {
         cv.put(COLUMN_FILE, filename)
         // § should be a safe separator, not allowed in mime types: https://datatracker.ietf.org/doc/html/rfc6838#section-4.2
         cv.put(COLUMN_MIME_TYPE, mimeTypes?.joinToString("§"))
-        val rowId = db.writableDatabase.insert(TABLE, null, cv)
+        val rowId = CadmusLog.io("clips.write") { db.writableDatabase.insert(TABLE, null, cv) }
 
         val entry = ClipboardHistoryEntry(rowId, timestamp, pinned, text, filename, mimeTypes)
         if (filename != null && context != null)
@@ -143,7 +146,7 @@ class ClipboardDao private constructor(private val db: Database) {
         listener?.onClipMoved(index, cache.indexOf(entry))
         val cv = ContentValues(1)
         cv.put(COLUMN_TIMESTAMP, timestamp)
-        db.writableDatabase.update(TABLE, cv, "$COLUMN_ID = ${entry.id}", null)
+        CadmusLog.io("clips.write") { db.writableDatabase.update(TABLE, cv, "$COLUMN_ID = ${entry.id}", null) }
     }
 
     fun isPinned(index: Int) = cache[index].isPinned
@@ -171,7 +174,7 @@ class ClipboardDao private constructor(private val db: Database) {
         val cv = ContentValues(2)
         cv.put(COLUMN_PINNED, entry.isPinned)
         cv.put(COLUMN_TIMESTAMP, entry.timeStamp)
-        db.writableDatabase.update(TABLE, cv, "$COLUMN_ID = ${entry.id}", null)
+        CadmusLog.io("clips.write") { db.writableDatabase.update(TABLE, cv, "$COLUMN_ID = ${entry.id}", null) }
     }
 
     /** takes the clip out of the list only, [finishRemoval] deletes it for good and [restore] brings it back */
@@ -202,13 +205,13 @@ class ClipboardDao private constructor(private val db: Database) {
         listener?.onClipMoved(index, index)
         val cv = ContentValues(1)
         cv.put(COLUMN_TEXT, text)
-        db.writableDatabase.update(TABLE, cv, "$COLUMN_ID = $id", null)
+        CadmusLog.io("clips.write") { db.writableDatabase.update(TABLE, cv, "$COLUMN_ID = $id", null) }
     }
 
     private fun delete(entries: List<ClipboardHistoryEntry>) = synchronized(this) {
         if (entries.isEmpty()) return@synchronized
         cache.removeAll(entries)
-        db.writableDatabase.delete(TABLE, "$COLUMN_ID IN (${entries.joinToString(",") { it.id.toString() }})", null)
+        CadmusLog.io("clips.write") { db.writableDatabase.delete(TABLE, "$COLUMN_ID IN (${entries.joinToString(",") { it.id.toString() }})", null) }
         entries.forEach { if (it.filename != null) File(clipFilesDir, it.filename).delete() }
     }
 
@@ -242,7 +245,7 @@ class ClipboardDao private constructor(private val db: Database) {
         if (count() == 0) return
         cache.clear()
         listener?.onClipsRemoved(0, count())
-        db.writableDatabase.delete(TABLE, null, null)
+        CadmusLog.io("clips.write") { db.writableDatabase.delete(TABLE, null, null) }
     }
 
     fun cleanupFiles(prefs: SharedPreferences) {

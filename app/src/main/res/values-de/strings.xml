@@ -456,4 +456,16 @@
     <string name="gesture_above_capital_summary">Ein gewischtes Wort beginnt groß, wenn der Finger unterwegs über die Vorschläge fährt</string>
     <string name="gesture_after_taps">Anfang tippen, Rest wischen</string>
     <string name="gesture_after_taps_summary">Wischen setzt das Wort fort, wenn du die ersten Buchstaben getippt hast. Nach einem ganzen Wort beginnt ein neues</string>
+    <string name="cadmus_debug_log">Debug-Log</string>
+    <string name="cadmus_debug_log_summary">Hält Tempo und Fehler fest, nie was du tippst. Bleibt auf diesem Handy.</string>
+    <string name="cadmus_save_debug_log">Debug-Log speichern</string>
+    <string name="cadmus_save_debug_log_summary">Als Datei an einem Ort deiner Wahl</string>
+    <string name="cadmus_share_debug_log">Debug-Log teilen</string>
+    <string name="cadmus_share_debug_log_summary">Gesendet wird erst, wenn du ein Ziel wählst</string>
+    <string name="cadmus_delete_debug_log">Debug-Log löschen</string>
+    <string name="cadmus_delete_debug_log_question">Das bisher Festgehaltene ist dann endgültig weg.</string>
+    <string name="cadmus_deleted_debug_log">Debug-Log gelöscht</string>
+    <string name="cadmus_debug_log_saved">Debug-Log gespeichert</string>
+    <string name="cadmus_debug_log_save_failed">Das Debug-Log wurde nicht gespeichert. Wähle einen anderen Ort.</string>
+    <string name="cadmus_debug_log_share_failed">Das Debug-Log ließ sich nicht teilen. Speichere es stattdessen.</string>
 </resources>

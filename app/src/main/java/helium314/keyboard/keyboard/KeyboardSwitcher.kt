@@ -23,6 +23,7 @@ import android.widget.Toast
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
+import helium314.keyboard.cadmus.CadmusLog
 import helium314.keyboard.cadmus.Tour
 import helium314.keyboard.event.Event
 import helium314.keyboard.keyboard.KeyboardLayoutSet.Companion.KeyboardLayoutSetException
@@ -524,6 +525,7 @@ class KeyboardSwitcher private constructor() {
         }
 
         override fun setEmojiKeyboard() {
+            CadmusLog.view("EMOJI")
             val inputView = inputView ?: return
             if (KeyboardState.SwitchActions.DEBUG_ACTION) {
                 Log.d(TAG, "setEmojiKeyboard")
@@ -545,6 +547,7 @@ class KeyboardSwitcher private constructor() {
         }
 
         override fun setClipboardKeyboard() {
+            CadmusLog.view("CLIPBOARD")
             val inputView = inputView ?: return
             if (KeyboardState.SwitchActions.DEBUG_ACTION) {
                 Log.d(TAG, "setClipboardKeyboard")
@@ -614,6 +617,7 @@ class KeyboardSwitcher private constructor() {
         fun setKeyboard(keyboardElement: KeyboardElement, toggleState: KeyboardSwitchState) {
             // with a hardware keyboard we might get here without ever calling onCreateInputView, so don't crash
             val inputView = inputView ?: return
+            CadmusLog.view(keyboardElement.name)
 
             // Make {@link MainKeyboardView} visible and hide {@link EmojiPalettesView}.
             val currentSettingsValues = Settings.getValues()
