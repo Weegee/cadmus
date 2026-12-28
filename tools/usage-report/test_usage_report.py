@@ -103,7 +103,7 @@ class Reading(unittest.TestCase):
         data = self.read(folder_with(self.directory.name, lines()))
         self.assertEqual(7, len(data.words))
         self.assertEqual(2, data.bad_lines)
-        self.assertEqual(1, sum(data.reverted.values()))
+        self.assertEqual(1, sum(w.reverted for w in data.words))
         self.assertEqual("blafs", data.words[1].intended)
         self.assertEqual(1, len(data.rejected))
         old = data.words[-2]
@@ -217,7 +217,26 @@ class CommandLine(unittest.TestCase):
         code, _out, err = run("--lang", "de", "--nothing")
         self.assertEqual(2, code)
         self.assertIn("unbekannte Argumente: --nothing", err)
-        self.assertEqual(2, run(empty.name, "--min-n", "0")[0])
+        for option, value in (("--min-n", "0"), ("--min-n", "x"), ("--screen-mm", "nan")):
+            code, _out, err = run("--lang", "de", empty.name, option, value)
+            self.assertEqual(2, code)
+            self.assertIn(f"{option} braucht eine positive Zahl, nicht: {value}", err)
+
+    def test_false_corrections_are_a_share_of_the_automatic_ones(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        folder_with(directory.name, [
+            layout(),
+            word("quux", "Quux", kind=2),       # only the capital changed
+            {"r": "quux", "c": "Quux"},
+            word("blafs", "blafa", kind=2),
+            {"r": "nixda", "c": "flunk"},       # its word was never recorded
+            {"r": "zorp", "c": "zörp"},
+        ])
+        out = run(directory.name, "--lang", "en", "--min-n", "1", "-o", "-")[1]
+        line = next(x for x in out.splitlines() if x.startswith("| False corrections"))
+        self.assertIn("50.0 %", line)
+        self.assertIn("n=2)", line)
 
     def test_every_text_has_a_translation(self):
         catalog = report.load_catalog(HERE / "po" / "de.po")

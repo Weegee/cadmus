@@ -273,9 +273,6 @@ msgstr "nötige Fälle für eine Aussage (Vorgabe: %(default)s)"
 msgid "show this help"
 msgstr "diese Hilfe zeigen"
 
-msgid "--screen-mm and --min-n must be positive"
-msgstr "--screen-mm und --min-n müssen positiv sein"
-
 msgid "no recordings in %s (cadmus-typing-*.jsonl or gesture-traces.jsonl)"
 msgstr "keine Aufzeichnungen in %s (cadmus-typing-*.jsonl oder gesture-traces.jsonl)"
 
@@ -332,3 +329,6 @@ msgstr "11 Spalten beruhen auf einer Annahme: Ohne %d eigene Berührungen auf ei
 
 msgid "unknown arguments: %s"
 msgstr "unbekannte Argumente: %s"
+
+msgid "%s needs a positive number, not: %s"
+msgstr "%s braucht eine positive Zahl, nicht: %s"

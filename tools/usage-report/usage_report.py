@@ -191,7 +191,6 @@ class Data:
     def __init__(self):
         self.words = []
         self.rejected = []      # (language, orientation)
-        self.reverted = Counter()
         self.days = set()
         self.bad_lines = 0
         self.traces = []
@@ -218,7 +217,7 @@ def read_typing(paths, data):
                     if here[text] <= seen[text]:
                         continue
                     if "r" in line:
-                        take_back(data, line, language, layout)
+                        take_back(data, line)
                     elif "n" in line:
                         data.rejected.append((language, layout.orientation if layout else "?"))
                     else:
@@ -252,13 +251,12 @@ def check(line):
         raise ValueError
 
 
-def take_back(data, line, language, layout):
+def take_back(data, line):
+    """a correction taken back counts only with its word, so that it is a share of the corrections"""
     for word in reversed(data.words[-30:]):
         if word.typed == line["r"] and word.final == line["c"] and not word.reverted:
             word.reverted = True
-            data.reverted[word.language, word.orientation] += 1
             return
-    data.reverted[language, layout.orientation if layout else "?"] += 1
 
 
 def correct_earlier(data, before, after):
@@ -459,8 +457,7 @@ def overview(data, words, language, orientation):
     tapped = [w for w in words if is_tapped(w)]
     swiped = [w for w in words if w.swipe]
     chars = sum(len(w.typed) for w in tapped)
-    auto = [w for w in words if w.kind == AUTOCORRECT and w.typed.lower() != w.final.lower() and not w.corrected]
-    reverted = data.reverted[language, orientation]
+    auto = [w for w in words if w.kind == AUTOCORRECT and w.typed != w.final and not w.corrected]
     pauses, swipe_ms = [], []
     for word in tapped:
         pauses += [t[5] for t in (word.touches or [])[1:] if len(t) > 5 and 0 < t[5] <= 2000]
@@ -484,7 +481,7 @@ def overview(data, words, language, orientation):
         (_("Delete presses per 100 characters"), f"{num(100 * deletes / chars)} ({num(100 * max(0, deletes - spread) / chars)}–"
                                                f"{num(100 * (deletes + spread) / chars)}, n={chars})" if chars >= _min_n else thin(chars)),
         (_("Long presses per 1000 characters"), f"{num(1000 * long / new_chars)} (n={new_chars})" if new_chars >= _min_n else thin(new_chars)),
-        (_("False corrections, of automatic ones"), share(reverted, len(auto))),
+        (_("False corrections, of automatic ones"), share(sum(w.reverted for w in auto), len(auto))),
         (_("Pause between two letters in ms, median (quartiles)"), quartiles(pauses)),
         (_("Speed inside a word, words per minute, median (quartiles)"), quartiles([12000 / p for p in pauses])),
         (_("Duration of a swipe in ms, median (quartiles)"), quartiles(swipe_ms)),
@@ -776,23 +773,30 @@ def parse(argv):
     parser.add_argument("-o", "--output", metavar="FILE",
                         help=_("report file, - for the terminal (default: report.md in the folder)"))
     parser.add_argument("--lang", choices=("de", "en"), help=_("language (default: from the system)"))
-    parser.add_argument("--screen-mm", type=float, default=69.7, metavar="MM",
+    parser.add_argument("--screen-mm", default="69.7", metavar="MM",
                         help=_("width of the screen (default: %(default)s, Pixel 8 Pro)"))
-    parser.add_argument("--min-n", type=int, default=30, metavar="N",
+    parser.add_argument("--min-n", default="30", metavar="N",
                         help=_("cases needed for a statement (default: %(default)s)"))
     parser.add_argument("-h", "--help", action="help", help=_("show this help"))
     args, unknown = parser.parse_known_args(argv)
     if unknown:  # argparse would say this in English only
         parser.error(_("unknown arguments: %s") % " ".join(unknown))
+    # not the types of argparse: their messages are English
+    for name, kind in (("screen_mm", float), ("min_n", int)):
+        text = getattr(args, name)
+        try:
+            value = kind(text)
+        except ValueError:
+            value = 0
+        if not 0 < value < math.inf:
+            parser.error(_("%s needs a positive number, not: %s") % ("--" + name.replace("_", "-"), text))
+        setattr(args, name, value)
     return args
 
 
 def run(argv):
     args = parse(argv)
     set_language(args.lang)
-    if args.screen_mm <= 0 or args.min_n < 1:
-        print(f"{PROG}: " + _("error: %s") % _("--screen-mm and --min-n must be positive"), file=sys.stderr)
-        return 2
     folder = Path(args.folder).expanduser()
     typing = sorted(folder.glob("cadmus-typing-*.jsonl")) + sorted(folder.glob("typing.jsonl"))
     traces = folder / "gesture-traces.jsonl"
