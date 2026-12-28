@@ -30,6 +30,16 @@ Form w5zm98 was answered on 2026-12-28. Build: 551, 818, 890, 908, 1005, 1803, 1
 | 1816 | The search field of the settings asks for the interface language | code only |
 | 1833 | No log line per key | code only |
 | 2558 | A black theme with a pure black background exists ("Black") | `colors.xml`, `KeyboardTheme.kt` |
+| 906, 1855 | The toolbar stays open after arrow, undo and redo keys | `KeepToolbarOpenTest` |
+| 1915 | Space after punctuation also without suggestions | `InputLogicTest` |
+| 2851 | Single letters and links are not underlined (a link without a slash is not covered) | `SpellCheckerTest` |
+| 1078, 2959 | § is on the long press of &, a real minus on - and + | `LayoutSymbolsTest` |
+| 1638 | Words starting with digits are suggested before a letter is typed | `SuggestTest` |
+| 2695 | Switched-on toolbar keys have a coloured background | `ToolbarKeyStateTest` |
+| 551 | Caps lock ends when the app empties the field | `InputTest` (the keyboard state only) |
+| 2693 | Closing the number pad or D-pad returns to the letters | `InputTest` |
+| 2704 | An emoji from the strip goes next to the word | `InputLogicTest` |
+| 2905 | A test field at the top of the settings | rendered only |
 
 ## To take over
 
@@ -45,12 +55,8 @@ Form w5zm98 was answered on 2026-12-28. Build: 551, 818, 890, 908, 1005, 1803, 1
 
 | Report | What | Where |
 |---|---|---|
-| 1915 | No space after punctuation when a field has suggestions off | `InputLogic.java:1193` |
-| 1638 | A word of the personal dictionary that starts with digits ("1000AA") can only be suggested once letters follow the digits. Check on a phone first | `Suggest.kt:95` |
-| 2851 | The spell checker underlines single letters and links | `AndroidWordLevelSpellCheckerSession.kt:266`, `:287` |
 | 989 | A key pressed while a long-press popup is open may get lost. Check on a phone first | `PointerTracker.java:709` |
 | 2916 | A slash ends a word in address fields. Read the report first: `InputLogicTest` holds that the whole address stays one word | `InputLogic.java:941` |
-| 1078, 2959 | § and a real minus sign are easier to reach | `symbols/symbols.json` (§ sits on `&`, no real minus yet) |
 
 ### 3. Keys, toolbar, clipboard
 
@@ -58,9 +64,7 @@ Form w5zm98 was answered on 2026-12-28. Build: 551, 818, 890, 908, 1005, 1803, 1
 |---|---|---|
 | 2796, 2826, 2843 | The space bar keeps its width on the symbol page (the number pad key moves) | `functional_keys.json:11` |
 | 2936 | The D-pad switch in the settings does nothing: repair or remove it | `functional_keys.json:18`, `SettingsPages.kt:183` |
-| 2693 | Closing the number pad or D-pad returns to the letters (pull request) | `KeyboardState.kt:171` |
 | 2446, 2447 | An emoji picked in the search can get lost (pull request). Check on a phone first | `StuffReceiver.kt:50` |
-| 906, 1855 | The toolbar closes after every arrow or undo press | `SuggestionStripView.kt:281` |
 | 930, 2241 | Clearing the whole clipboard history can be undone | `InputLogic.java:757` |
 | 594, 2638 | Colours can stay old after a new wallpaper. Check on a phone first | `LatinIME.java:620` |
 
@@ -91,15 +95,7 @@ Form w5zm98 was answered on 2026-12-28. Build: 551, 818, 890, 908, 1005, 1803, 1
 |---|---|---|
 | 1257, 1724, 2076, 2274 | Speed, memory and energy: part of the audit | `LatinIME.java:90` |
 
-### 8. Matters of taste
-
-Confirmed in form w5zm98.
-
-| Report | What | Where |
-|---|---|---|
-| 2695 | Toolbar keys that are switched on stand out | `ToolbarUtils.kt:115` |
-
-### 9. Counted as done before, without proof
+### 8. Counted as done before, without proof
 
 No change in the code or the changelog shows that these are fixed.
 
@@ -121,25 +117,24 @@ No change in the code or the changelog shows that these are fixed.
 
 | Report | What |
 |---|---|
-| 551 | Caps lock off after sending |
 | 1803, 1805 | A pending space is visible and can be deleted on its own |
 | 1005 | Offer several copied texts at once |
 | 818, 2053 | Sort pinned entries yourself |
 | 890 | Suggestions for a selected word |
 | 2483 | Quotes and brackets close by themselves |
-| 2704 | An emoji goes next to the word, not in its place |
-| 2905 | A test field in the settings |
 
 2230 and 2304 are the same wish as 771, 1699 and 2966, which is not built.
 
 ## Already done
+
+Every row was compared with the code on 2026-12-28. Rows with a version are also in the changelog. None of this was tried on a phone.
 
 ### Seen on 2026-12-26
 
 | Report | Why |
 |---|---|
 | 1793 | Emojis are deleted one by one |
-| 1247, 1615, 2146 | A new word goes to the dictionary whose page is open |
+| 1247, 1615, 2146 | A new word of your own has a language choice, preset to the first language (no pages per language since 0.6.0; not compared with the report text) |
 | 1499, 1521 | Languages are loaded before anything can use them |
 | 2171, 2185 | The emoji dictionaries come with the app |
 | 2177 | The space after a suggestion is on by default |
@@ -171,9 +166,9 @@ Found on the way, without a report: swiping on the delete key counted words twic
 | Report | Why | Where |
 |---|---|---|
 | 1102, 1637 | The spell checker does not underline numbers and symbols | `AndroidWordLevelSpellCheckerSession.kt:197` |
-| 1474 | Emoji search and skin tones | `Settings.java:115` |
+| 1474 | Emoji search and skin tones | `Settings.java`, `PREF_EMOJI_SKIN_TONE` |
 | 879 | The emoji page has a key back to the letters | `emoji_bottom_row.json:1` |
-| 1113 | New words are only added when the setting is on, and never one whose capital was set automatically | `Settings.java:178` |
+| 1113 | New words are only added when the setting is on, and never one whose capital was set automatically | `Settings.java`, `PREF_ADD_TO_PERSONAL_DICTIONARY` |
 | 2636 | The doubled digit of a picked suggestion was fixed in 0.3.0 (pull request) | `CHANGELOG.md:57` |
 | 2800 | A word with a digit is not corrected, also with the digit first (0.3.0) | `Suggest.kt:130` |
 | 510, 535, 653, 695, 725, 768, 819, 917, 1057, 1136, 1170, 1178, 1292, 1313, 1479, 1639, 1841, 1858, 1882, 1941, 2143, 2263, 2402, 2448, 2477, 2506, 2529, 2576, 2590, 2591, 2595, 2736, 2832, 2836, 2854, 2868, 2875, 2927, 2952, 2968, 2985 | Built from the wishes chosen on 2026-12-26 (0.3.0 to 0.6.0) | `CHANGELOG.md:24` |
@@ -183,25 +178,25 @@ Found on the way, without a report: swiping on the delete key counted words twic
 | 1755, 2150, 2820, 2970 | One page for your words, blocked words (0.6.0) | `WordsScreen.kt:102` |
 | 1955, 2585 | Backup, also every week (0.6.0) | `Backup.kt:36` |
 | 1109, 2238 | Settings sorted anew with jump marks (0.6.0) | `SettingsPages.kt:69` |
-| 736, 2041, 2089, 2141, 2211, 2577 | Clipboard history as a list with search, edit and a time limit; it survives a restart | `Settings.java:171` |
-| 1454, 1570, 2229 | Images and files are kept in the clipboard history | `Settings.java:175` |
+| 736, 2041, 2089, 2141, 2211, 2577 | Clipboard history as a list with search, edit and a time limit; it survives a restart | `Settings.java`, `PREF_CLIPBOARD_HISTORY_RETENTION_TIME` |
+| 1454, 1570, 2229 | Images and files are kept in the clipboard history | `Settings.java`, `PREF_CLIPBOARD_USE_FILES` |
 | 211, 857, 2151, 2589, 2791 | Emoji page: most used first, smileys, search by word | `EmojiCounts.kt:1` |
-| 1394, 1718, 1767, 1922 | Emoji suggestions while typing | `Settings.java:73` |
-| 633, 2523 | Toolbar above the suggestions, as its own row | `Settings.java:198` |
-| 433, 816, 1106, 2286 | Space after a picked suggestion, written with the next word | `Settings.java:128` |
-| 1032, 1289, 1446, 1747, 2556 | Deleting whole words and forward | `Settings.java:123` |
-| 408, 1041 | Swipe from the delete key selects, moving back undoes it | `Settings.java:118` |
+| 1394, 1718, 1767, 1922 | Emoji suggestions while typing | `Settings.java`, `PREF_SUGGEST_EMOJIS` |
+| 633, 2523 | Toolbar above the suggestions, as its own row | `Settings.java`, `PREF_TOOLBAR_TWO_ROWS` |
+| 433, 816, 1106, 2286 | Space after a picked suggestion, written with the next word | `Settings.java`, `PREF_AUTOSPACE_AFTER_SUGGESTION` |
+| 1032, 1289, 1446, 1747, 2556 | Deleting whole words and forward | `Settings.java`, `PREF_DELETE_HOLD_WORDS` |
+| 408, 1041 | Swipe from the delete key selects, moving back undoes it | `Settings.java`, `PREF_DELETE_SWIPE` |
 | 2165 | Flick up for capitals, flick on delete joins words | `FlickUp.kt:7` |
-| 927 | Correcting to shortcuts can be switched off | `Settings.java:80` |
+| 927 | Correcting to shortcuts can be switched off | `Settings.java`, `PREF_AUTOCORRECT_SHORTCUTS` |
 | 2395, 2753 | The typed word can always be picked | `CHANGELOG.md:36` |
-| 1103 | New words are not added unless the setting is on | `Settings.java:178` |
-| 820 | Shift+Enter sends a line break (toolbar or custom key) | `InputLogic.java:727` |
+| 1103 | New words are not added unless the setting is on | `Settings.java`, `PREF_ADD_TO_PERSONAL_DICTIONARY` |
+| 820 | Shift+Enter sends a line break (toolbar or custom key) | `InputLogic.java`, `SHIFT_ENTER` |
 | 319 | Copy, paste and select as toolbar keys | `ToolbarUtils.kt:115` |
 | 22 | Zero-width joiner emojis are deleted as one | `InputLogic.java:1237` |
 | 997, 2801 | Long press on s gives ß, there is no key of its own; umlauts on long press | `de.txt:5` |
-| 998 | A number row in the symbols can be switched off | `Settings.java:154` |
+| 998 | A number row in the symbols can be switched off | `Settings.java`, `PREF_SHOW_NUMBER_ROW_IN_SYMBOLS` |
 | 2498 | Two languages typed on one layout | `SubtypeScreen.kt:106` |
-| 2210 | Language switch by swiping the space bar | `Settings.java:116` |
+| 2210 | Language switch by swiping the space bar | `Settings.java`, `PREF_SPACE_HORIZONTAL_SWIPE` |
 | 465 | A short introduction that does not block | `Tour.kt:1` |
 | 784, 2904 | Two rows, blocked words, umlauts and the new menus (0.4.0 to 0.6.0) | `CHANGELOG.md:14` |
 | 2079, 2435 | Snippet shortcuts take digits and symbols | `Snippets.kt:17` |

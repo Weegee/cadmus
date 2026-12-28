@@ -5,9 +5,13 @@
 - New under Writing: "Learn where I tap" moves the touch areas of the keys to where your taps land. Off from the start; "Reset what was learned" puts them back. It keeps numbers per key, no words.
 - The bottom row is the iPhone's: 123, emoji, space, enter. Comma and period keys are gone (type the space bar twice for a period), and shift and delete look narrower.
 - The 123 and #+= pages are arranged as on the iPhone, an apostrophe there returns to the letters, and mail and web address fields show their own keys such as @ or .com.
-- The number pad key left the 123 page. Clipboard and settings are now on the emoji key: hold it.
+- The number pad key left the 123 page. Clipboard and settings are now on the emoji key: hold it. Closing the number pad or the D-pad returns to the letters.
 - The floating and the split keyboard are gone, with their settings, toolbar keys and long-press entry.
 - Cut without a selection takes the whole text, Copy ends the selection, and words in all capitals keep ß as ẞ.
+- Caps lock ends once your message is sent, and an emoji from the suggestions goes next to the word instead of replacing it.
+- The toolbar stays open while you use its arrows, undo and redo, and switched-on keys have a coloured background.
+- The top of the settings has a field to try the keyboard in.
+- Fixed: single letters and links are no longer underlined, fields without suggestions get the space after punctuation, words starting with digits are suggested earlier, and - and + offer a real minus sign.
 - A copied one-time code or card number shows as asterisks in the suggestion, where a tap still pastes it.
 - The search field of the settings asks your keyboard for the language of the settings.
 - Fewer wrong letters: in landscape the keys are higher, like on the iPhone (a height you set yourself stays), touches at the edge of the keyboard hit a key, and in portrait the letters react a little further left, where thumbs land.
