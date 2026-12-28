@@ -92,20 +92,25 @@ class ReplayTest {
             var next = 0
             while (warm < WARM_UP_KEYS) {
                 val word = words[next++ % words.size]
-                type(engine, keyboard, detector, word, null)
+                quietly(word) { type(engine, keyboard, detector, word, null) }
                 warm += word.touches.size
             }
             for (word in words) {
-                val (typed, out) = try {
+                val (typed, out) = quietly(word) {
                     type(engine, keyboard, detector, word) { times.append(tag).append('\t').appendLine(it) }
-                } catch (e: Exception) { // its message may hold the word, which must not reach a log
-                    throw AssertionError("case ${word.id}: ${e.javaClass.name} at ${e.stackTrace.firstOrNull()}")
                 }
                 results.appendLine("${word.id}\t$typed\t$out")
             }
         }
         File(dir, "results.tsv").writeText(results.toString())
         File(dir, "times.tsv").writeText(times.toString())
+    }
+
+    /** the message of an error may hold the word, which must not reach a log: only its kind and place do */
+    private fun <T> quietly(word: Case, block: () -> T): T = try {
+        block()
+    } catch (e: Throwable) {
+        throw AssertionError("case ${word.id}: ${e.javaClass.name} at ${e.stackTrace.firstOrNull()}")
     }
 
     /** types one word and returns what was typed and what the keyboard makes of it at the space bar */
