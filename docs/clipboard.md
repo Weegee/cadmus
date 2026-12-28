@@ -1,4 +1,17 @@
-# Clear the clipboard history
+# Clipboard
+
+## Paste one of several copied texts
+
+Copy two or three texts within three minutes. They stand side by side above the keys. Tap one to paste it. The clipboard history must be on.
+
+## Sort pinned entries
+
+1. Open the clipboard view.
+2. Hold the handle at the right end of a pinned entry and drag it to its place.
+
+A long press on an entry pins or unpins it, as before.
+
+## Clear the clipboard history
 
 1. Open the clipboard view.
 2. Tap **Clear clipboard**, by default the first key in the toolbar of that view. Pinned entries stay.

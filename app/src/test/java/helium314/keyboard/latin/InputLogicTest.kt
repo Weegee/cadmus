@@ -142,16 +142,16 @@ class InputLogicTest {
 
     @Test fun `several copied texts stand side by side until each was pasted`() {
         forgetClips()
-        listOf("Beispielstraße 12", "+49 561 0000", "https://example.org").forEachIndexed { i, clip ->
+        listOf("Beispielstraße 12", "+49 000 0000", "https://example.org").forEachIndexed { i, clip ->
             if (i > 0) Thread.sleep(5)
             copy(clip)
         }
         fun chips() = (latinIME.clipboardHistoryManager.getClipboardSuggestionView(null, LinearLayout(latinIME)) as? ViewGroup)
             ?.children?.toList().orEmpty().map { it.findViewById<TextView>(R.id.clipboard_suggestion_text) }
-        assertEquals(listOf("https://example.org", "+49 561 0000", "Beispielstraße 12"), chips().map { it.text.toString() })
+        assertEquals(listOf("example.org", "+49 000 0000", "Beispielstraße 12"), chips().map { it.text.toString() })
         chips()[1].performClick()
-        assertEquals("+49 561 0000", text)
-        assertEquals(listOf("https://example.org", "Beispielstraße 12"), chips().map { it.text.toString() })
+        assertEquals("+49 000 0000", text)
+        assertEquals(listOf("example.org", "Beispielstraße 12"), chips().map { it.text.toString() })
     }
 
     @Test fun `Backspace takes back a pending space and nothing else`() {
@@ -812,8 +812,8 @@ class InputLogicTest {
         assertFalse("example" in lastAddedWord, lastAddedWord)
     }
 
-    // HeliBoard #1627, still to take over: this is how it behaves today
-    @Test fun `after a full stop and a space Backspace does not undo the correction`() {
+    // HeliBoard #1627
+    @Test fun `after a full stop and a space the second Backspace undoes the correction`() {
         setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT)
         chainInput("hullo")
         prepareAutocorrect("hello", "hullo")
@@ -825,7 +825,7 @@ class InputLogicTest {
         functionalKeyPress(KeyCode.DELETE)
         assertEquals("hello.", text)
         functionalKeyPress(KeyCode.DELETE)
-        assertEquals("hello", text)
+        assertEquals("hullo.", text)
     }
 
     @Test fun `revert autocorrect on delete`() {

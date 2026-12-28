@@ -111,6 +111,7 @@ public final class InputLogic {
     private final DictionaryFacilitator mDictionaryFacilitator;
     private SingleDictionaryFacilitator mEmojiDictionaryFacilitator;
     public LastComposedWord mLastComposedWord = LastComposedWord.NOT_A_COMPOSED_WORD;
+    private LastComposedWord mCorrectionBehindSpace;
     // This has package visibility so it can be accessed from InputLogicHandler.
     /* package */ final WordComposer mWordComposer;
     private final helium314.keyboard.cadmus.AutoClose mAutoClose = new helium314.keyboard.cadmus.AutoClose();
@@ -498,6 +499,8 @@ public final class InputLogic {
             cancelDoubleSpacePeriodCountdown();
         }
 
+        final LastComposedWord wordBefore = mLastComposedWord;
+        final boolean wasRevertible = wordBefore.canRevertCommit();
         Event currentEvent = processedEvent;
         while (null != currentEvent) {
             if (currentEvent.isConsumed()) {
@@ -515,8 +518,28 @@ public final class InputLogic {
                 && processedEvent.getKeyCode() != KeyCode.ALPHA
                 && processedEvent.getKeyCode() != KeyCode.SYMBOL)
             mLastComposedWord.deactivate();
+        keepCorrectionBehindSpace(processedEvent, wasRevertible ? wordBefore : null);
         mConnection.endBatchEdit();
         return inputTransaction;
+    }
+
+    // HeliBoard #1627: a space typed after "word." must not take away the way back to the typed word.
+    // Deleting that space again makes the correction revertible by the next Backspace.
+    private void keepCorrectionBehindSpace(final Event event, final LastComposedWord revertible) {
+        final LastComposedWord behindSpace = mCorrectionBehindSpace;
+        mCorrectionBehindSpace = null;
+        if (revertible != null && event.getCodePoint() == Constants.CODE_SPACE
+                && !Constants.STRING_SPACE.equals(revertible.mSeparatorString) && isBeforeCursor(revertible, " ")) {
+            mCorrectionBehindSpace = revertible;
+        } else if (behindSpace != null && event.getKeyCode() == KeyCode.DELETE && isBeforeCursor(behindSpace, "")) {
+            behindSpace.reactivate();
+            mLastComposedWord = behindSpace;
+        }
+    }
+
+    private boolean isBeforeCursor(final LastComposedWord word, final String after) {
+        final String expected = word.mCommittedWord.toString() + word.mSeparatorString + after;
+        return TextUtils.equals(mConnection.getTextBeforeCursor(expected.length(), 0), expected);
     }
 
     public void onStartBatchInput(SettingsValues settingsValues, KeyboardSwitcher keyboardSwitcher, LatinIME.UIHandler handler) {

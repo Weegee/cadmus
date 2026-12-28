@@ -67,6 +67,10 @@ public final class LastComposedWord {
         mActive = false;
     }
 
+    public void reactivate() {
+        mActive = true;
+    }
+
     public boolean canRevertCommit() {
         return mActive && !TextUtils.isEmpty(mCommittedWord) && !didCommitTypedWord();
     }

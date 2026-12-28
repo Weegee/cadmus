@@ -465,7 +465,7 @@
     <string name="cadmus_debug_log_share_failed">Das Debug-Log ließ sich nicht teilen. Speichere es stattdessen.</string>
     <string name="cadmus_save_log_summary">Alle Meldungen im Wortlaut. Kann getippte Wörter enthalten.</string>
     <!-- Label of the space bar while a space is waiting for the next word; Backspace takes it back -->
-    <string name="pending_space">␣ vorgemerkt</string>
+    <string name="pending_space">␣ vorgemerkt · ⌫ löscht es</string>
     <!-- Screen reader name of the handle that drags a pinned clip to another place -->
     <string name="move_clip">Verschieben</string>
 </resources>

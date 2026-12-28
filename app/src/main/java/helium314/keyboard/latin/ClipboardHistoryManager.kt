@@ -383,9 +383,12 @@ class ClipboardHistoryManager(
             val text = clip.text!!
             val chip = ClipboardSuggestionBinding.inflate(LayoutInflater.from(latinIME), row, false)
             chip.clipboardSuggestionClose.isGone = true
+            chip.root.setPaddingRelative(0, 0, 0, 0) // three in a row: all the room goes to the text
             chip.clipboardSuggestionText.apply {
+                setPaddingRelative(gap, 0, gap, 0)
                 KeyboardTypeface.applyToTextView(this)
-                val shown = text.take(200).replace(lineBreak, ", ")
+                // the start of an address says nothing about it
+                val shown = text.take(200).removePrefix("https://").replace(lineBreak, ", ")
                 val secret = SeveralClips.isSecret(clip) || InputTypeUtils.isPasswordInputType(inputType)
                         || isCodeOrCardNumber(text)
                 this.text = if (secret) "*".repeat(shown.length) else shown
