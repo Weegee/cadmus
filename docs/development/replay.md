@@ -33,7 +33,7 @@ Per language each version first learns the older 70 % of the words, as if they w
 ## Limits
 
 - The target is the word that stayed. A wrong correction nobody noticed counts as right, which favours the version that was used for typing. The line "makes the same ... as the phone did" shows how close the replay is to the phone.
-- Both versions run with their own default settings, not those of the phone, without own words. They know only the words learned from the older part.
+- Both versions run with their own default settings, not those of the phone, without own words. Before it replays, each version learns the older words of the language as if they were typed.
 - Swiped words are left out: the swipe library is closed and never bundled. So are words from other views than the letters, without touches, or completed by a tap.
 - Computer times compare two versions. They are not the times of the phone.
 
