@@ -368,16 +368,14 @@ class Sample:
         self.meant, self.hit, self.long = meant, hit, long
         self.width, self.height = (x - cx) / layout.pitch, (y - cy) / layout.row
         self.down = (y - cy) / layout.pitch
+        # a touch further away was not aimed at that key, but is a slip of another kind; the space bar is wide
+        self.near = (abs(x - cx) <= max(1.5 * layout.pitch, layout.keys[meant][4] / 2 + 0.5 * layout.pitch)
+                     and abs(self.height) <= 1.5)
         self.x_mm, self.y_mm = (x - cx) / scale, (y - cy) / scale
         self.row_mm = layout.row / scale
         self.edge = meant in layout.edge
         self.left = cx < layout.w / 2
         self.held, self.pause, self.travel = held, pause, travel
-
-    @property
-    def near(self):
-        """a touch further away was not aimed at that key, but is a slip of another kind"""
-        return abs(self.width) <= 1.5 and abs(self.height) <= 1.5
 
 
 def samples_of(word, scale):
@@ -629,7 +627,8 @@ def key_tables(samples, min_n):
             continue
         near = [s for s in part if s.near]
         confused = Counter(s.hit for s in part if s.hit != s.meant).most_common(3)
-        offsets.append((label, len(part), share(sum(s.hit == s.meant for s in part), len(part)),
+        # the space bar only ends a word when it was hit, so its misses are not in the data
+        offsets.append((label, len(part), "–" if char == " " else share(sum(s.hit == s.meant for s in part), len(part)),
                         mean_sd([s.width for s in near]), mean_sd([s.down for s in near]),
                         mean_sd([s.x_mm for s in near], 1), mean_sd([s.y_mm for s in near], 1),
                         ", ".join(f"{key_label(c, letters)} {n}" for c, n in confused) or "–"))
