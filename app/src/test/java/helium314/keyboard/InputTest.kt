@@ -1,5 +1,12 @@
 package helium314.keyboard
 
+import org.robolectric.util.ReflectionHelpers
+import helium314.keyboard.latin.R
+import android.widget.TextView
+import android.widget.FrameLayout
+import android.view.inputmethod.EditorInfo
+import android.content.ClipboardManager
+import android.content.ClipData
 import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.event.Event
 import kotlin.test.assertFalse
@@ -156,7 +163,7 @@ class InputTest {
         latinIME.onTextInput("one two")
         latinIME.onEvent(Event.createSoftwareKeypressEvent(KeyCode.CLIPBOARD_CUT, 0,
             Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false))
-        assertEquals(android.R.id.cut, ShadowInputMethodService.lastContextMenuAction)
+        assertEquals(listOf(android.R.id.selectAll, android.R.id.cut), ShadowInputMethodService.contextMenuActions)
     }
 
     @Test fun copyingEndsTheSelection() {
@@ -167,6 +174,19 @@ class InputTest {
             Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false))
         assertEquals("", ShadowInputMethodService.selectedText)
         assertEquals(7, ShadowInputMethodService.cursor)
+    }
+
+    @Test fun aCopiedCodeIsSuggestedAsAsterisks() = assertEquals("******", suggestedClip("493817"))
+
+    @Test fun otherCopiedTextIsSuggestedAsItIs() = assertEquals("hello", suggestedClip("hello"))
+
+    private fun suggestedClip(text: String): String {
+        val clipboard = latinIME.getSystemService(ClipboardManager::class.java)
+        clipboard.setPrimaryClip(ClipData.newPlainText("", text))
+        // only a clip copied just now is suggested, and the clock of the test system starts in 1970
+        ReflectionHelpers.setField(clipboard.primaryClip!!.description, "mTimeStamp", System.currentTimeMillis())
+        val view = latinIME.clipboardHistoryManager.getClipboardSuggestionView(EditorInfo(), FrameLayout(latinIME))!!
+        return view.findViewById<TextView>(R.id.clipboard_suggestion_text).text.toString()
     }
 
     private fun touchKey(code: Int, action: Int, eventTime: Long = 0L) {

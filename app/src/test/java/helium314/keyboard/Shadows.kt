@@ -136,6 +136,7 @@ class ShadowInputMethodService {
         /** some apps hand over only a part of a long selection */
         var maxSelectedTextLength = Int.MAX_VALUE
         var lastContextMenuAction = 0
+        val contextMenuActions = mutableListOf<Int>()
 
         // convenience for access
         val textBeforeCursor get() = text.substring(0, selectionStart)
@@ -156,6 +157,7 @@ class ShadowInputMethodService {
             composingEnd = -1
             maxSelectedTextLength = Int.MAX_VALUE
             lastContextMenuAction = 0
+            contextMenuActions.clear()
             currentInputType = InputType.TYPE_CLASS_TEXT
         }
     }
@@ -325,6 +327,7 @@ class ShadowInputMethodService {
         override fun performEditorAction(p0: Int): Boolean = TODO("Not yet implemented")
         override fun performContextMenuAction(p0: Int): Boolean {
             lastContextMenuAction = p0
+            contextMenuActions.add(p0)
             return true
         }
         override fun clearMetaKeyStates(p0: Int): Boolean = TODO("Not yet implemented")
