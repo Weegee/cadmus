@@ -9,7 +9,7 @@ State: 2026-12-28. Every claim and its limits: [evidence](layout-research-eviden
 - Keep ten columns with ä, ö, ü, ß on long press. ASSUMED: no study compares this with eleven columns.
 - Type with two thumbs: [faster][k17], [less muscle load][h11]. VERIFIED. Keep the full width. ASSUMED.
 - Keep touch areas gapless. Learn in the decoder where each key is really hit; do not move the touch areas. ASSUMED, from [Azenkot and Zhai, second-hand][k23] and [Henze][k21].
-- Heavy texting goes with [symptoms][h1]; cause is not shown. VERIFIED. No measure proven to prevent thumb disorders was found. UNVERIFIED.
+- Heavy texting goes with [symptoms][h1]. VERIFIED. No proof of cause and no proven prevention was found. UNVERIFIED.
 - Whether swiping or tapping spares the thumb is unknown. Offer both. UNVERIFIED: no comparison found.
 
 ## This keyboard today

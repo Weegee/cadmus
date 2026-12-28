@@ -48,7 +48,8 @@ Association and dose:
 
 - VERIFIED: more texting, more new hand symptoms after a year (OR 2.0, mostly short-term); 7,092 young adults, self-report ([cohort][h1]).
 - VERIFIED: a review reports odds ratios of 1.5 to 2.3 for De Quervain with more texting ([review][h3]); a study of problematic phone use in 491 people found [no rising gradient][h2].
-- VERIFIED: cause is not shown and no safe number of hours or messages exists in what was read. For repetitive manual work a [meta-analysis][h4] also found causation unproven.
+- UNVERIFIED: no proof of cause and no safe number of hours or messages was found.
+- VERIFIED: for repetitive manual work, not phones, a [meta-analysis][h4] found causation unproven.
 - UNVERIFIED: no controlled study with an effect size on pain at the thumb base (CMC joint) was read.
 
 Load (small laboratory studies; transfer to typing on a keyboard is ASSUMED):
