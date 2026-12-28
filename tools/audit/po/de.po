@@ -1,0 +1,139 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: de\n"
+
+msgid "adb did not run: {reason}"
+msgstr "adb lief nicht: {reason}"
+
+msgid "the device refused \"{command}\": {reason}"
+msgstr "das Gerät lehnte „{command}“ ab: {reason}"
+
+msgid "the screen size is unknown"
+msgstr "die Bildschirmgröße ist unbekannt"
+
+msgid "{package} is not installed; see docs/development/audit.md"
+msgstr "{package} ist nicht installiert; siehe docs/development/audit.md"
+
+msgid "{package} is not running"
+msgstr "{package} läuft nicht"
+
+msgid "the keyboard of {package} did not come up"
+msgstr "die Tastatur von {package} erschien nicht"
+
+msgid "the place of the keyboard on the screen is unknown"
+msgstr "die Lage der Tastatur auf dem Bildschirm ist unbekannt"
+
+msgid "the screen is locked; unlock it and start again"
+msgstr "der Bildschirm ist gesperrt; entsperre ihn und starte neu"
+
+msgid "Round {n} of {total}: {package} ..."
+msgstr "Runde {n} von {total}: {package} ..."
+
+msgid "Keyboard before the measurement is set again: {method}"
+msgstr "Tastatur von vorher ist wieder gesetzt: {method}"
+
+msgid "Cold start until shown (ms, coarse)"
+msgstr "Kaltstart bis zur Anzeige (ms, grob)"
+
+msgid "Frame time, median (ms)"
+msgstr "Zeit je Bild, Median (ms)"
+
+msgid "Frame time, 95 percent (ms)"
+msgstr "Zeit je Bild, 95 Prozent (ms)"
+
+msgid "Frames drawn"
+msgstr "Gezeichnete Bilder"
+
+msgid "Janky frames"
+msgstr "Ruckelnde Bilder"
+
+msgid "CPU time per 1000 taps (ms)"
+msgstr "Rechenzeit je 1000 Tipps (ms)"
+
+msgid "Memory (PSS, kB)"
+msgstr "Speicher (PSS, kB)"
+
+msgid "Wakeups while hidden"
+msgstr "Aufwachen im ausgeblendeten Zustand"
+
+msgid "CPU time while hidden (ms)"
+msgstr "Rechenzeit im ausgeblendeten Zustand (ms)"
+
+msgid "App size (bytes)"
+msgstr "Größe der App (Byte)"
+
+msgid "Median (lowest to highest), {rounds} rounds, {keys} taps, {idle} s hidden."
+msgstr "Median (kleinster bis größter Wert), {rounds} Runden, {keys} Tipps, {idle} s ausgeblendet."
+
+msgid "Number"
+msgstr "Wert"
+
+msgid "device as adb names it; needed with several"
+msgstr "Gerät, wie adb es nennt; nötig bei mehreren"
+
+msgid "first app (default {value})"
+msgstr "erste App (Vorgabe {value})"
+
+msgid "second app (default {value})"
+msgstr "zweite App (Vorgabe {value})"
+
+msgid "rounds per app (default 5)"
+msgstr "Runden je App (Vorgabe 5)"
+
+msgid "taps per round (default 300)"
+msgstr "Tipps je Runde (Vorgabe 300)"
+
+msgid "time hidden per round (default 60)"
+msgstr "Zeit ausgeblendet je Runde (Vorgabe 60)"
+
+msgid "also save the result as Markdown"
+msgstr "Ergebnis zusätzlich als Markdown speichern"
+
+msgid "show what would happen, change nothing"
+msgstr "zeigen, was geschähe, nichts ändern"
+
+msgid "start without asking"
+msgstr "ohne Rückfrage starten"
+
+msgid "language of the output"
+msgstr "Sprache der Ausgabe"
+
+msgid "show this help"
+msgstr "diese Hilfe zeigen"
+
+msgid "options"
+msgstr "Optionen"
+
+msgid "Measure Cadmus and HeliBoard 4.2 on a phone or emulator, in turns with the same taps: start, frames, CPU, memory, wakeups and size."
+msgstr "Misst Cadmus und HeliBoard 4.2 auf Handy oder Emulator, abwechselnd mit denselben Tipps: Start, Bilder, Rechenzeit, Speicher, Aufwachen und Größe."
+
+msgid "Examples:\n  See the plan:\n    {prog} -n\n  Measure and keep the result:\n    {prog} -o audit.md\n  A quick look on one of two devices:\n    {prog} -s emulator-5554 --rounds 1"
+msgstr "Beispiele:\n  Den Plan ansehen:\n    {prog} -n\n  Messen und das Ergebnis behalten:\n    {prog} -o audit.md\n  Kurzer Blick auf eines von zwei Geräten:\n    {prog} -s emulator-5554 --rounds 1"
+
+msgid "error"
+msgstr "Fehler"
+
+msgid "--rounds and --keys need at least 1, --idle at least 0"
+msgstr "--rounds und --keys brauchen mindestens 1, --idle mindestens 0"
+
+msgid "Switches the keyboard of the device to {apps} in turns for {rounds} rounds, types into the search of the system settings and sets the keyboard of before again."
+msgstr "Stellt die Tastatur des Geräts {rounds} Runden lang abwechselnd auf {apps}, tippt in die Suche der Systemeinstellungen und setzt danach die Tastatur von vorher."
+
+msgid "no terminal to ask on; start with --yes"
+msgstr "kein Terminal für die Rückfrage; mit --yes starten"
+
+msgid "Start? [y/N] "
+msgstr "Starten? [j/N] "
+
+msgid "Nothing changed."
+msgstr "Nichts geändert."
+
+msgid "Saved: {file}"
+msgstr "Gespeichert: {file}"
+
+msgid "the CPU time of the app cannot be read; did it stop?"
+msgstr "die Rechenzeit der App ist nicht lesbar; wurde sie beendet?"
+
+msgid "The keyboard of before is not set again. Set it with: adb shell ime set {method}"
+msgstr "Die Tastatur von vorher ist nicht wieder gesetzt. Setze sie mit: adb shell ime set {method}"

@@ -28,6 +28,11 @@ android {
             isShrinkResources = false
             isDebuggable = false
             isJniDebuggable = false
+            // -Paudit builds a copy that installs beside the app in use, for tools/audit/measure.py
+            if (providers.gradleProperty("audit").isPresent) {
+                applicationIdSuffix = ".audit"
+                signingConfig = signingConfigs.getByName("debug")
+            }
         }
         debug {
             // "normal" debug has minify for smaller APK to fit the GitHub 25 MB limit when zipped
@@ -50,6 +55,10 @@ android {
                 }
             }
         }
+    }
+
+    if (providers.gradleProperty("audit").isPresent) {
+        sourceSets.getByName("release").res.srcDir("src/audit/res")
     }
 
     buildFeatures {

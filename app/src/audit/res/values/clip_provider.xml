@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- only in builds with -Paudit: two apps on one device need their own authority -->
+    <string name="clipboard_provider_authority" translatable="false">de.wg.cadmus.audit.clipprovider</string>
+</resources>
