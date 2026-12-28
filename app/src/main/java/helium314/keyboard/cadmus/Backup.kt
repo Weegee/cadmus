@@ -9,6 +9,7 @@ import androidx.annotation.StringRes
 import androidx.core.content.edit
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.FileUtils
+import helium314.keyboard.latin.database.ClipboardDao
 import helium314.keyboard.latin.database.Database
 import helium314.keyboard.latin.dictionary.history.UserHistoryDictUtils
 import helium314.keyboard.latin.settings.Settings
@@ -221,6 +222,7 @@ object Backup {
                 File(new, SNIPPETS).takeIf { it.exists() }?.let { Snippets.write(prefs, Json.decodeFromString(it.readText())) }
                 File(new, OWN_WORDS).takeIf { it.exists() }?.let { addOwnWords(context, Json.decodeFromString(it.readText())) }
             }
+            PinnedOrder.load(prefs) // the restored order, before the clips are read in and sorted by it
             val database = File(new, Database.NAME)
             if (Part.CLIPBOARD in parts && database.exists()) {
                 val restored = context.getDatabasePath(Database.NAME + "_restored")
@@ -236,6 +238,8 @@ object Backup {
             throw t
         } finally {
             forgetFiles()
+            PinnedOrder.load(context.prefs()) // also after a rollback or with the settings alone
+            ClipboardDao.getInstance(context)?.sort()
         }
     }
 

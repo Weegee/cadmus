@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin
 
+import helium314.keyboard.latin.database.ClipboardDao
+import helium314.keyboard.cadmus.SeveralClips
+import android.os.PersistableBundle
 import helium314.keyboard.cadmus.SelectedWord
 import helium314.keyboard.keyboard.KeyboardLayoutSet
 import helium314.keyboard.keyboard.KeyboardElement
@@ -135,7 +138,10 @@ class InputLogicTest {
     }
 
     // the history outlives a test
-    private fun forgetClips() = latinIME.clipboardHistoryManager.clearHistory()
+    private fun forgetClips() {
+        ClipboardDao.getInstance(latinIME)!!.clear() // pinned ones too
+        SeveralClips.forget()
+    }
 
     private fun isClipSuggested() =
         latinIME.clipboardHistoryManager.getClipboardSuggestionView(null, LinearLayout(latinIME)) != null
@@ -152,6 +158,46 @@ class InputLogicTest {
         chips()[1].performClick()
         assertEquals("+49 000 0000", text)
         assertEquals(listOf("example.org", "Beispielstraße 12"), chips().map { it.text.toString() })
+    }
+
+    private fun chipTexts() =
+        (latinIME.clipboardHistoryManager.getClipboardSuggestionView(null, LinearLayout(latinIME)) as? ViewGroup)
+            ?.children?.map { it.findViewById<TextView>(R.id.clipboard_suggestion_text)?.text.toString() }?.toList().orEmpty()
+
+    private fun copySecret(clip: String) {
+        SystemClock.setCurrentTimeMillis(System.currentTimeMillis())
+        val data = ClipData.newPlainText("", clip)
+        data.description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
+        (latinIME.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(data)
+    }
+
+    private fun pinAndUnpin(clip: String, unpin: Boolean = false) {
+        val id = ClipboardDao.getInstance(latinIME)!!.getAll().first { it.text == clip }.id
+        latinIME.clipboardHistoryManager.toggleClipPinned(id)
+        if (unpin) latinIME.clipboardHistoryManager.toggleClipPinned(id)
+    }
+
+    @Test fun `a secret stays hidden when its clip is pinned and unpinned`() {
+        forgetClips()
+        copySecret("S3cret")
+        Thread.sleep(5)
+        copy("open text")
+        assertEquals(listOf("open text", "******"), chipTexts())
+        pinAndUnpin("S3cret")
+        assertEquals(listOf("open text", "******"), chipTexts())
+        pinAndUnpin("S3cret", unpin = true)
+        assertEquals(listOf("open text", "******"), chipTexts())
+    }
+
+    @Test fun `only texts seen being copied stand side by side`() {
+        forgetClips()
+        copySecret("S3cret")
+        Thread.sleep(5)
+        copy("open text")
+        SeveralClips.forget() // as after a new start of the keyboard: nothing is known about older clips
+        ClipboardDao.getInstance(latinIME)!!.addClip(System.currentTimeMillis() - 3_600_000, false, "an hour old")
+        pinAndUnpin("an hour old") // pinning renews the time in the history
+        assertEquals(emptyList(), chipTexts().filter { it == "an hour old" || it == "S3cret" })
     }
 
     @Test fun `Backspace takes back a pending space and nothing else`() {

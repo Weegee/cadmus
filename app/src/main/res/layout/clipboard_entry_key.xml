@@ -64,10 +64,10 @@
         android:src="@drawable/ic_bin_rounded"/>
     <ImageView
         android:id="@+id/clipboard_entry_handle"
-        android:layout_width="40dp"
+        android:layout_width="48dp"
         android:layout_height="48dp"
         android:scaleType="center"
-        android:contentDescription="@string/move_clip"
+        android:importantForAccessibility="no"
         android:src="@drawable/ic_drag_indicator"
         android:visibility="gone"/>
 </LinearLayout>

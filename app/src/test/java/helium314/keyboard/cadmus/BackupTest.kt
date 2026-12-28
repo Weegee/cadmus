@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.cadmus
 
+import helium314.keyboard.latin.database.ClipboardDao
 import android.content.Context
 import androidx.core.content.edit
 import androidx.test.core.app.ApplicationProvider
@@ -46,6 +47,23 @@ class BackupTest {
 
     private fun settings(vararg numbers: Pair<String, Int>, strings: String = "{}") = "boolean settings\n{}\nint settings\n{" +
         numbers.joinToString { "\"${it.first}\":${it.second}" } + "}\nlong settings\n{}\nfloat settings\n{}\nstring settings\n$strings\nstring set settings\n{}"
+
+    @Test fun `the order of pinned clips comes back with the backup`() {
+        val dao = ClipboardDao.getInstance(context)!!
+        fun texts() = dao.getAll().map { it.text }
+        dao.clear()
+        PinnedOrder.load(prefs)
+        dao.addClip(1, true, "a")
+        dao.addClip(2, true, "b")
+        dao.movePinned(1, 0) // a above the newer b
+        val parts = setOf(Part.SETTINGS, Part.CLIPBOARD)
+        val zip = backup(parts)
+        dao.movePinned(1, 0)
+        assertEquals(listOf<String?>("b", "a"), texts())
+        Backup.restore(context, parts, zip.inputStream())
+        assertEquals(listOf<String?>("a", "b"), texts())
+        dao.clear()
+    }
 
     @Test fun `what is saved comes back`() {
         write(blocked, "alt")

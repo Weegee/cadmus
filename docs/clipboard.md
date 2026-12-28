@@ -2,7 +2,7 @@
 
 ## Paste one of several copied texts
 
-Copy two or three texts within three minutes. They stand side by side above the keys. Tap one to paste it. The clipboard history must be on.
+Copy two or three texts within three minutes. They stand side by side above the keys. Tap one to paste it, or hold one to dismiss the row. The clipboard history must be on.
 
 ## Sort pinned entries
 

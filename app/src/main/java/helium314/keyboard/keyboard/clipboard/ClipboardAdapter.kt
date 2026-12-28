@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.RecyclerView
 import helium314.keyboard.cadmus.ClipFieldActivity
 import helium314.keyboard.cadmus.ClipSearch
@@ -58,6 +59,7 @@ class ClipboardAdapter(
         private val ageView: TextView
         private val editButton: ImageButton
         private val handle: ImageView
+        private var moveActions = emptyList<Int>()
 
         init {
             view.apply {
@@ -112,9 +114,26 @@ class ClipboardAdapter(
             ageView.text = ClipFieldActivity.ageOf(itemView.context, historyEntry)
             editButton.visibility = if (ClipSearch.canEdit(historyEntry)) View.VISIBLE else View.GONE
             handle.visibility = if (historyEntry.isPinned) View.VISIBLE else View.GONE
+            offerMoving(historyEntry.isPinned)
             pinnedIconView.visibility = if (historyEntry.isPinned) View.VISIBLE else View.GONE
             contentImageView.visibility = if (historyEntry.filename != null) View.VISIBLE else View.GONE
             contentTextView.visibility = if (contentTextView.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+        }
+
+        /** dragging is out of reach for a screen reader: the same move as two actions of the row */
+        private fun offerMoving(isPinned: Boolean) {
+            moveActions.forEach { ViewCompat.removeAccessibilityAction(itemView, it) }
+            moveActions = if (!isPinned) emptyList()
+                else listOf(R.string.move_clip_up to -1, R.string.move_clip_down to 1).map { (label, step) ->
+                    ViewCompat.addAccessibilityAction(itemView, itemView.context.getString(label)) { _, _ -> move(step) }
+                }
+        }
+
+        private fun move(step: Int): Boolean {
+            val from = absoluteAdapterPosition
+            if (clipboardHistoryManager?.movePinned(from, from + step) != true) return false
+            notifyItemMoved(from, from + step)
+            return true
         }
 
         @SuppressLint("ClickableViewAccessibility")
