@@ -68,6 +68,7 @@ object Backup {
         "layouts/.*${LayoutUtilsCustom.CUSTOM_LAYOUT_PREFIX}+\\..{0,4}" to Part.SETTINGS,
         "dicts/.*/.*user\\.dict" to Part.SETTINGS,
         "UserHistoryDictionary.*/UserHistoryDictionary.*\\.(body|header)" to Part.LEARNED_WORDS,
+        "new_words\\.txt" to Part.LEARNED_WORDS, // the counts of words on the way to being learned
         Regex.escape(TouchLearning.FILE) to Part.SETTINGS,
         Regex.escape(SlipLearning.FILE) to Part.SETTINGS,
         "custom_background_image.*" to Part.SETTINGS,
@@ -243,6 +244,7 @@ object Backup {
     private fun forgetFiles() {
         UserHistoryDictUtils.forgetAll()
         BlockedWords.forgetAll()
+        NewWords.forgetAll()
     }
 
     /** Native code runs with all rights of the keyboard, so from a file only the library with the known checksum is taken. */

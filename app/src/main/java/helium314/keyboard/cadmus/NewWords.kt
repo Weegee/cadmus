@@ -102,6 +102,12 @@ class NewWords(private val file: File) {
 
         private var instance: NewWords? = null
 
+        /** the file was replaced, what was read from it no longer counts */
+        @Synchronized
+        fun forgetAll() {
+            instance = null
+        }
+
         @Synchronized
         fun of(context: Context): NewWords {
             val file = File(context.filesDir, "new_words.txt")

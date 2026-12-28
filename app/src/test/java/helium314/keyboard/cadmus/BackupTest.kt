@@ -66,6 +66,20 @@ class BackupTest {
         assertEquals(mapOf("mfg" to "Mit freundlichen Grüßen"), Snippets.read(prefs))
     }
 
+    @Test fun `the counts of new words come back with the learned words`() {
+        NewWords.of(context).set("blorf", 1)
+        NewWords.of(context).set("weg", -2) // deleted by the user
+        val zip = backup(setOf(Backup.Part.LEARNED_WORDS))
+        NewWords.of(context).set("blorf", 2)
+        NewWords.of(context).clear()
+        NewWords.of(context).set("neu", 1)
+        Backup.restore(context, setOf(Backup.Part.LEARNED_WORDS), zip.inputStream())
+        assertEquals(1, NewWords.of(context).count("blorf"))
+        assertEquals(-2, NewWords.of(context).count("weg"))
+        assertEquals(0, NewWords.of(context).count("neu"))
+        NewWords.of(context).clear()
+    }
+
     @Test fun `only the picked parts are replaced`() {
         write(blocked, "alt")
         write(learned, "alt")
