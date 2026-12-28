@@ -6,14 +6,14 @@ Merged at HeliBoard since 4.3-beta2: nothing. Its main branch was still that rel
 
 | Verdict | Entries |
 |---|---|
-| Take over | 58 |
-| Waiting for your choice | 35 |
-| Already done | 181 |
+| Take over | 80 |
+| Waiting for your choice | 19 |
+| Already done | 179 |
 | Does not affect Cadmus (text or earlier verdict) | 339 |
-| Not reproducible without a certain app or phone | 156 |
+| Not reproducible without a certain app or phone | 152 |
 | Recognised by the title only, not checked | 145 |
 
-Report texts were read in short excerpts, not in full, and comments not at all. "Take over" comes from the report text and the code, not from a test on a phone. Code locations name the file and line on 2026-12-28.
+Read in full (description without template parts, very long ones up to about 4000 characters): to take over, not reproducible, wishes not taken over. Read in part (first 450 characters): waiting for a choice, and what counted as done by features built on 2026-12-26 or was new in this pass. Not read again: the other entries, which keep their earlier verdict or the one from a short excerpt or the title. Comments, screenshots and logs were not read. "Take over" comes from the report text and the code, not from a test on a phone. Code locations name the file and line on 2026-12-28.
 
 ## To take over
 
@@ -22,7 +22,7 @@ Report texts were read in short excerpts, not in full, and comments not at all. 
 | Report | What | Where |
 |---|---|---|
 | 2864 | On the locked phone the keyboard can switch to "No language" without capitals (two languages). Check on a phone first | `SubtypeSettings.kt:34`, `method.xml:87` |
-| 1432, 2667, 2866, 2873 | No capital after "!" or "?" and one line break | `CapsModeUtils.java:58` |
+| 2866, 2873 | No capital after "!" or "?" in one app, or after "!" and one line break. The code already ends a sentence at both marks: reproduce first | `CapsModeUtils.java:58` |
 | 2527 | Clips copied in the private space may show up outside it. Check on a phone first | `ClipboardHistoryManager.kt:46` |
 
 ### 2. Typing and symbols
@@ -30,7 +30,9 @@ Report texts were read in short excerpts, not in full, and comments not at all. 
 | Report | What | Where |
 |---|---|---|
 | 1915 | No space after punctuation when a field has suggestions off | `InputLogic.java:1193` |
-| 1048, 2597, 2598, 2800, 2892 | Words with a digit typed by mistake, and "2nd", are corrected wrongly. Check first | `CorrectionRules.kt:7` |
+| 1638, 2598, 2800, 2892 | A digit at the start is not part of the word: "2nd" can become "2and", and such words are not suggested. Check first | `Suggest.kt:234` |
+| 2851 | The spell checker underlines single letters and links | `AndroidWordLevelSpellCheckerSession.kt:266`, `:287` |
+| 989 | A key pressed while a long-press popup is open may get lost. Check on a phone first | `PointerTracker.java:709` |
 | 2840 | Cut without a selection takes the whole text, like Copy | `InputLogic.java:760` |
 | 2916 | A slash ends a word in address fields | `InputLogic.java:941` |
 | 1078, 2959 | § and a real minus sign are easier to reach | `symbols_shifted.txt:9` |
@@ -57,7 +59,8 @@ Report texts were read in short excerpts, not in full, and comments not at all. 
 
 | Report | What | Where |
 |---|---|---|
-| 135, 552, 780, 1043, 1131, 1584, 1736, 1739, 2045, 2475, 2490, 2510, 2561 | Capitals in suggestions and corrections (German nouns, a random "The"); measure with the typing recording | `CorrectionRules.kt:7`, `DictionaryFacilitatorImpl.kt:59` |
+| 135, 552, 780, 1043, 1131, 1584, 1739, 2045, 2490, 2510, 2561 | Capitals in suggestions and corrections (German nouns, a random "The"); measure with the typing recording | `CorrectionRules.kt:7`, `DictionaryFacilitatorImpl.kt:59` |
+| 1736, 2475 | A typed word is replaced ("to" by "two"), and near typos stay: measure with the typing recording | `Suggest.kt:254` |
 | 93, 2504 | The spell checker underlines words of the other language | `AndroidWordLevelSpellCheckerSession.kt:264` |
 
 ### 6. Data
@@ -72,16 +75,36 @@ Report texts were read in short excerpts, not in full, and comments not at all. 
 |---|---|---|
 | 1257, 1724, 2076, 2274 | Speed, memory and energy: part of the audit | `LatinIME.java:90` |
 
+### 8. Matters of taste, chosen for now
+
+Asked in form w5zm98, which stays open: an answer there overrules this table.
+
+| Report | What | Where |
+|---|---|---|
+| 1592, 2677, 2678, 2680, 2708, 2709, 2725, 2729, 2849, 2888, 2918, 2950 | Remove the floating and split keyboard, in a commit of its own so it can be taken back | `ToolbarUtils.kt:92`, `KeyboardSwitcher.kt:234` |
+| 1502, 2797 | Back to the letters after an apostrophe on the symbol page | `KeyboardState.kt:455` |
+| 2491 | Codes and card numbers from the clipboard show as asterisks | `ClipboardHistoryManager.kt:235` |
+| 2695 | Toolbar keys that are switched on stand out | `ToolbarUtils.kt:115` |
+
+### 9. Counted as done before, without proof
+
+No change in the code or the changelog shows that these are fixed.
+
+| Report | Check on a phone first | Where |
+|---|---|---|
+| 1870, 2830 | Capitals are lost after the emoji page or a language switch | `KeyboardState.kt:168` |
+| 2203, 2212, 2262 | Swipe trail after the emoji page, pinned keys with "suggestions only", preselected letter on long press | `SuggestionStripView.kt:166` |
+| 2436, 2804 | Imported dictionary words cannot be deleted, shortcuts fail now and then | `WordsScreen.kt:102` |
+
 ## Waiting for your choice
 
-Wishes that are a matter of taste, asked in one form. Nothing of this is built before the answer (question w5zm98 to the maintainer).
+The other wishes of form w5zm98. Nothing of this is built without an answer there.
 
 | Report | Question |
 |---|---|
-| 1592, 2677, 2678, 2680, 2708, 2709, 2725, 2729, 2849, 2888, 2918, 2950 | Keep the floating and split keyboard, or remove them |
-| 551, 1502, 1803, 1805, 2352, 2797 | Small typing habits |
-| 771, 818, 1005, 1699, 2053, 2304, 2491, 2964, 2966 | Clipboard, suggestions and words |
-| 890, 908, 2483, 2524, 2558, 2695, 2704, 2905 | Look and view |
+| 551, 1803, 1805, 2352 | Small typing habits |
+| 771, 818, 1005, 1699, 2053, 2304, 2964, 2966 | Clipboard, suggestions and words |
+| 890, 908, 2483, 2524, 2558, 2704, 2905 | Look and view |
 
 ## Already done
 
@@ -129,10 +152,10 @@ Found on the way, without a report: swiping on the delete key counted words twic
 | 1113 | New words are only added when the setting is on | `Settings.java:178` |
 | 2636 | The doubled digit of a picked suggestion was fixed in 0.3.0 (pull request) | `CHANGELOG.md:57` |
 | 510, 535, 653, 695, 725, 768, 819, 917, 1057, 1136, 1170, 1178, 1292, 1313, 1479, 1639, 1841, 1858, 1882, 1941, 2143, 2263, 2402, 2448, 2477, 2506, 2529, 2576, 2590, 2591, 2595, 2736, 2832, 2836, 2854, 2868, 2875, 2927, 2952, 2968, 2985 | Built from the wishes chosen on 2026-12-26 (0.3.0 to 0.6.0) | `CHANGELOG.md:24` |
-| 1090, 1485, 1673, 1730, 1853, 2258, 2407, 2767, 2780, 2804 | Snippets (0.5.0) | `Snippets.kt:17` |
+| 1090, 1485, 1673, 1730, 1853, 2258, 2407, 2767, 2780 | Snippets (0.5.0) | `Snippets.kt:17` |
 | 1033, 1252, 1270, 1512, 1616, 1932, 2427 | Selecting text with the keyboard (0.5.0) | `SelectionMode.kt:18` |
 | 1708, 2328, 2706 | Arrow keys, D-pad and cursor on the space bar | `dpad.json:1` |
-| 1755, 2150, 2436, 2820, 2970 | One page for your words, blocked words (0.6.0) | `WordsScreen.kt:102` |
+| 1755, 2150, 2820, 2970 | One page for your words, blocked words (0.6.0) | `WordsScreen.kt:102` |
 | 1559, 1955, 2585 | Backup, also every week (0.6.0) | `Backup.kt:36` |
 | 1109, 2238 | Settings sorted anew with jump marks (0.6.0) | `SettingsPages.kt:69` |
 | 736, 2041, 2089, 2141, 2211, 2577 | Clipboard history as a list with search, edit and a time limit; it survives a restart | `Settings.java:171` |
@@ -159,7 +182,10 @@ Found on the way, without a report: swiping on the delete key counted words twic
 | 2339, 3000 | Keyboard height and look can be changed | `Settings.java:101` |
 | 2782 | Vibration follows the phone's setting; no own duration exists any more | `AudioAndHapticFeedbackManager.java:102` |
 | 465 | A short introduction that does not block | `Tour.kt:1` |
-| 784, 1870, 2203, 2212, 2262, 2830, 2904 | Two rows, blocked words, umlauts and the new menus (0.4.0 to 0.6.0) | `CHANGELOG.md:14` |
+| 784, 2904 | Two rows, blocked words, umlauts and the new menus (0.4.0 to 0.6.0) | `CHANGELOG.md:14` |
+| 1048, 2597 | A word with a digit inside is never corrected (0.3.0) | `CHANGELOG.md:62` |
+| 2079, 2435 | Snippet shortcuts take digits and symbols | `Snippets.kt:17` |
+| 2668 | Clips show their age and can be edited and deleted (0.5.0) | `CHANGELOG.md:20` |
 
 ## Does not affect Cadmus
 
@@ -167,6 +193,7 @@ Found on the way, without a report: swiping on the delete key counted words twic
 
 | Report | Why |
 |---|---|
+| 2727 | A mark picked from the suggestions moves in front of the space |
 | 2200 | Moving up and down goes by lines |
 | 2094 | Shift on text an app has selected prepares a capital letter for the new text |
 | 2599 | The space after a suggestion is only written with the next word, so there is none to delete |
@@ -198,15 +225,15 @@ Found on the way, without a report: swiping on the delete key counted words twic
 
 ### Wishes not taken over
 
-Read in short excerpts, not in full. Each would add a setting, a key or a feature that a lean keyboard does not need, or polishes a detail nobody here has asked for. No code involved.
+Read in full. Each would add a setting, a key or a feature that a lean keyboard does not need, or polishes a detail nobody here has asked for. No code involved.
 
-14, 137, 306, 376, 487, 498, 532, 536, 547, 572, 667, 709, 720, 732, 742, 751, 772, 775, 802, 834, 835, 839, 849, 861, 904, 915, 920, 938, 940, 949, 951, 960, 962, 963, 967, 968, 978, 982, 985, 987, 989, 993, 1021, 1055, 1064, 1079, 1086, 1088, 1112, 1119, 1122, 1128, 1135, 1140, 1142, 1143, 1152, 1165, 1185, 1195, 1222, 1227, 1295, 1297, 1311, 1312, 1316, 1317, 1320, 1339, 1349, 1350, 1403, 1412, 1427, 1431, 1437, 1448, 1453, 1459, 1478, 1489, 1492, 1495, 1509, 1524, 1539, 1558, 1563, 1566, 1585, 1590, 1625, 1626, 1628, 1629, 1630, 1634, 1654, 1658, 1664, 1688, 1709, 1725, 1733, 1746, 1770, 1779, 1782, 1794, 1795, 1827, 1834, 1843, 1846, 1848, 1875, 1891, 1923, 1925, 1933, 1945, 1952, 1961, 1991, 1998, 2007, 2015, 2016, 2018, 2060, 2067, 2070, 2077, 2078, 2079, 2088, 2115, 2129, 2131, 2138, 2144, 2145, 2172, 2183, 2184, 2193, 2196, 2197, 2198, 2207, 2219, 2223, 2259, 2273, 2276, 2278, 2281, 2282, 2290, 2325, 2369, 2391, 2419, 2440, 2441, 2511, 2513, 2525, 2526, 2528, 2534, 2547, 2559, 2567, 2571, 2581, 2596, 2615, 2623, 2662, 2666, 2668, 2671, 2719, 2734, 2740, 2741, 2744, 2748, 2750, 2755, 2807, 2809, 2811, 2859, 2860, 2865, 2871, 2874, 2876, 2878, 2899, 2900, 2921, 2951, 2961, 2967, 2973, 2989, 2992
+14, 137, 306, 376, 487, 498, 532, 536, 547, 572, 667, 709, 720, 732, 742, 751, 772, 775, 802, 834, 835, 839, 849, 861, 904, 915, 920, 938, 940, 949, 951, 960, 962, 963, 967, 968, 978, 982, 985, 987, 993, 1021, 1055, 1064, 1079, 1086, 1088, 1112, 1119, 1122, 1128, 1135, 1140, 1142, 1143, 1152, 1165, 1185, 1195, 1222, 1227, 1295, 1297, 1311, 1312, 1316, 1317, 1320, 1339, 1349, 1350, 1403, 1412, 1427, 1431, 1432, 1437, 1448, 1453, 1459, 1478, 1489, 1492, 1495, 1509, 1524, 1539, 1558, 1563, 1566, 1585, 1590, 1625, 1626, 1628, 1629, 1630, 1634, 1654, 1658, 1664, 1688, 1709, 1725, 1733, 1746, 1770, 1779, 1782, 1794, 1795, 1827, 1834, 1843, 1846, 1848, 1875, 1891, 1923, 1925, 1933, 1945, 1952, 1961, 1991, 1998, 2007, 2015, 2016, 2018, 2060, 2067, 2070, 2077, 2078, 2088, 2115, 2129, 2131, 2138, 2144, 2145, 2172, 2183, 2184, 2193, 2196, 2197, 2198, 2207, 2219, 2223, 2259, 2273, 2276, 2278, 2281, 2282, 2290, 2325, 2369, 2391, 2419, 2440, 2441, 2511, 2513, 2525, 2526, 2528, 2534, 2547, 2559, 2567, 2571, 2581, 2596, 2615, 2623, 2662, 2666, 2667, 2671, 2719, 2734, 2740, 2741, 2744, 2748, 2750, 2755, 2807, 2809, 2811, 2859, 2860, 2865, 2871, 2874, 2876, 2878, 2899, 2900, 2921, 2951, 2961, 2967, 2973, 2989, 2992
 
 ## Not reproducible
 
-Needs a certain app, phone or state, or the report does not say enough. Read in short excerpts, not tried.
+Needs a certain app, phone or state, or the report does not say enough. Read in full, not tried.
 
-55, 208, 406, 426, 631, 662, 685, 697, 718, 723, 795, 796, 801, 813, 841, 843, 994, 995, 1084, 1100, 1168, 1260, 1276, 1282, 1293, 1305, 1326, 1335, 1359, 1367, 1375, 1404, 1415, 1420, 1440, 1471, 1472, 1535, 1538, 1545, 1586, 1587, 1609, 1623, 1638, 1649, 1697, 1710, 1732, 1740, 1751, 1763, 1772, 1778, 1792, 1796, 1806, 1809, 1818, 1823, 1832, 1854, 1864, 1890, 1918, 1928, 1929, 1939, 1944, 1953, 1962, 1968, 1974, 2013, 2014, 2038, 2075, 2111, 2112, 2122, 2152, 2161, 2190, 2206, 2215, 2216, 2235, 2243, 2244, 2246, 2248, 2275, 2280, 2287, 2296, 2297, 2320, 2345, 2359, 2379, 2399, 2408, 2417, 2420, 2434, 2435, 2444, 2451, 2496, 2497, 2532, 2545, 2565, 2602, 2628, 2635, 2637, 2639, 2640, 2661, 2679, 2721, 2727, 2757, 2781, 2794, 2802, 2805, 2823, 2825, 2827, 2831, 2837, 2838, 2850, 2851, 2869, 2883, 2895, 2896, 2907, 2910, 2922, 2938, 2944, 2948, 2949, 2954, 2955, 2956, 2962, 2965
+55, 208, 406, 426, 631, 662, 685, 697, 718, 723, 795, 796, 801, 813, 841, 843, 994, 995, 1084, 1100, 1168, 1260, 1276, 1282, 1293, 1305, 1326, 1335, 1359, 1367, 1375, 1404, 1415, 1420, 1440, 1471, 1472, 1535, 1538, 1545, 1586, 1587, 1609, 1623, 1649, 1697, 1710, 1732, 1740, 1751, 1763, 1772, 1778, 1792, 1796, 1806, 1809, 1818, 1823, 1832, 1854, 1864, 1890, 1918, 1928, 1929, 1939, 1944, 1953, 1962, 1968, 1974, 2013, 2014, 2038, 2075, 2111, 2112, 2122, 2152, 2161, 2190, 2206, 2215, 2216, 2235, 2243, 2244, 2246, 2248, 2275, 2280, 2287, 2296, 2297, 2320, 2345, 2359, 2379, 2399, 2408, 2417, 2420, 2434, 2444, 2451, 2496, 2497, 2532, 2545, 2565, 2602, 2628, 2635, 2637, 2639, 2640, 2661, 2679, 2721, 2757, 2781, 2794, 2802, 2805, 2823, 2825, 2827, 2831, 2837, 2838, 2850, 2869, 2883, 2895, 2896, 2907, 2910, 2922, 2938, 2944, 2948, 2949, 2954, 2955, 2956, 2962, 2965
 
 ### Perhaps fixed
 
