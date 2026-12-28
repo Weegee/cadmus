@@ -1191,12 +1191,14 @@ public final class InputLogic {
             } else {
                 // mSpaceState is still SpaceState.NONE, but some characters should typically
                 // be followed by space. Set phantom space state for such characters if the user
-                // enabled the setting and was not composing a word. The latter avoids setting
-                // phantom space state when typing decimal numbers, with the drawback of not
-                // setting phantom space state after ending a sentence with a non-word.
+                // enabled the setting and was not composing a word (or suggestions are off, in
+                // which case we never compose words). The latter avoids setting phantom space
+                // state when typing decimal numbers, with the drawback of not setting phantom
+                // space state after ending a sentence with a non-word.
                 // A double quote behaves like it's usually followed by space if we're inside
                 // a double quote.
-                if (wasComposingWord
+                if ((wasComposingWord || (!settingsValues.needsToLookupSuggestions()
+                        && settingsValues.isWordCodePoint(mConnection.getCodePointBeforeCursor())))
                         && settingsValues.mAutospaceAfterPunctuation
                         && (settingsValues.isUsuallyFollowedBySpace(codePoint) || isInsideDoubleQuoteOrAfterDigit)) {
                     mSpaceState = SpaceState.PHANTOM;
