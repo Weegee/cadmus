@@ -585,6 +585,7 @@ public final class InputLogic {
 
     public void onCancelBatchInput(final LatinIME.UIHandler handler) {
         mInputLogicHandler.onCancelBatchInput();
+        TypingRecorder.INSTANCE.onSwipeDropped();
         mWordComposer.dropSwipe();
         handler.showGesturePreviewAndSetSuggestions(
                 SuggestedWords.getEmptyInstance(), true /* dismissGestureFloatingPreviewText */);
@@ -2262,6 +2263,7 @@ public final class InputLogic {
         final String batchInputText = suggestedWords.isEmpty() ? null : suggestedWords.getWord(0);
         final String tappedStart = mWordComposer.getTappedStart();
         if (TextUtils.isEmpty(batchInputText) || batchInputText.equals(tappedStart)) {
+            TypingRecorder.INSTANCE.onSwipeDropped();
             mWordComposer.dropSwipe();
             return;
         }

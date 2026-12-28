@@ -2,6 +2,7 @@
 package helium314.keyboard.cadmus
 
 import android.content.Context
+import android.os.Looper
 import android.text.InputType
 import android.view.MotionEvent
 import android.view.inputmethod.EditorInfo
@@ -14,6 +15,7 @@ import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.InputAttributes
 import helium314.keyboard.latin.LastComposedWord
 import helium314.keyboard.latin.LatinIME
+import helium314.keyboard.latin.suggestions.SuggestedWords
 import helium314.keyboard.latin.checkVersionUpgrade
 import helium314.keyboard.latin.common.InputPointers
 import helium314.keyboard.latin.settings.Settings
@@ -22,6 +24,7 @@ import org.json.JSONObject
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.ByteArrayOutputStream
 import java.util.Locale
@@ -237,6 +240,25 @@ class TypingRecorderTest {
         assertEquals(codesOf("jaa") + KeyCode.DELETE, codes(lines[0]))
         assertTrue(lines[1].has("s"))
         assertEquals(codesOf("du "), codes(lines[2]))
+    }
+
+    @Test fun dropsTheFingerOfASwipeThatMadeNoWord() {
+        record(true)
+        val service = ime as LatinIME
+        tap("ja"); down(1)
+        PointerTracker.getPointerTracker(1).onStartBatchInput()
+        commit("ja")
+        lift(1)
+        service.mHandler.showTailBatchInputResult(SuggestedWords.emptyInstance) // nothing was recognised
+        shadowOf(Looper.getMainLooper()).idle()
+        tap("du "); commit("du")
+        down(1)
+        PointerTracker.getPointerTracker(1).onStartBatchInput()
+        service.onCancelBatchInput()
+        tap("so "); commit("so")
+        val lines = lines().drop(1)
+        assertEquals(codesOf("du "), codes(lines[1]))
+        assertEquals(codesOf("so "), codes(lines[2]))
     }
 
     @Test fun aPickedSuggestionTakesEveryTouch() {

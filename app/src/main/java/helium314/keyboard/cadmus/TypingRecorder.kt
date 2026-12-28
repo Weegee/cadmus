@@ -50,6 +50,7 @@ object TypingRecorder {
         var endX = x
         var endY = y
         var held = -1L // until the finger has left
+        var beganSwipe = false
     }
 
     /** a line for the file and the touches it holds */
@@ -118,7 +119,13 @@ object TypingRecorder {
 
     /** the finger [pointer] turned out to swipe, which may finish a tapped word while it is still down */
     fun onSwipeStart(pointer: Int) {
-        swiping = touches.lastOrNull { it.pointer == pointer }
+        swiping = touches.lastOrNull { it.pointer == pointer }?.apply { beganSwipe = true }
+    }
+
+    /** the swipe was cancelled or made no word, so its finger is part of none */
+    fun onSwipeDropped() {
+        val at = touches.indexOfLast { it.beganSwipe }
+        if (at >= 0) touches.removeAt(at)
     }
 
     /** the key a touch turned out to be */
