@@ -350,3 +350,6 @@ msgstr "Direkt nach der Leertaste"
 
 msgid "%s needs a positive number, not: %s"
 msgstr "%s braucht eine positive Zahl, nicht: %s"
+
+msgid "No taps on period or comma recorded yet (needed: %d per key). This takes a version of Cadmus that records them."
+msgstr "Noch keine Tipps auf Punkt oder Komma aufgezeichnet (nötig: %d je Taste). Dafür braucht es eine Version von Cadmus, die sie aufzeichnet."

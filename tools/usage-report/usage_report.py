@@ -753,13 +753,13 @@ def build_reports(data, screen_mm, min_n):
         len(data.words), len(data.traces), len(data.days), data.bad_lines) + "\n\n"
     main, summary = "", []
     detail = "# " + _("Typing report: keys") + "\n\n"
-    notes = "## " + _("How to read") + "\n\n" + "\n".join("- " + text for text in (
+    notes = "## " + _("How to read") + "\n\n" + "\n".join("- " + text for text in filter(None, (
         _("In brackets: 95 percent interval and count, or the quartiles. ± is the standard deviation."),
         _("Delete presses and errors are lower limits: only finished words are recorded."),
         _("Deleted touches are not placed on a key, their aim is unknown: misses are understated."),
-        _("Period and comma: a tap meant for them that landed on another key cannot be told."),
+        data.marks and _("Period and comma: a tap meant for them that landed on another key cannot be told."),
         _("Millimetres assume that the widest portrait keyboard is %s mm wide.") % num(screen_mm),
-    )) + "\n"
+    ))) + "\n"
     for (language, orientation), words in sorted(groups.items(), key=lambda item: -len(item[1])):
         title = f"{language}, {_(orientation) if orientation != '?' else _('unknown orientation')}"
         samples = [s for w in words if is_tapped(w) for s in samples_of(w, scale(w.layout) if w.layout else 1)]
@@ -774,9 +774,12 @@ def build_reports(data, screen_mm, min_n):
             continue
         main += f"## {title}\n\n" + table([_("Measure"), _("Value")], overview(data, words, language, orientation))
         marks = [m for m in data.marks if (m.language, m.orientation) == (language, orientation)]
+        main += "\n### " + _("Period and comma") + "\n\n"
         if marks:
-            main += "\n### " + _("Period and comma") + "\n\n" + table(
-                [_("Measure"), _("Period"), _("Comma")], mark_rows(marks, words, scale))
+            main += table([_("Measure"), _("Period"), _("Comma")], mark_rows(marks, words, scale))
+        else:
+            main += _("No taps on period or comma recorded yet (needed: %d per key). "
+                      "This takes a version of Cadmus that records them.") % min_n + "\n"
         main += "\n### " + _("Umlauts") + "\n\n" + table([_("Measure"), _("Value")], umlaut_report(words, samples))
         if not samples:
             main += "\n" + _("No touches that can be placed on a layout.") + "\n\n"

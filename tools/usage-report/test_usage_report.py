@@ -222,6 +222,20 @@ class Marks(unittest.TestCase):
         self.assertIn("### Punkt und Komma", text)
 
 
+    def test_data_without_marks_says_what_is_needed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            data = report.Data()
+            report.read_typing([folder_with(directory, [layout()] + [word("blafa")] * 40)], data)
+        for language, said, note in (("en", "No taps on period or comma recorded yet (needed: 30 per key).", "cannot be told"),
+                                     ("de", "Noch keine Tipps auf Punkt oder Komma aufgezeichnet (nötig: 30 je Taste).",
+                                      "ist nicht erkennbar")):
+            report.set_language(language)
+            text = report.build_reports(data, 70, 30)[0]
+            self.assertIn(said, text)
+            self.assertNotIn(note, text)
+        report.set_language("en")
+
+
 class CommandLine(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
