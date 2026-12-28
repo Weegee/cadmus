@@ -2,13 +2,12 @@
 package helium314.keyboard.settings.screens
 
 import android.content.Context
-import androidx.compose.foundation.layout.Column
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import helium314.keyboard.keyboard.KeyboardSwitcher
@@ -35,8 +34,6 @@ import helium314.keyboard.settings.preferences.KeyboardScalePreference
 import helium314.keyboard.settings.preferences.TextInputPreference
 import androidx.core.content.edit
 import helium314.keyboard.latin.settings.Settings
-import helium314.keyboard.latin.utils.FoldableUtils
-import helium314.keyboard.settings.dialogs.ThreeButtonAlertDialog
 
 fun createAppearanceSettings(context: Context) = listOf(
     Setting(context, Settings.PREF_THEME_STYLE, R.string.theme_style) { setting ->
@@ -147,50 +144,6 @@ fun createAppearanceSettings(context: Context) = listOf(
     {
         BackgroundImagePref(it, true)
     },
-    Setting(context, Settings.PREF_ENABLE_SPLIT_KEYBOARD, R.string.enable_split_keyboard) {
-        var show by remember { mutableStateOf(false) }
-        val prefAndName = listOfNotNull(
-            Settings.PREF_ENABLE_SPLIT_KEYBOARD to stringResource(R.string.button_default),
-            Settings.PREF_ENABLE_SPLIT_KEYBOARD_LANDSCAPE to stringResource(R.string.landscape),
-            if (!FoldableUtils.isFoldable) null else
-                Settings.PREF_ENABLE_SPLIT_KEYBOARD_FOLDED to stringResource(R.string.folded),
-            if (!FoldableUtils.isFoldable) null else
-                Settings.PREF_ENABLE_SPLIT_KEYBOARD_FOLDED_LANDSCAPE to stringResource(R.string.folded) + " / " + stringResource(R.string.landscape)
-        )
-        Preference(
-            name = stringResource(R.string.enable_split_keyboard),
-            onClick = { show = true },
-            description = prefAndName.filter { LocalContext.current.prefs().getBoolean(it.first, Defaults.PREF_ENABLE_SPLIT_KEYBOARD) }
-                .joinToString(", ") { it.second }.takeIf { it.isNotEmpty() }
-        )
-        if (show) {
-            ThreeButtonAlertDialog(
-                onDismissRequest = { show = false },
-                onConfirmed = {},
-                confirmButtonText = null,
-                cancelButtonText = stringResource(R.string.dialog_close),
-                content = {
-                    Column {
-                        prefAndName.forEach {
-                            SwitchPreference(name = it.second, key = it.first, default = Defaults.PREF_ENABLE_SPLIT_KEYBOARD) {
-                                KeyboardSwitcher.getInstance().setThemeNeedsReload() // the emoji page would keep the old columns
-                            }
-                        }
-                    }
-                }
-            )
-        }
-    },
-    Setting(context, Settings.PREF_SPLIT_SPACER_SCALE_PREFIX, R.string.split_spacer_scale) { setting ->
-        KeyboardScalePreference(
-            name = setting.title,
-            baseKey = setting.key,
-            dimensions = listOf(stringResource(R.string.landscape), stringResource(R.string.folded)),
-            defaults = Defaults.PREF_SPLIT_SPACER_SCALE,
-            range = 0.5f..2f,
-            description = { "${(100 * it).toInt()}%" }
-        ) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
-    },
     Setting(context, Settings.PREF_KEY_GAP_SCALE_PREFIX, R.string.prefs_key_gap_scale) { setting ->
         KeyboardScalePreference(
             name = setting.title,
@@ -235,7 +188,7 @@ fun createAppearanceSettings(context: Context) = listOf(
         KeyboardScalePreference(
             name = setting.title,
             baseKey = setting.key,
-            dimensions = listOf(stringResource(R.string.landscape), stringResource(R.string.split), stringResource(R.string.folded)),
+            dimensions = listOf(stringResource(R.string.landscape), stringResource(R.string.folded)),
             defaults = Defaults.PREF_SIDE_PADDING_SCALE,
             range = 0f..3f,
             description = { "${(100 * it).toInt()}%" }

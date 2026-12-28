@@ -77,7 +77,5 @@
     <!-- Clipboard keyboard -->
     <integer name="config_clipboard_keyboard_col_count">1</integer>
 
-    <!-- Floating keyboard -->
-    <dimen name="config_floating_handle_height">30dp</dimen>
 
 </resources>

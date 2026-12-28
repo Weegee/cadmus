@@ -80,9 +80,6 @@ object Defaults {
     private const val GERMAN = "de-DE${Separators.SET}${ExtraValue.KEYBOARD_LAYOUT_SET}=MAIN:qwertz,SecondaryLocales=en-GB,SupportTouchPositionCorrection"
     private const val ENGLISH = "en-GB${Separators.SET}${ExtraValue.KEYBOARD_LAYOUT_SET}=MAIN:qwertz,SecondaryLocales=de:de-DE,SupportTouchPositionCorrection,TrySuppressingImeSwitcher"
     const val PREF_ADDITIONAL_SUBTYPES = GERMAN + Separators.SETS + ENGLISH
-    const val PREF_ENABLE_SPLIT_KEYBOARD = false
-    @JvmField
-    val PREF_SPLIT_SPACER_SCALE = Array(4) { DEFAULT_SIZE_SCALE }
     @JvmField
     // portrait, landscape, then both again for a folded screen; reasons in docs/development/layout-decision.md
     // a change here needs a line in cadmus/NewDefaults.kt, so that keyboards in use get it too
@@ -94,7 +91,7 @@ object Defaults {
     val PREF_BOTTOM_PADDING_SCALE = arrayOf(DEFAULT_SIZE_SCALE, 0f, DEFAULT_SIZE_SCALE, 0f)
     @JvmField
     // index 1 is landscape, neither folded nor split
-    val PREF_SIDE_PADDING_SCALE = Array(8) { if (it == 1) 1.5f else 0f }
+    val PREF_SIDE_PADDING_SCALE = Array(4) { if (it == 1) 1.5f else 0f }
     @JvmField
     val PREF_KEY_GAP_SCALE = Array(4) { DEFAULT_SIZE_SCALE }
     const val PREF_FONT_SCALE = 0.9f

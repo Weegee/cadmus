@@ -12,7 +12,6 @@
     <string name="settings_screen_correction">"Textkorrektur"</string>
     <string name="settings_screen_advanced">"Erweitert"</string>
     <string name="settings_screen_theme">"Design"</string>
-    <string name="enable_split_keyboard">Geteilte Tastatur</string>
     <string name="language_switch_key_switch_input_method">"Eingabemethoden wechseln"</string>
     <string name="show_language_switch_key">Sprachtaste</string>
     <string name="abbreviation_unit_milliseconds">"%s ms"</string>
@@ -222,7 +221,6 @@
     <string name="full_right" tools:keep="@string/full_right">Ganz rechts</string>
     <string name="show_popup_keys_all">Alle</string>
     <string name="more_autocorrect">In jedem Feld korrigieren</string>
-    <string name="split_spacer_scale">Lücke in der Mitte</string>
     <string name="user_dict_settings_add_weight_value">Gewichtung:</string>
     <string name="prefs_always_show_suggestions_summary">Auch wo die App keine Vorschläge will. Einige Apps verhalten sich dann seltsam</string>
     <string name="switch_language">Sprache wechseln</string>
@@ -338,7 +336,6 @@
     <string name="customize_background_image_landscape">Hintergrundbild im Querformat</string>
     <string name="customize_toolbar_key_code_reset_message">Wirklich alle benutzerdefinierten Tastencodes zurücksetzen?</string>
     <string name="number_row_hints">Hinweise auf der Ziffernzeile</string>
-    <string name="split" tools:keep="@string/split">Getrennte Tastatur</string>
     <string name="prefs_font_scale">Größe der Buchstaben</string>
     <string name="prefs_emoji_font_scale">Größe</string>
     <string name="prefs_language_swipe_distance">Weg bis zur nächsten Sprache</string>
@@ -413,7 +410,6 @@
     <string name="item_type">Typ: %s</string>
     <string name="abbreviation_unit_mb">%s MB</string>
     <string name="timestamp_description">Du kannst die Zeitstempel-Taste über ein benutzerdefiniertes Layout mit der Taste \'timestamp\' oder den Keycode -10043 hinzufügen</string>
-    <string name="floating" tools:keep="@string/floating">Schwebende Tastatur</string>
     <string name="prefs_key_gap_scale">Abstand zwischen den Tasten</string>
     <string name="prefs_bottom_row_scale">Höhe der untersten Reihe</string>
     <string name="prefs_hint_font_scale">Größe der Hinweise</string>

@@ -275,9 +275,6 @@ private fun emojiSections(prefs: SharedPreferences) = listOf(
 )
 
 private fun lookSections(prefs: SharedPreferences): List<SettingsSection> {
-    val isSplit = listOf(Settings.PREF_ENABLE_SPLIT_KEYBOARD, Settings.PREF_ENABLE_SPLIT_KEYBOARD_LANDSCAPE,
-        Settings.PREF_ENABLE_SPLIT_KEYBOARD_FOLDED, Settings.PREF_ENABLE_SPLIT_KEYBOARD_FOLDED_LANDSCAPE)
-        .any { prefs.getBoolean(it, Defaults.PREF_ENABLE_SPLIT_KEYBOARD) }
     return listOf(
         SettingsSection(R.string.cadmus_section_colors, listOfNotNull(
             Settings.PREF_THEME_STYLE,
@@ -299,8 +296,6 @@ private fun lookSections(prefs: SharedPreferences): List<SettingsSection> {
             Settings.PREF_SIDE_PADDING_SCALE_PREFIX,
             Settings.PREF_KEY_GAP_SCALE_PREFIX.takeIf {
                 prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS) },
-            Settings.PREF_ENABLE_SPLIT_KEYBOARD,
-            Settings.PREF_SPLIT_SPACER_SCALE_PREFIX.takeIf { isSplit },
         )),
         SettingsSection(R.string.cadmus_section_font, listOfNotNull(
             Settings.PREF_FONT_SCALE,

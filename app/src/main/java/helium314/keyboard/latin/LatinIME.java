@@ -909,7 +909,6 @@ public class LatinIME extends InputMethodService implements
     public void onWindowShown() {
         super.onWindowShown();
         if (isInputViewShown()) {
-            mKeyboardSwitcher.onWindowShown();
             setNavigationBarColor();
             workaroundForHuaweiStatusBarIssue();
         }
@@ -1111,8 +1110,8 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public boolean onEvaluateFullscreenMode() {
-        if (isImeSuppressedByHardwareKeyboard() || mSettings.getCurrent().mIsFloatingKeyboard) {
-            // If there is a hardware keyboard or we're floating, disable full screen mode.
+        if (isImeSuppressedByHardwareKeyboard()) {
+            // If there is a hardware keyboard, disable full screen mode.
             return false;
         }
         // Reread resource value here, because this method is called by the framework as needed.

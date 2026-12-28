@@ -35,6 +35,16 @@ private object AppUpgrade {
             }
         }
         upgradeToolbarPrefs(prefs)
+        // the split keyboard is gone: side padding no longer has a value of its own for it
+        for (landscape in listOf(false, true)) for (folded in listOf(false, true)) {
+            val old = "${Settings.PREF_SIDE_PADDING_SCALE_PREFIX}_${landscape}_false_$folded"
+            if (!prefs.contains(old)) continue
+            val scale = prefs.getFloat(old, 0f)
+            prefs.edit {
+                putFloat("${Settings.PREF_SIDE_PADDING_SCALE_PREFIX}_${landscape}_$folded", scale)
+                remove(old)
+            }
+        }
         // HeliBoard 4.2 and Cadmus 0.2.0 knew only on and off for deleting with a swipe
         if (prefs.contains("delete_swipe")) {
             val enabled = prefs.getBoolean("delete_swipe", true)

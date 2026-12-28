@@ -217,7 +217,6 @@ public final class Constants {
             case CODE_TAB -> "tab";
             case CODE_ENTER -> "enter";
             case CODE_SPACE -> "space";
-            case KeyCode.SPLIT_LAYOUT -> "splitLayout";
             case KeyCode.NUMPAD -> "numpad";
             case KeyCode.DPAD -> "dpad";
             case KeyCode.EMOJI_SEARCH -> "emojiSearch";

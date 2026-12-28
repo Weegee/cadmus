@@ -32,10 +32,6 @@ public final class ResourceUtils {
     }
 
     public static int getKeyboardWidth(final Context ctx, final SettingsValues settingsValues) {
-        // Floating keyboard width takes priority
-        if (settingsValues.mIsFloatingKeyboard) {
-            return settingsValues.mFloatingWidth;
-        }
         return getDefaultKeyboardWidth(ctx);
     }
 
@@ -69,9 +65,6 @@ public final class ResourceUtils {
     }
 
     public static int getKeyboardHeight(Resources res, SettingsValues settingsValues) {
-        if (settingsValues.mIsFloatingKeyboard) {
-            return settingsValues.mFloatingHeight;
-        }
         int defaultKeyboardHeight = getDefaultKeyboardHeight(res, settingsValues.mShowsNumberRow);
         return (int)(defaultKeyboardHeight * settingsValues.mKeyboardHeightScale);
     }

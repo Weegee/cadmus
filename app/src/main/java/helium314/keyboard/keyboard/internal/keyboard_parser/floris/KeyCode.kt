@@ -54,11 +54,9 @@ object KeyCode {
     //const val CLIPBOARD_CLEAR_FULL_HISTORY = -37
     //const val CLIPBOARD_CLEAR_PRIMARY_CLIP = -38
 
-    const val TOGGLE_FLOATING_WINDOW =      -109
     //const val TOGGLE_COMPACT_LAYOUT =       -110
     //const val COMPACT_LAYOUT_TO_LEFT =      -111
     //const val COMPACT_LAYOUT_TO_RIGHT =     -112
-    const val SPLIT_LAYOUT =                -113
     //const val MERGE_LAYOUT =                -114
     //const val TOGGLE_RESIZE_MODE =          -115
 
@@ -199,10 +197,9 @@ object KeyCode {
         CLIPBOARD_SELECT_WORD, TOGGLE_INCOGNITO_MODE, TOGGLE_AUTOCORRECT, MOVE_START_OF_LINE, MOVE_END_OF_LINE,
         MOVE_START_OF_PAGE, MOVE_END_OF_PAGE, SHIFT, CAPS_LOCK, MULTIPLE_CODE_POINTS, UNSPECIFIED, CTRL, ALT,
         FN, CLIPBOARD_CLEAR_HISTORY, NUMPAD, IME_HIDE_UI, CTRL_LOCK, ALT_LOCK, FN_LOCK, SYSTEM_INPUT_METHOD_PICKER,
-        TOGGLE_FLOATING_WINDOW,
-
+        
         // heliboard only
-        SYMBOL_ALPHA, SPLIT_LAYOUT, SHIFT_ENTER,
+        SYMBOL_ALPHA, SHIFT_ENTER,
         ACTION_NEXT, ACTION_PREVIOUS, NOT_SPECIFIED, CLIPBOARD_COPY_ALL, WORD_LEFT, WORD_RIGHT, PAGE_UP,
         PAGE_DOWN, META, TAB, ESCAPE, INSERT, SLEEP, MEDIA_PLAY, MEDIA_PAUSE, MEDIA_PLAY_PAUSE, MEDIA_NEXT,
         MEDIA_PREVIOUS, VOL_UP, VOL_DOWN, MUTE, F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, BACK,
@@ -212,6 +209,9 @@ object KeyCode {
         -> this
 
         KEY_REPEAT if (longPress) -> this
+
+        // floating and split keyboard are gone, own layouts may still name their keys
+        -109, -113 -> NOT_SPECIFIED
 
         // conversion
         IME_UI_MODE_TEXT -> ALPHA
@@ -337,7 +337,7 @@ object KeyCode {
     }
 
     @JvmStatic fun isIsBlockedWhenLocked(keyCode: Int) = when (keyCode) {
-        SETTINGS, TOGGLE_FLOATING_WINDOW, CLIPBOARD, CLIPBOARD_PASTE -> true
+        SETTINGS, CLIPBOARD, CLIPBOARD_PASTE -> true
         else -> false
     }
 }

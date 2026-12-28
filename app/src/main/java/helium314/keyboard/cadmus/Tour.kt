@@ -78,7 +78,7 @@ object Tour {
         val steps = steps(settings, if (isRequested) 0 else prefs.getInt(PREF_SEEN, 0))
         val attributes = settings.mInputAttributes
         val isPortrait = inputView.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
-        if (steps.isEmpty() || isFullscreen || !isPortrait || settings.mIsFloatingKeyboard || settings.mIncognitoModeEnabled
+        if (steps.isEmpty() || isFullscreen || !isPortrait || settings.mIncognitoModeEnabled
             || attributes.mIsPasswordField || attributes.mInputType and InputType.TYPE_MASK_CLASS != InputType.TYPE_CLASS_TEXT) return
         inputView.post { // the keys have their places now
             val keyboardView = inputView.findViewById<MainKeyboardView>(R.id.keyboard_view)

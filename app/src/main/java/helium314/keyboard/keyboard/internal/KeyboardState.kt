@@ -44,7 +44,6 @@ class KeyboardState(private val switchActions: SwitchActions) {
         fun popDoubleTapShiftKeyTimer(): Boolean
         fun cancelDoubleTapShiftKeyTimer()
 
-        fun setFloatingKeyboardEnabled(enabled: Boolean)
 
         companion object {
             const val DEBUG_ACTION = false
@@ -104,7 +103,6 @@ class KeyboardState(private val switchActions: SwitchActions) {
             loadLayout(Alphabet(ShiftMode.UNSHIFT, autoCapsFlags, recapitalizeMode))
             onUpdateShiftState(autoCapsFlags, recapitalizeMode)
         }
-        switchActions.setFloatingKeyboardEnabled(Settings.getValues().mIsFloatingKeyboard)
     }
 
     fun onSaveKeyboardState() {
@@ -477,10 +475,6 @@ class KeyboardState(private val switchActions: SwitchActions) {
             KeyCode.NUMPAD -> toggleLayout(Utility.NUMPAD, autoCapsFlags, recapitalizeMode)
             KeyCode.DPAD -> toggleLayout(Utility.DPAD, autoCapsFlags, recapitalizeMode)
             KeyCode.SYMBOL -> toggleLayout(Utility.SYMBOLS, autoCapsFlags, recapitalizeMode)
-            KeyCode.TOGGLE_FLOATING_WINDOW -> {
-                switchActions.setFloatingKeyboardEnabled(!Settings.getValues().mIsFloatingKeyboard)
-                KeyboardSwitcher.getInstance().reloadKeyboard()
-            }
         }
     }
 

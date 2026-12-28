@@ -43,10 +43,7 @@ import helium314.keyboard.latin.common.InsetsOutlineProvider
 import helium314.keyboard.latin.databinding.InputViewBinding
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.SettingsValues
-import helium314.keyboard.latin.settings.setFloatingKeyboardEnabled
 import helium314.keyboard.latin.utils.CapsModeUtils
-import helium314.keyboard.latin.utils.FloatingKeyboardUtils
-import helium314.keyboard.latin.utils.FoldableUtils.isFolded
 import helium314.keyboard.latin.utils.LanguageOnSpacebarUtils
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.RecapitalizeMode
@@ -232,8 +229,6 @@ class KeyboardSwitcher private constructor() {
         val stripContainer = inputView.stripContainer
         val stripHeight = if (stripContainer.isShown) stripContainer.height else 0
         var visibleTopY = inputHeight - (if (visibleKeyboardView.isShown) visibleKeyboardView.height else 0) - stripHeight
-        if (Settings.getValues().mIsFloatingKeyboard)
-            visibleTopY = themeContext.resources.displayMetrics.heightPixels
 
         if (hasSuggestionStripView()) {
             inputView.suggestionStripView.setMoreSuggestionsHeight(visibleTopY)
@@ -241,19 +236,11 @@ class KeyboardSwitcher private constructor() {
 
 
         // Need to set expanded touchable region only if a keyboard view is being shown.
-        // When using a floating keyboard and the showToolbarOnly setting, the wrapper view may be hidden but we still have a view
-        if (visibleKeyboardView.isShown || (Settings.getValues().mIsFloatingKeyboard && inputView.root.isShown)) {
-            var touchLeft = 0
-            var touchTop = if (isShowingPopupKeysPanel || Tour.isShown(inputView.root)) 0 else visibleTopY
-            var touchRight = visibleKeyboardView.width
-            var touchBottom = inputHeight + EXTENDED_TOUCHABLE_REGION_HEIGHT // Extend touchable region below the keyboard.
-            if (Settings.getValues().mIsFloatingKeyboard) {
-                val xy = FloatingKeyboardUtils.readPosition(themeContext, Int.MAX_VALUE, Int.MAX_VALUE)
-                touchLeft = xy.first
-                touchTop = xy.second
-                touchRight = touchLeft + Settings.getValues().mFloatingWidth
-                touchBottom = touchTop + inputHeight
-            }
+        if (visibleKeyboardView.isShown) {
+            val touchLeft = 0
+            val touchTop = if (isShowingPopupKeysPanel || Tour.isShown(inputView.root)) 0 else visibleTopY
+            val touchRight = visibleKeyboardView.width
+            val touchBottom = inputHeight + EXTENDED_TOUCHABLE_REGION_HEIGHT // Extend touchable region below the keyboard.
             outInsets.touchableInsets = InputMethodService.Insets.TOUCHABLE_INSETS_REGION
             outInsets.touchableRegion.set(touchLeft, touchTop, touchRight, touchBottom)
         }
@@ -298,11 +285,6 @@ class KeyboardSwitcher private constructor() {
 
     fun onHideWindow() {
         inputView?.keyboardView?.onHideWindow()
-    }
-
-    fun onWindowShown() {
-        if (Settings.getValues().mIsFloatingKeyboard)
-            inputView?.let { FloatingKeyboardUtils.setFloating(it.root) }
     }
 
     fun updateSoftInputWindowLayoutParameters() = latinIME.updateSoftInputWindowLayoutParameters(inputView?.root)
@@ -355,16 +337,6 @@ class KeyboardSwitcher private constructor() {
                     state.setLayout(LayoutDirective.Utility.SYMBOLS_SHIFTED)
             }
         }
-    }
-
-    fun toggleSplitKeyboardMode() {
-        val settings = Settings.getInstance()
-        settings.writeSplitKeyboardEnabled(
-            !settings.current.mIsSplitKeyboardEnabled,
-            currentOrientation == Configuration.ORIENTATION_LANDSCAPE,
-            isFolded
-        )
-        reloadKeyboard()
     }
 
     fun reloadKeyboard() {
@@ -595,15 +567,6 @@ class KeyboardSwitcher private constructor() {
                 Log.d(TAG, "cancelDoubleTapShiftKeyTimer")
             }
             mainKeyboardView?.cancelDoubleTapShiftKeyTimer()
-        }
-
-        override fun setFloatingKeyboardEnabled(enabled: Boolean) {
-            val inputView = inputView ?: return
-            if (enabled != Settings.getValues().mIsFloatingKeyboard)
-                // mIsFloatingKeyboard is always disabled when device is locked, and we shouldn't mess up the setting
-                setFloatingKeyboardEnabled(themeContext, enabled)
-            if (enabled) FloatingKeyboardUtils.setFloating(inputView.root)
-            else FloatingKeyboardUtils.disableFloating(inputView.root)
         }
 
         override fun popDoubleTapShiftKeyTimer(): Boolean {
