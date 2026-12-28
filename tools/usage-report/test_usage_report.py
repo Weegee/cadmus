@@ -147,7 +147,9 @@ class Reading(unittest.TestCase):
 
     def test_heliboard_traces_as_lines_and_as_export(self):
         for text in ("".join(json.dumps(t) + "\n" for t in (trace("a"), trace("a"), trace("b"))),
-                     json.dumps([trace("a"), trace("b")])):
+                     json.dumps([trace("a"), trace("b")]),
+                     "".join(json.dumps({"id": 1, "t": 2, "word": "zörp", "active": 0,
+                                         "data": dict(trace(u), targetWord=None)}) + "\n" for u in "ab")):
             path = Path(self.directory.name) / "gesture-traces.jsonl"
             path.write_text(text, encoding="utf-8")
             data = report.Data()
@@ -155,6 +157,7 @@ class Reading(unittest.TestCase):
             self.assertEqual(2, len(data.traces))
             self.assertEqual((500, 5.0, "de", "portrait"), tuple(
                 data.traces[0][k] for k in ("ms", "path", "language", "orientation")))
+            self.assertEqual((4, True), (data.traces[0]["length"], data.traces[0]["umlaut"]))
 
 
 class CommandLine(unittest.TestCase):
