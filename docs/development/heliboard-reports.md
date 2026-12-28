@@ -48,6 +48,9 @@ Form w5zm98 was answered on 2026-12-28. Build: 551, 818, 890, 908, 1005, 1803, 1
 | 890 | A tap on a suggestion replaces the selected word | `InputLogicTest` |
 | 1298, 1860, 2227, 2549, 2594, 2821, 2929, 2958 | Touch areas reach the edges of the keyboard, rows are higher in landscape (from the research on hit areas) | `layout-decision.md` |
 | 427, 2935 | A new word is learned after two uses, a possible typo after four, also with two languages; possible typos are marked under Learned | `NewWordsTest`, `NewWordsWiringTest` |
+| 2799, 2983 | Emoji 18.0, listed under API 38: shown on a phone that can draw them. No names for the emoji search yet | `Emoji18Test`, `StringUtilsTest` |
+| 1559 | A short word of the personal dictionary stays as typed, a mail address is not learned | `SuggestTest`, `InputLogicTest` |
+| 2963 | "mw" is not corrected to "MW" by a dictionary suggestion | `SuggestTest` |
 
 ## To take over
 
@@ -79,12 +82,6 @@ Form w5zm98 was answered on 2026-12-28. Build: 551, 818, 890, 908, 1005, 1803, 1
 | 1736, 2475 | A typed word is replaced ("to" by "two"), and near typos stay: measure with the typing recording | `Suggest.kt`, `shouldBeAutoCorrected` |
 | 2124, 2149 | With two languages on one layout, suggest and correct only from the language being typed (2149 is a pull request) | `DictionaryFacilitatorImpl.kt`, `getSuggestions` |
 
-### 6. Data
-
-| Report | What | Where |
-|---|---|---|
-| 2799, 2983 | Emoji 18.0 | `emoji-test.txt`, `SMILEYS_AND_EMOTION.txt` |
-
 ### 8. Counted as done before, without proof
 
 No change in the code or the changelog shows that these are fixed.
@@ -94,14 +91,14 @@ No change in the code or the changelog shows that these are fixed.
 | 1870, 2830 | Capitals are lost after the emoji page or a language switch | `KeyboardState.kt`, `loadLayout` |
 | 2203, 2212, 2262 | Swipe trail after the emoji page, pinned keys with "suggestions only", preselected letter on long press | `SuggestionStripView.kt` |
 | 2436, 2804 | Imported dictionary words cannot be deleted, shortcuts fail now and then | `WordsScreen.kt` |
-| 1559 | A short word such as "btw" from the personal dictionary stays as typed. Mail addresses are not learned | `CHANGELOG.md`, `0.1.0` |
-| 2963 | "mw" is no longer corrected to "MW". A removed abbreviation staying away does not show that | `CorrectionRules.kt`, `allows` |
-| 1627 | After a full stop and a space, the correction can still be undone with Backspace | `InputLogic.java`, `handleBackspaceEvent` |
+| 1627 | After a full stop and a space, the correction can still be undone with Backspace. A test on 2026-12-28 showed it cannot: the second Backspace deletes the full stop | `InputLogic.java`, `handleBackspaceEvent` |
 | 1773 | With swipe typing and the swipe library, Shift before a word does not repeat the previous word | `Settings.java` |
 | 2339 | With the theme "Dynamic", a grey phone palette gives a grey keyboard | `Colors.kt`, `getAccent` |
 | 2782 | Toolbar keys vibrate. The report says the phone's own duration, the only one Cadmus has, was silent there | `SuggestionStripView.kt`, `onClick` |
 
 ## Chosen in form w5zm98, not built yet
+
+Variants are in `docs/development/views/` (`pending-space`, `several-clips`, `pinned-order`); building waits for the choice.
 
 | Report | What |
 |---|---|
