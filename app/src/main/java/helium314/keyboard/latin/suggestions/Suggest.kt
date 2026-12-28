@@ -534,7 +534,7 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         }
 
         private fun capitalize(word: String, capsMode: CapsMode, locale: Locale) = when (capsMode) {
-            CapsMode.MANUAL_LOCKED -> word.uppercase(locale)
+            CapsMode.MANUAL_LOCKED -> StringUtils.toAllCaps(word, locale)
             CapsMode.MANUAL -> StringUtils.capitalizeFirstCodePoint(word, locale)
             else -> word
         }

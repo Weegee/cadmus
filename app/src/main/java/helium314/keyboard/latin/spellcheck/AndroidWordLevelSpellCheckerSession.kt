@@ -310,7 +310,7 @@ abstract class AndroidWordLevelSpellCheckerSession(private val mService: Android
             val suggestionsSet = LinkedHashSet<String?>()
             for (suggestedWordInfo in suggestionResults) {
                 val suggestion: String? = if (StringUtils.CAPITALIZE_ALL == capitalizeType) {
-                    suggestedWordInfo.word.uppercase(locale)
+                    StringUtils.toAllCaps(suggestedWordInfo.word, locale)
                 } else if (StringUtils.CAPITALIZE_FIRST == capitalizeType) {
                     StringUtils.capitalizeFirstCodePoint(suggestedWordInfo.word, locale)
                 } else {

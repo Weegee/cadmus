@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A word in all capitals keeps its sharp s as ẞ instead of turning into SS.
 - The search field of the settings asks your keyboard for the language of the settings.
 - A one-time code or card number just copied shows as asterisks next to the suggestions. A tap still pastes it.
 - Cut without a selection takes the whole text, as Copy does.

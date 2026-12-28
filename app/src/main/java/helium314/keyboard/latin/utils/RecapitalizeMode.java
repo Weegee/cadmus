@@ -26,7 +26,7 @@ public enum RecapitalizeMode {
     ALL_UPPER {
         @Override
         public String apply(String text, int[] sortedSeparators, Locale locale) {
-            return text.toUpperCase(locale);
+            return StringUtils.toAllCaps(text, locale);
         }
     };
 

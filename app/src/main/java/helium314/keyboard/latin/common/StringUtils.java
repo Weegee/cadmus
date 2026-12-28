@@ -63,6 +63,12 @@ public final class StringUtils {
         return new String(Character.toChars(codePoint));
     }
 
+    /** all capitals, keeping ß as one letter where Java would write SS */
+    @NonNull
+    public static String toAllCaps(@NonNull final String s, @NonNull final Locale locale) {
+        return s.replace('ß', 'ẞ').toUpperCase(locale);
+    }
+
     @NonNull
     public static String capitalizeFirstCodePoint(@NonNull final String s,
                                                   @NonNull final Locale locale) {
