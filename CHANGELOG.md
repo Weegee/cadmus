@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New: select a word and tap a suggestion to replace it. Clearing the clipboard history in the clipboard view can be undone.
+- The language key stays on the 123 page, the spell checker knows all your keyboard languages, and the dead "Arrow key pad" switch is gone.
 - The 123 and #+= pages are arranged as on the iPhone, an apostrophe there returns to the letters, and mail and web address fields show keys such as @ or .com. The number pad key is gone from the 123 page; clipboard and settings are on the emoji key (hold it).
 - Cut without a selection takes the whole text, Copy ends the selection, words in all capitals keep ß as ẞ, and a copied one-time code or card number is suggested as asterisks (a tap still pastes it).
 - Fixed: your typing record no longer loses touches when fingers overlap, when you type fast or swipe the next word, and it knows how long the space bar was held.

@@ -6,3 +6,5 @@
 Copying, deleting or typing ends it, and so does another tap on the key.
 
 The cursor pad has the same key in its middle. Hold it to select a word or everything.
+
+**Another word:** select one word, for example with a double tap in the app. A tap on a suggestion replaces it.

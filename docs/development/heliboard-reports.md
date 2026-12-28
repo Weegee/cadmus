@@ -31,7 +31,7 @@ Form w5zm98 was answered on 2026-12-28. Build: 551, 818, 890, 908, 1005, 1803, 1
 | 1833 | No log line per key | code only |
 | 2558 | A black theme with a pure black background exists ("Black") | `colors.xml`, `KeyboardTheme.kt` |
 | 906, 1855 | The toolbar stays open after arrow, undo and redo keys | `KeepToolbarOpenTest` |
-| 1915 | Space after punctuation also without suggestions | `InputLogicTest` |
+| 1915 | Space after punctuation also without suggestions, only in fields that capitalise the start of sentences | `InputLogicTest` |
 | 2851 | Single letters and links are not underlined (a link without a slash is not covered) | `SpellCheckerTest` |
 | 1078, 2959 | § is on the long press of &, a real minus on - and + | `LayoutSymbolsTest` |
 | 1638 | Words starting with digits are suggested before a letter is typed | `SuggestTest` |
@@ -41,6 +41,13 @@ Form w5zm98 was answered on 2026-12-28. Build: 551, 818, 890, 908, 1005, 1803, 1
 | 2704 | An emoji from the strip goes next to the word | `InputLogicTest` |
 | 2905 | A test field at the top of the settings | rendered only |
 | 2483 | Brackets and quotes close by themselves, with a switch | `InputLogicTest` |
+| 2796, 2826, 2843 | The space bar keeps its width on the symbol page: the number pad key is gone there and the language key stays | `KeyboardParserTest` |
+| 2936 | The D-pad switch did nothing and is removed; the pad is in the toolbar | code only |
+| 930, 2241 | Clearing the clipboard history in the clipboard view can be undone for a few seconds (from the toolbar outside that view it deletes at once) | `ClipSearchTest` (the database only) |
+| 93, 2504 | The spell checker accepts words of every enabled keyboard language | `SpellCheckerTest` |
+| 890 | A tap on a suggestion replaces the selected word | `InputLogicTest` |
+| 1298, 1860, 2227, 2549, 2594, 2821, 2929, 2958 | Touch areas reach the edges of the keyboard, rows are higher in landscape (from the research on hit areas) | `layout-decision.md` |
+| 427, 2935 | A new word is learned after two uses, a possible typo after four, also with two languages; possible typos are marked under Learned | `NewWordsTest`, `NewWordsWiringTest` |
 
 ## To take over
 
@@ -49,7 +56,6 @@ Form w5zm98 was answered on 2026-12-28. Build: 551, 818, 890, 908, 1005, 1803, 1
 | Report | What | Where |
 |---|---|---|
 | 2864 | On the locked phone the keyboard can switch to "No language" without capitals (two languages). Check on a phone first | `SubtypeSettings.kt`, `getEnabledSubtypes`, `method.xml` |
-| 2866, 2873 | No capital after "!" or "?" in one app, or after "!" and one line break. The code already ends a sentence at both marks: reproduce first | `CapsModeUtils.java`, `getCapsMode` |
 | 2527 | Clips copied in the private space may show up outside it. Check on a phone first | `ClipboardHistoryManager.kt`, `onPrimaryClipChanged` |
 
 ### 2. Typing and symbols
@@ -57,23 +63,13 @@ Form w5zm98 was answered on 2026-12-28. Build: 551, 818, 890, 908, 1005, 1803, 1
 | Report | What | Where |
 |---|---|---|
 | 989 | A key pressed while a long-press popup is open may get lost. Check on a phone first | `PointerTracker.java`, `onDownEvent` |
-| 2916 | A slash ends a word in address fields. Read the report first: `InputLogicTest` holds that the whole address stays one word | `InputLogic.java`, `handleNonSpecialCharacterEvent` |
 
 ### 3. Keys, toolbar, clipboard
 
 | Report | What | Where |
 |---|---|---|
-| 2796, 2826, 2843 | The space bar keeps its width on the symbol page (the number pad key moves) | `functional_keys.json` |
-| 2936 | The D-pad switch in the settings does nothing: repair or remove it | `functional_keys.json`, `SettingsPages.kt`, `PREF_SHOW_DPAD_KEY` |
 | 2446, 2447 | An emoji picked in the search can get lost (pull request). Check on a phone first | `StuffReceiver.kt`, `onReceive` |
-| 930, 2241 | Clearing the whole clipboard history can be undone | `InputLogic.java`, `CLIPBOARD_CLEAR_HISTORY` |
 | 594, 2638 | Colours can stay old after a new wallpaper. Check on a phone first | `LatinIME.java`, `onConfigurationChanged` |
-
-### 4. Hit areas
-
-| Report | What | Where |
-|---|---|---|
-| 1298, 1860, 2227, 2549, 2594, 2821, 2929, 2958 | Keys are hard to hit at the edges, the top row or next to the suggestions; use the results of the research on hit areas | `KeyDetector.java`, `HitMap.kt` |
 
 ### 5. Learning and correction
 
@@ -81,7 +77,6 @@ Form w5zm98 was answered on 2026-12-28. Build: 551, 818, 890, 908, 1005, 1803, 1
 |---|---|---|
 | 135, 552, 780, 1043, 1131, 1584, 1739, 2045, 2490, 2510, 2561 | Capitals in suggestions and corrections (German nouns, a random "The"); measure with the typing recording | `CorrectionRules.kt`, `DictionaryFacilitatorImpl.kt`, `DictionaryFacilitatorImpl` |
 | 1736, 2475 | A typed word is replaced ("to" by "two"), and near typos stay: measure with the typing recording | `Suggest.kt`, `shouldBeAutoCorrected` |
-| 93, 2504 | The spell checker underlines words of the other language | `AndroidWordLevelSpellCheckerSession.kt`, `getCheckabilityInScript` |
 | 2124, 2149 | With two languages on one layout, suggest and correct only from the language being typed (2149 is a pull request) | `DictionaryFacilitatorImpl.kt`, `getSuggestions` |
 
 ### 6. Data
@@ -89,12 +84,6 @@ Form w5zm98 was answered on 2026-12-28. Build: 551, 818, 890, 908, 1005, 1803, 1
 | Report | What | Where |
 |---|---|---|
 | 2799, 2983 | Emoji 18.0 | `emoji-test.txt`, `SMILEYS_AND_EMOTION.txt` |
-
-### 7. Audit
-
-| Report | What | Where |
-|---|---|---|
-| 1257, 1724, 2076, 2274 | Speed, memory and energy: part of the audit | `LatinIME.java` |
 
 ### 8. Counted as done before, without proof
 
@@ -105,8 +94,6 @@ No change in the code or the changelog shows that these are fixed.
 | 1870, 2830 | Capitals are lost after the emoji page or a language switch | `KeyboardState.kt`, `loadLayout` |
 | 2203, 2212, 2262 | Swipe trail after the emoji page, pinned keys with "suggestions only", preselected letter on long press | `SuggestionStripView.kt` |
 | 2436, 2804 | Imported dictionary words cannot be deleted, shortcuts fail now and then | `WordsScreen.kt` |
-| 427 | Misspellings still reach the personal dictionary after repeated use while the setting is on. Capitals set automatically no longer do | `DictionaryFacilitatorImpl.kt`, `addToPersonalDictionaryIfInvalidButInHistory` |
-| 2935 | New words reach the personal dictionary while the setting is on. With two languages none is added until one is clearly ahead | `DictionaryFacilitatorImpl.kt`, `addToPersonalDictionaryIfInvalidButInHistory` |
 | 1559 | A short word such as "btw" from the personal dictionary stays as typed. Mail addresses are not learned | `CHANGELOG.md`, `0.1.0` |
 | 2963 | "mw" is no longer corrected to "MW". A removed abbreviation staying away does not show that | `CorrectionRules.kt`, `allows` |
 | 1627 | After a full stop and a space, the correction can still be undone with Backspace | `InputLogic.java`, `handleBackspaceEvent` |
@@ -121,7 +108,6 @@ No change in the code or the changelog shows that these are fixed.
 | 1803, 1805 | A pending space is visible and can be deleted on its own |
 | 1005 | Offer several copied texts at once |
 | 818, 2053 | Sort pinned entries yourself |
-| 890 | Suggestions for a selected word |
 
 2230 and 2304 are the same wish as 771, 1699 and 2966, which is not built.
 
@@ -246,7 +232,14 @@ Read in full. Each would add a setting, a key or a feature that a lean keyboard 
 
 14, 137, 306, 376, 487, 498, 532, 536, 547, 572, 667, 709, 720, 732, 742, 751, 772, 775, 802, 834, 835, 839, 849, 861, 904, 915, 920, 938, 940, 949, 951, 960, 962, 963, 967, 968, 978, 982, 985, 987, 993, 1021, 1055, 1064, 1079, 1086, 1088, 1112, 1119, 1122, 1128, 1135, 1140, 1142, 1143, 1152, 1165, 1185, 1195, 1222, 1227, 1295, 1297, 1311, 1312, 1316, 1317, 1320, 1339, 1349, 1350, 1403, 1412, 1427, 1431, 1432, 1437, 1448, 1453, 1459, 1478, 1489, 1492, 1495, 1509, 1524, 1539, 1558, 1563, 1566, 1585, 1590, 1625, 1626, 1628, 1629, 1630, 1634, 1654, 1658, 1664, 1688, 1709, 1725, 1733, 1746, 1770, 1779, 1782, 1794, 1795, 1827, 1834, 1843, 1846, 1848, 1875, 1891, 1923, 1925, 1933, 1945, 1952, 1961, 1991, 1998, 2007, 2015, 2016, 2018, 2060, 2067, 2070, 2077, 2078, 2088, 2115, 2129, 2131, 2138, 2144, 2145, 2172, 2183, 2184, 2193, 2196, 2197, 2198, 2207, 2219, 2223, 2259, 2273, 2276, 2278, 2281, 2282, 2290, 2325, 2369, 2391, 2419, 2440, 2441, 2443, 2476, 2511, 2513, 2525, 2526, 2528, 2534, 2547, 2559, 2567, 2571, 2581, 2596, 2615, 2623, 2662, 2666, 2667, 2671, 2719, 2734, 2740, 2741, 2744, 2748, 2750, 2755, 2807, 2809, 2811, 2859, 2860, 2865, 2871, 2874, 2876, 2878, 2899, 2900, 2921, 2951, 2961, 2967, 2973, 2989, 2992, 3000
 
+| Report | Why not |
+|---|---|
+| 2916 | A slash ends a word in address fields: Cadmus keeps a whole address as one word on purpose (`InputLogicTest`) |
+| 1257, 1724, 2076, 2274 | Speed, memory and energy: belongs to the audit of Cadmus, not to single reports |
+
 ## Not reproducible
+
+Added on 2026-12-28: 2866 and 2873 (no capital after "!" or "?" in one app). The code ends a sentence at both marks; a capital directly after the mark, without a space, would also hit addresses and names.
 
 Needs a certain app, phone or state, or the report does not say enough. Read in full, not tried. One reason covers the whole list: the entries have no reason of their own and no code location.
 
