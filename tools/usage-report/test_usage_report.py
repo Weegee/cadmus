@@ -1,0 +1,197 @@
+# SPDX-License-Identifier: GPL-3.0-only
+"""Tests with invented words and touches only. Run: python3 -m unittest discover -s tools/usage-report"""
+import ast
+import contextlib
+import io
+import json
+import random
+import tempfile
+import unittest
+from pathlib import Path
+
+import usage_report as report
+
+HERE = Path(__file__).resolve().parent
+ROWS = ("qwertzuiop", "asdfghjkl", "yxcvbnm")
+WIDTH, HEIGHT, KEY, ROW = 1000, 600, 100, 150
+INVENTED = ("blafa", "blafs", "quux", "quxx", "zörp", "zorp", "flunk", "grmpf", "nixda")
+
+
+def centre(char):
+    for row, letters in enumerate(ROWS):
+        if char in letters:
+            return int((letters.index(char) + 0.5 + (0, 0.5, 1.5)[row]) * KEY), int((row + 0.5) * ROW)
+    return 500, 525  # space bar
+
+
+def layout():
+    keys = [[ord(c), centre(c)[0] - 45, row * ROW + 10, 90, 130] for row, letters in enumerate(ROWS) for c in letters]
+    keys.append([32, 300, 460, 400, 130])
+    return {"day": "2030-01-01", "v": "0", "layout": {"w": WIDTH, "h": HEIGHT, "keys": keys}}
+
+
+def touch(char, code=None, dx=0, pause=200, held=80):
+    x, y = centre(char)
+    return [ord(char) if code is None else code, x + dx, y, x + dx, y, pause, held, 50, 40, 0, 500]
+
+
+def word(typed, chosen=None, kind=0, touches=None, language="de", **more):
+    line = {"t": typed, "c": chosen or typed, "k": kind, "l": language}
+    line["p"] = touches if touches is not None else [touch(c) for c in typed] + [touch(" ", 32)]
+    line.update(more)
+    return line
+
+
+def folder_with(directory, lines, name="cadmus-typing-2030-01-01.jsonl"):
+    path = Path(directory) / name
+    path.write_text("".join(line if isinstance(line, str) else json.dumps(line) + "\n" for line in lines),
+                    encoding="utf-8")
+    return path
+
+
+def lines():
+    long_press = [touch("z"), touch("o", 0, held=400), touch("r"), touch("p"), touch(" ", 32)]
+    deleted = [touch("q"), touch("w"), touch("w", report.DELETE), touch("u"), touch("u"), touch("x")]
+    return [
+        layout(),
+        word("quux", touches=deleted),
+        word("blafs", "blafa", kind=2),
+        {"r": "blafs", "c": "blafa"},
+        word("zörp", touches=long_press),
+        word("zorp", "zörp", kind=2),
+        {"t": "flunk", "c": "flunk", "k": 0, "l": "de", "s": [[1, 2], [1, 2], [0, 300]]},
+        {"n": "grmpf", "s": [[1], [1], [0]]},
+        {"t": "quxx", "c": "quux", "k": 2, "l": "de", "x": [centre(c)[0] for c in "quxx"],
+         "y": [centre(c)[1] for c in "quxx"], "d": [[ord("e"), 1, 1]]},
+        word("nixda", language="en_US"),
+        '{"t": "grmpf", broken\n',
+        {"t": "grmpf", "c": "grmpf", "p": "grmpf"},
+    ]
+
+
+def trace(uuid, language="de"):
+    keys = [{"left": i * KEY, "top": 0, "width": KEY, "height": ROW, "value": c, "alts": []}
+            for i, c in enumerate(ROWS[0])]
+    return {"targetWord": "zörp", "uuid": uuid, "activeMode": False,
+            "dictionaries": [{"type": "main", "language": language, "hash": None}],
+            "gesture": [{"id": 0, "x": 0, "y": 0, "millis": 0}, {"id": 0, "x": 300, "y": 400, "millis": 500}],
+            "keyboardInfo": {"width": WIDTH, "height": HEIGHT, "keys": keys}}
+
+
+def run(*argv):
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        try:
+            code = report.main(list(argv))
+        except SystemExit as exit_:
+            code = exit_.code
+    return code, out.getvalue(), err.getvalue()
+
+
+class Reading(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        report.set_language("en")
+
+    def read(self, *paths):
+        data = report.Data()
+        report.read_typing(paths, data)
+        return data
+
+    def test_both_formats_and_what_happened_to_the_words(self):
+        data = self.read(folder_with(self.directory.name, lines()))
+        self.assertEqual(7, len(data.words))
+        self.assertEqual(2, data.bad_lines)
+        self.assertEqual(1, sum(data.reverted.values()))
+        self.assertEqual("blafs", data.words[1].intended)
+        self.assertEqual(1, len(data.rejected))
+        old = data.words[-2]
+        self.assertEqual(1, report.backspaces(old))
+        self.assertEqual(4, len(report.samples_of(old, 10)))
+
+    def test_later_exports_hold_the_older_ones_again(self):
+        first = [layout(), word("quux"), word("quux")]
+        one = folder_with(self.directory.name, first, "cadmus-typing-2030-01-01.jsonl")
+        two = folder_with(self.directory.name, first + [word("quux"), word("blafa")], "cadmus-typing-2030-01-02.jsonl")
+        self.assertEqual(4, len(self.read(one, two).words))
+
+    def test_a_later_correction_says_what_was_meant(self):
+        data = self.read(folder_with(self.directory.name, [layout(), word("blafs"), word("", "blafa", o="blafs", p=[])]))
+        self.assertEqual("blafa", data.words[0].intended)
+        self.assertTrue(data.words[0].corrected)
+        self.assertEqual(1, len(data.words))
+
+    def test_alignment(self):
+        self.assertEqual(list("blafa"), report.align("blafs", "blafa"))
+        self.assertEqual(list("quu"), report.align("quu", "quuxel"))
+        self.assertEqual([None] * 4, report.align("quux", "nixda"))
+
+    def test_offsets_in_key_widths_and_millimetres(self):
+        data = self.read(folder_with(self.directory.name, [layout(), word("q", touches=[touch("q", dx=25)])]))
+        sample, = report.samples_of(data.words[0], 10)
+        self.assertAlmostEqual(0.25, sample.width)
+        self.assertAlmostEqual(2.5, sample.x_mm)
+        self.assertTrue(sample.edge and sample.left and sample.near)
+
+    def test_eleven_columns_miss_more_with_the_same_scatter(self):
+        random.seed(1)
+        rows = [layout()] + [word("fghj", touches=[touch(c, dx=int(random.gauss(0, 35))) for c in "fghj"],
+                                  b=str(i)) for i in range(200)]
+        words = self.read(folder_with(self.directory.name, rows)).words
+        samples = [s for w in words for s in report.samples_of(w, 10)]
+        result, n = report.simulate(words, samples, "de", "portrait", 30, lambda _layout: 10)
+        miss = {(columns, height, shift): value for columns, height, shift, value, _long in result}
+        self.assertEqual(800, n)
+        self.assertGreater(miss[11, 1.0, 0.0], miss[10, 1.0, 0.0])
+
+    def test_heliboard_traces_as_lines_and_as_export(self):
+        for text in ("".join(json.dumps(t) + "\n" for t in (trace("a"), trace("a"), trace("b"))),
+                     json.dumps([trace("a"), trace("b")])):
+            path = Path(self.directory.name) / "gesture-traces.jsonl"
+            path.write_text(text, encoding="utf-8")
+            data = report.Data()
+            report.read_traces(path, data)
+            self.assertEqual(2, len(data.traces))
+            self.assertEqual((500, 5.0, "de", "portrait"), tuple(
+                data.traces[0][k] for k in ("ms", "path", "language", "orientation")))
+
+
+class CommandLine(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        folder_with(self.directory.name, lines())
+        folder_with(self.directory.name, [trace("a")], "gesture-traces.jsonl")
+
+    def test_no_word_leaves_the_recordings(self):
+        for language in ("de", "en"):
+            code, out, err = run(self.directory.name, "--lang", language, "--min-n", "1")
+            self.assertEqual((0, ""), (code, err))
+            written = out + "".join((Path(self.directory.name) / name).read_text(encoding="utf-8")
+                                    for name in ("report.md", "report-detail.md"))
+            for text in INVENTED:
+                self.assertNotIn(text, written.lower())
+
+    def test_report_in_both_languages(self):
+        self.assertIn("## de, Hochformat", run(self.directory.name, "--lang", "de", "-o", "-")[1])
+        self.assertIn("## de, portrait", run(self.directory.name, "--lang", "en", "-o", "-")[1])
+
+    def test_exit_codes(self):
+        empty = tempfile.TemporaryDirectory()
+        self.addCleanup(empty.cleanup)
+        self.assertEqual(1, run(empty.name)[0])
+        self.assertEqual(2, run("--nothing")[0])
+        self.assertEqual(2, run(empty.name, "--min-n", "0")[0])
+
+    def test_every_text_has_a_translation(self):
+        catalog = report.load_catalog(HERE / "po" / "de.po")
+        tree = ast.parse((HERE / "usage_report.py").read_text(encoding="utf-8"))
+        texts = {node.args[0].value for node in ast.walk(tree)
+                 if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "_"
+                 and node.args and isinstance(node.args[0], ast.Constant)}
+        self.assertEqual(set(), (texts | {"portrait", "landscape"}) - set(catalog))
+
+
+if __name__ == "__main__":
+    unittest.main()

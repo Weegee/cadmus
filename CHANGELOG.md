@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- A script in `tools/usage-report` turns your own typing records into numbers, in German or English, without writing out a single word.
+
 ## 0.6.0
 
 - A short introduction shows once, on the keyboard itself. You find it again under Help and about.
