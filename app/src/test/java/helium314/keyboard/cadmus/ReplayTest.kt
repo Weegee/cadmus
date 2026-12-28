@@ -63,19 +63,17 @@ class ReplayTest {
         System.load(System.getenv("CADMUS_REPLAY_LIB")!!)
         // the screen of the Pixel 8 Pro
         RuntimeEnvironment.setQualifiers("de-rDE-w448dp-h997dp-port-xxhdpi")
+        // the older words ("train") are learned from, the newer ones are replayed
+        val (older, cases) = File(dir, "cases.tsv").readLines().map { Case(it.split('\t')) }.partition { it.split == "train" }
+        unpackDictionaries(cases.map { it.locale }.distinct())
         val ime = Robolectric.setupService(LatinIME::class.java)
         SubtypeSettings.reloadEnabledSubtypes(ime)
         val switcher = KeyboardSwitcher.getInstance()
         switcher.onCreateInputView(ime, false)
         val engine = ReplayEngine(ime)
         // no app has opened a text field here, and HeliBoard 4.2 asks for it when the language changes
-        val field = EditorInfo().apply {
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT
-            packageName = ime.packageName
-        }
+        val field = textField(ime)
         ReflectionHelpers.setField(ime, "mInputEditorInfo", field)
-        // the older words ("train") are learned from, the newer ones are replayed
-        val (older, cases) = File(dir, "cases.tsv").readLines().map { Case(it.split('\t')) }.partition { it.split == "train" }
         val results = StringBuilder()
         val times = StringBuilder()
         for ((tag, words) in cases.groupBy { it.locale }) {
@@ -85,10 +83,10 @@ class ReplayTest {
             shadowOf(Looper.getMainLooper()).idle()
             Settings.getInstance().loadSettings(ime, locale, InputAttributes(field, false, ime.packageName))
             check(Settings.getValues().mAutoCorrectEnabled) { "autocorrect is off" }
-            // the keyboard loads the same dictionary into the same files, so it has to be done first
+            // the keyboard loads the same dictionaries, which would add to the time per key
             (ReflectionHelpers.getField<Any>(ime, "mDictionaryFacilitator") as DictionaryFacilitator)
                 .waitForLoadingMainDictionaries(60, TimeUnit.SECONDS)
-            engine.load(locale)
+            load(engine, locale)
             engine.learn(switcher, older.filter { it.locale == tag }.map { taps(switcher.keyboard!!, it) to it.target })
             engine.learnSlips(switcher, older.filter { it.locale == tag }
                 .map { Triple(taps(switcher.keyboard!!, it), typedOf(it), it.target) })
@@ -114,6 +112,36 @@ class ReplayTest {
         }
         File(dir, "results.tsv").writeText(results.toString())
         File(dir, "times.tsv").writeText(times.toString())
+    }
+
+    private fun textField(context: Context) = EditorInfo().apply {
+        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT
+        packageName = context.packageName
+    }
+
+    /**
+     * Loads each language once while no keyboard exists. HeliBoard 4.2 unpacks a dictionary straight into the file it
+     * is read from, so a second loader at that moment rejects and deletes it: after this, nothing is left to unpack.
+     */
+    private fun unpackDictionaries(tags: List<String>) {
+        val app = RuntimeEnvironment.getApplication()
+        for (tag in tags) {
+            val locale = tag.replace('_', '-').constructLocale()
+            Settings.getInstance().loadSettings(app, locale, InputAttributes(textField(app), false, app.packageName))
+            load(ReplayEngine(app), locale)
+        }
+    }
+
+    /**
+     * The keyboard's log is off, as it can hold words: of it, only what says why a dictionary did not load goes into
+     * the error. Those lines name a file or a language.
+     */
+    private fun load(engine: ReplayEngine, locale: Locale) = try {
+        engine.load(locale)
+    } catch (e: IllegalStateException) {
+        val why = ShadowLog.getLogs().filter { line -> DICTIONARY_ERRORS.any { line.msg.startsWith(it) } }
+            .joinToString("; ") { "${it.msg} ${it.throwable?.javaClass?.name.orEmpty()}".trim() }
+        throw IllegalStateException("${e.message} (${why.ifEmpty { "nothing logged" }})")
     }
 
     /** the touches of a word as code, x and y on [keyboard] */
@@ -216,5 +244,7 @@ class ReplayTest {
     private companion object {
         const val WARM_UP_KEYS = 2000 // keys typed per language before times count, so that the JVM has compiled the code
         const val LEARNING_TAKES = 35_000L // a word is learned 25 seconds after it was typed
+        val DICTIONARY_ERRORS = listOf("could not load dictionary", "could not initialize main dictionaries",
+            "Could not extract assets dictionary")
     }
 }
