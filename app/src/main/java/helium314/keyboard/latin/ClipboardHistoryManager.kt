@@ -300,6 +300,8 @@ class ClipboardHistoryManager(
             }
         }
         val content = textOf(clipItem)
+        // pasted from the row of several texts, and the older ones have left it since
+        if (hasText && SeveralClips.wasPasted(content)) return null
         if (hasText && content.isNotEmpty() && isBeforeCursor(content)) {
             dismissCurrentClip()
             return null

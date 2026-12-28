@@ -25,6 +25,8 @@ object SeveralClips {
 
     fun rememberPasted(text: String) = copies.filter { it.text == text }.forEach { it.isPasted = true }
 
+    fun wasPasted(text: String) = copies.any { it.text == text && it.isPasted }
+
     /** The texts copied in the last [within] milliseconds that are still in the [history], newest first. */
     fun recent(history: List<String?>, now: Long, within: Long): List<Copy> {
         copies.removeAll { now - it.time > within }
