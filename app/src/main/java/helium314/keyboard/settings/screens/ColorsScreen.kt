@@ -39,6 +39,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -194,7 +196,8 @@ fun ColorsScreen(
                     Column(Modifier
                         .weight(1f)
                         .padding(horizontal = 16.dp)) {
-                        Text(colorSetting.displayName)
+                        // at large font sizes long names break between syllables, with a hyphen
+                        Text(colorSetting.displayName, style = LocalTextStyle.current.copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph))
                         if (colorSetting.auto == true)
                             CompositionLocalProvider(
                                 LocalTextStyle provides MaterialTheme.typography.bodyMedium,
