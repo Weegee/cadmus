@@ -339,10 +339,11 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
     }
 
     /** whether any language has this word, with or without its capital, in a dictionary other than the history */
-    private fun isKnownWord(word: String): Boolean = dictionaryGroups.any {
-        isValidWord(word, DictionaryFacilitator.ALL_DICTIONARY_TYPES, it)
-                || isValidWord(word.lowercase(it.locale), DictionaryFacilitator.ALL_DICTIONARY_TYPES, it)
-    }
+    private fun isKnownWord(word: String): Boolean = dictionaryGroups.any { knows(it, word) }
+
+    private fun knows(group: DictionaryGroup, word: String): Boolean =
+        isValidWord(word, DictionaryFacilitator.ALL_DICTIONARY_TYPES, group)
+                || isValidWord(word.lowercase(group.locale), DictionaryFacilitator.ALL_DICTIONARY_TYPES, group)
 
     /**
      * How often a use of [word] goes into the user history: once, but a word no dictionary knows stays out until it was
@@ -613,9 +614,11 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
     override fun isValidSpellingWord(word: String): Boolean =
         dictionaryGroups.any { isValidWord(word, DictionaryFacilitator.ALL_DICTIONARY_TYPES, it) }
 
-    // this is unused, so leave it for now (redirecting to isValidWord seems to defeat the purpose...)
+    // Whether the language being written has the word, also without its capital. While it is not clear which one
+    // that is, the words of all candidates count. The order of the groups says nothing about the language.
     override fun isValidSuggestionWord(word: String): Boolean {
-        return isValidWord(word, DictionaryFacilitator.ALL_DICTIONARY_TYPES, dictionaryGroups[0])
+        val confidence = currentlyPreferredDictionaryGroup.confidence
+        return dictionaryGroups.any { it.confidence == confidence && knows(it, word) }
     }
 
     // todo: move into dictionaryGroup?
