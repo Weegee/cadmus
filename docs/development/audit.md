@@ -50,7 +50,7 @@ The typing record, on against off (Cadmus, 2 rounds each): 51.0 and 52.6 s again
 
 ## Where Cadmus is worse
 
-- **Processor time while typing.** With German searched once (before: twice, 53 s) it is still 9 to 10 s per 1000 keys above 4.2 with suggestions, and 17 s where none are asked for. Why is not known.
+- **Processor time while typing.** With German searched once (`cadmus/SameWords.kt`; `cadmus/NewDefaults.kt` moves an old default line unless words are stored for `de` alone; before: twice, 53 s) it is still 9 to 10 s per 1000 keys above 4.2 with suggestions, and 17 s where none are asked for. Why is not known.
 - **Suggestions drawn about 8 ms later.** Measured while German was searched twice, not measured again since.
 - **Fields that ask for no suggestions** get them anyway (`latin/settings/Defaults.kt:69-70`): 37 against 20 s per 1000 keys there. That is a chosen default.
 - **After hiding** the words typed last are learned, see [Work after hiding](#work-after-hiding).
@@ -178,6 +178,6 @@ Still open:
 
 ## Work after hiding
 
-A typed word is learned 25 s later (`DictionaryFacilitatorImpl.addWordToUserHistory`, `unlearnDuration`), so that deleting it takes it back. HeliBoard 4.2 learns it at once. `measure.py` types its keys quickly and hides the keyboard, so the words of the last 25 s are learned inside the minute after hiding: each in a timer of its own on `Dispatchers.Default`, with the count of new words and, for a word no dictionary knows, the look for a typing mistake (`timesToLearn`).
+A typed word is learned 25 s later, so that deleting it takes it back: `latin/DictionaryFacilitatorImpl.kt:439` waits with `delay(unlearnDuration)`, the value stands in line 81. HeliBoard 4.2 learns it at once. `measure.py` types its keys quickly and hides the keyboard, so the words of the last 25 s are learned inside the minute after hiding: each in a timer of its own on `Dispatchers.Default`, with the count of new words and, for a word no dictionary knows, the look for a typing mistake (`timesToLearn`).
 
 Measured on the phone: hidden 30 s after the typing instead of at once, the minute after hiding takes 100 ms instead of 590 ms, and those 30 s with the keyboard shown take 620 ms. So it is work moved from the typing to later, not extra work, and the value per 1000 keys leaves part of the learning out. Not changed: learning at once would lose taking a word back. The wake-ups did not fall with the wait (339 against 239); why is not known.
