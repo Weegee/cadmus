@@ -1451,7 +1451,7 @@ public class LatinIME extends InputMethodService implements
         loadSettings();
         if (mKeyboardSwitcher.getMainKeyboardView() != null) {
             // Reload keyboard because the current language has been changed.
-            mKeyboardSwitcher.reloadMainKeyboard();
+            mKeyboardSwitcher.reloadKeepingShift();
         }
     }
 

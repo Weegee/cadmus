@@ -345,7 +345,12 @@ class KeyboardSwitcher private constructor() {
         reloadMainKeyboard()
     }
 
-    fun reloadMainKeyboard() {
+    fun reloadMainKeyboard() = reload(null)
+
+    /** for a change of language or layout: [reloadMainKeyboard], but a Shift pressed by hand stays */
+    fun reloadKeepingShift() = reload(state.shiftByHand)
+
+    private fun reload(shift: ShiftMode?) {
         // Reload the entire keyboard, and switch to the previous layout
         val wasEmoji = isShowingEmojiPalettes
         val wasClipboard = isShowingClipboardHistory
@@ -353,6 +358,7 @@ class KeyboardSwitcher private constructor() {
             latinIME.currentInputEditorInfo, Settings.getValues(),
             latinIME.currentAutoCapsState, latinIME.currentRecapitalizeState, null
         )
+        if (shift != null) state.restoreShift(shift)
         if (wasEmoji) {
             setEmojiKeyboard()
         } else if (wasClipboard) {

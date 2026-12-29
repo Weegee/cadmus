@@ -92,7 +92,7 @@ No change in the code or the changelog shows that these are fixed.
 
 | Report | Check on a phone first | Where |
 |---|---|---|
-| 1870, 2830 | Capitals are lost after the emoji page or a language switch | `KeyboardState.kt`, `loadLayout` |
+| 1870 | Capitals are lost after the emoji page. A test keeps a Shift pressed by hand (`ShiftKeptTest`), try it on a phone | `KeyboardState.kt`, `loadLayout` |
 | 2203, 2212, 2262 | Swipe trail after the emoji page, pinned keys with "suggestions only", preselected letter on long press | `SuggestionStripView.kt` |
 | 2436, 2804 | Imported dictionary words cannot be deleted, shortcuts fail now and then | `WordsScreen.kt` |
 | 1773 | With swipe typing and the swipe library, Shift before a word does not repeat the previous word | `Settings.java` |
@@ -120,6 +120,7 @@ Every row was compared with the code on 2026-12-28. Rows with a version are also
 
 | Report | What was wrong | Version |
 |---|---|---|
+| 2830 | A change of language switched Shift and caps lock off | unreleased |
 | 907, 2404, 2495, 2611, 2642, 2665, 2707, 2730, 2793, 2818, 2848, 2960, 2975, 2987 | see the changelog | 0.3.0 |
 | 2835, 2481 | A tap on the space bar moved the cursor | 0.3.2 |
 | 1861 | Removed words came back | 0.3.2 |

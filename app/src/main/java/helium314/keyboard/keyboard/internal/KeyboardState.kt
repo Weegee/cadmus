@@ -105,6 +105,12 @@ class KeyboardState(private val switchActions: SwitchActions) {
         }
     }
 
+    /** a Shift or caps lock pressed by hand, which a change of language must not lose */
+    val shiftByHand: ShiftMode?
+        get() = shiftMode.takeIf { it == ShiftMode.MANUAL || it == ShiftMode.LOCKED }
+
+    fun restoreShift(kept: ShiftMode) = setShifted(kept)
+
     fun onSaveKeyboardState() {
         savedKeyboardState.mode = mode
         savedKeyboardState.shiftMode = shiftMode
