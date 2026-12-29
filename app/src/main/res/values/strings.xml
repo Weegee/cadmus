@@ -544,19 +544,19 @@ language, hence "No language". -->
     <!-- Title of the 1st step in the setup wizard. %s is the application name. -->
     <string name="setup_step1_title">"Enable %s"</string>
     <!-- Detailed instruction of the 1st step in the setup wizard. %s is the application name. -->
-    <string name="setup_step1_instruction">"Please check \"%s\" in your Languages &amp; input settings. This will authorize it to run on your device."</string>
+    <string name="setup_step1_instruction">"Turn on “%1$s” in the Android settings, then come back here. Android warns you that a keyboard can read what you type. %1$s has no internet access."</string>
     <!-- The label of the button that triggers the Languages & input settings in order to enable the keyboard. -->
-    <string name="setup_step1_action">Enable in Settings</string>
+    <string name="setup_step1_action">Turn on in Settings</string>
     <!-- Title of the 2nd step in the setup wizard. %s is the application name. -->
     <string name="setup_step2_title">"Switch to %s"</string>
     <!-- Detailed instruction of the 2nd step in the setup wizard. %s is the application name. -->
-    <string name="setup_step2_instruction">"Next, select \"%s\" as your active text-input method."</string>
+    <string name="setup_step2_instruction">"Now select “%s” as your keyboard."</string>
     <!-- The label of the button that triggers the choose input method dialog in order to select the keyboard. -->
-    <string name="setup_step2_action">Switch input methods</string>
+    <string name="setup_step2_action">Select keyboard</string>
     <!-- Title of the 3rd step in the setup wizard. -->
-    <string name="setup_step3_title">"Congratulations, you're all set!"</string>
+    <string name="setup_step3_title">"All set"</string>
     <!-- Detailed instruction of the 3rd step in the setup wizard. %s is the application name. -->
-    <string name="setup_step3_instruction">Now you can type in all your favorite apps with %s.</string>
+    <string name="setup_step3_instruction">You can now type in every app with %s.</string>
     <!-- The label of the button that triggers the settings screen for the keyboard. -->
     <string name="setup_step3_action">Configure the keyboard</string>
     <!-- The label of the button that finishes the setup wizard. -->
