@@ -16,7 +16,6 @@ import android.widget.TextView
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
-import helium314.keyboard.cadmus.ClipFieldActivity
 import helium314.keyboard.event.HapticEvent
 import helium314.keyboard.keyboard.KeyboardActionListener
 import helium314.keyboard.keyboard.KeyboardElement
@@ -225,7 +224,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
         keyboardActionListener.onPressKey(KeyCode.NOT_SPECIFIED, 0, 1, HapticEvent.KEY_PRESS)
     }
 
-    override fun onEdit(clipId: Long) = ClipFieldActivity.open(context, clipId)
+    override fun onEdit(clipId: Long) = clipboardHistoryManager.openClipField(context, clipId)
 
     override fun onDelete(clipId: Long) {
         clipboardHistoryManager.removeWithUndo(clipId)
@@ -261,7 +260,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
             typeface = params.mTypeface
             setTextColor(params.mTextColor)
         }
-        searchBar.setOnClickListener { ClipFieldActivity.open(context) }
+        searchBar.setOnClickListener { clipboardHistoryManager.openClipField(context) }
         searchBar.findViewById<View>(R.id.clipboard_undo).setOnClickListener {
             removeCallbacks(finishRemoval)
             clipboardHistoryManager.undoRemoval()

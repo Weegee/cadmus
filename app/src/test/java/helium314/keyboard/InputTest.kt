@@ -1,5 +1,10 @@
 package helium314.keyboard
 
+import android.content.Intent
+import helium314.keyboard.cadmus.ClipFieldActivity
+import helium314.keyboard.latin.dictionary.Dictionary
+import helium314.keyboard.latin.suggestions.SuggestedWordInfo
+import helium314.keyboard.latin.database.ClipboardDao
 import org.robolectric.util.ReflectionHelpers
 import helium314.keyboard.latin.R
 import android.widget.TextView
@@ -147,6 +152,58 @@ class InputTest {
         assertEquals(KeyboardElement.NUMPAD, element())
         toolbarKey(KeyCode.NUMPAD)
         assertEquals(KeyboardElement.ALPHABET, element())
+    }
+
+    // the space a picked word leaves pending must come before a clip, however the clip was chosen
+    @Test fun aClipFromTheListGetsTheWaitingSpace() {
+        pickWord("Hallo")
+        latinIME.clipboardHistoryManager.paste(clipOf("Welt"))
+        assertEquals("Hallo Welt", ShadowInputMethodService.text)
+    }
+
+    @Test fun aSearchedClipGetsTheWaitingSpaceToo() {
+        pickWord("Hallo")
+        searchAndChoose(clipOf("Welt"))
+        assertEquals("Hallo Welt", ShadowInputMethodService.text)
+    }
+
+    @Test fun theWaitingSpaceStaysBehindWhenTheTextChangedMeanwhile() {
+        pickWord("Hallo")
+        searchAndChoose(clipOf("Welt")) { ShadowInputMethodService.reset() }
+        assertEquals("Welt", ShadowInputMethodService.text)
+    }
+
+    private fun pickWord(word: String) {
+        showField() // forgets what an earlier test left in the keyboard's copy of the text
+        latinIME.pickSuggestionManually(
+            SuggestedWordInfo(word, "", 1, SuggestedWordInfo.KIND_CORRECTION, Dictionary.DICTIONARY_USER_TYPED, 0, 0))
+    }
+
+    /** an app says where its cursor is when its field gets the keyboard */
+    private fun showField() {
+        latinIME.onStartInputView(latinIME.currentInputEditorInfo.apply {
+            initialSelStart = ShadowInputMethodService.selectionStart
+            initialSelEnd = ShadowInputMethodService.selectionEnd
+        }, false)
+        ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
+    }
+
+    private fun clipOf(text: String): Long {
+        val dao = ClipboardDao.getInstance(latinIME)!!
+        dao.addClip(1, false, text)
+        return dao.getAll().first { it.text == text }.id
+    }
+
+    /** the field of the app is left for the search field and comes back, then the search reports the chosen clip */
+    private fun searchAndChoose(id: Long, meanwhile: () -> Unit = {}) {
+        latinIME.clipboardHistoryManager.openClipField(latinIME)
+        latinIME.onFinishInputView(true)
+        ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
+        meanwhile()
+        showField()
+        latinIME.sendBroadcast(Intent(ClipFieldActivity.DONE_ACTION).setPackage(latinIME.packageName)
+            .putExtra(ClipFieldActivity.CLIP_ID, id))
+        ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
     }
 
     private fun toolbarKey(code: Int) =

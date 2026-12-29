@@ -68,6 +68,7 @@ class StuffReceiver(latinIME: LatinIME) {
                 latinIME.requestHideSelf(0)
                 return
             }
+            latinIME.mInputLogic.restorePendingSpace()
             val clip = intent.getLongExtra(ClipFieldActivity.CLIP_ID, ClipFieldActivity.NO_CLIP)
             val pasted = clip != ClipFieldActivity.NO_CLIP && latinIME.clipboardHistoryManager.paste(clip)
             if (!pasted || !Settings.getValues().mAlphaAfterClipHistoryEntry)

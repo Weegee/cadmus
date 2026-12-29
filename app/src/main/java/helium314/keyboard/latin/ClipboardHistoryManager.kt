@@ -21,6 +21,7 @@ import androidx.core.view.inputmethod.InputContentInfoCompat
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import helium314.keyboard.cadmus.isCodeOrCardNumber
+import helium314.keyboard.cadmus.ClipFieldActivity
 import helium314.keyboard.cadmus.ClipParts
 import helium314.keyboard.cadmus.CleanLinks
 import helium314.keyboard.keyboard.KeyboardTypeface
@@ -243,6 +244,12 @@ class ClipboardHistoryManager(
         val isPrimary = getPrimaryClipIfText() == old
         clipboardDao?.updateText(id, text)
         if (isPrimary && old != text) clipboardManager.setPrimaryClip(ClipData.newPlainText("", text))
+    }
+
+    /** opens the search, or the clip with this [id] for editing */
+    fun openClipField(context: Context, id: Long = ClipFieldActivity.NO_CLIP) {
+        latinIME.mInputLogic.keepPendingSpace()
+        ClipFieldActivity.open(context, id)
     }
 
     /** returns whether the clip was there */

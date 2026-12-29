@@ -218,6 +218,24 @@ public final class InputLogic {
         setSpaceState(SpaceState.NONE);
     }
 
+    // Cadmus: the clipboard search has a field of its own, and leaving the app's field ends a pending space
+    private String mKeptSpacePlace;
+
+    public void keepPendingSpace() {
+        mKeptSpacePlace = SpaceState.PHANTOM == mSpaceState ? cursorPlace() : null;
+    }
+
+    /** back in the same field at the same place, the space is pending again */
+    public void restorePendingSpace() {
+        if (mKeptSpacePlace != null && mKeptSpacePlace.equals(cursorPlace())) setSpaceState(SpaceState.PHANTOM);
+        mKeptSpacePlace = null;
+    }
+
+    private String cursorPlace() {
+        final EditorInfo field = mLatinIME.getCurrentInputEditorInfo();
+        return field == null ? null : field.packageName + " " + field.fieldId + " " + mConnection.getTextBeforeCursor(40, 0);
+    }
+
     /**
      * React to a string input.
      * <p>
