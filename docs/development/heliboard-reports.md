@@ -1,6 +1,6 @@
 # Open HeliBoard reports
 
-Every open report, wish and pull request at [HeliBorg/HeliBoard](https://github.com/HeliBorg/HeliBoard/issues) on 2026-12-28, seen from Cadmus: 878 issues and 36 pull requests. What has changed in the code since is under "Done, not released yet"; the counts below are those of 2026-12-28 before any change.
+Every open report, wish and pull request at [HeliBorg/HeliBoard](https://github.com/HeliBorg/HeliBoard/issues) on 2026-12-28, seen from Cadmus: 878 issues and 36 pull requests. What has changed in the code since is under "Done in 0.7.0" and, for later fixes, marked "unreleased" under "Already done"; the counts below are those of 2026-12-28 before any change.
 
 Merged at HeliBoard since 4.3-beta2: nothing. Its main branch was still that release (last change 2026-11-15).
 
@@ -15,7 +15,7 @@ Merged at HeliBoard since 4.3-beta2: nothing. Its main branch was still that rel
 
 Read in full (description without template parts, very long ones up to about 4000 characters): to take over, not reproducible, wishes not taken over. Read in part: what counted as already done (first 900 characters) and what waits for a choice (first 450 characters). Not read again: the other entries, which keep their earlier verdict or the one from a short excerpt or the title. Comments, screenshots and logs were not read. "Take over" comes from the report text and the code, not from a test on a phone. Code locations name the file and, where one helps, the function, setting or version.
 
-## Done, not released yet
+## Done in 0.7.0
 
 Form w5zm98 was answered on 2026-12-28. Build: 551, 818, 890, 908, 1005, 1803, 1805, 2053, 2352, 2483, 2491, 2558, 2695, 2704, 2797, 2905 and removing the floating and split keyboard. Do not build: 771, 1699, 2524, 2964, 2966.
 
@@ -29,7 +29,7 @@ Form w5zm98 was answered on 2026-12-28. Build: 551, 818, 890, 908, 1005, 1803, 1
 | 2352 | Words in all capitals keep ẞ | `AllCapsTest` |
 | 1803, 1805 | A pending space lights up the space bar, Backspace removes only it | `InputLogicTest` |
 | 1005 | Up to three copied texts in the strip | `InputLogicTest` |
-| 818, 2053 | Pinned clips are sorted by their handle | pictures only, dragging not tried |
+| 818, 2053 | Pinned clips are sorted by their handle | `PinnedOrderTest` (the order; dragging not tried) |
 | 1627 | After a full stop and a space, the second Backspace undoes the correction | `InputLogicTest` |
 | 1816 | The search field of the settings asks for the interface language | code only |
 | 1833 | No log line per key | code only |
@@ -49,7 +49,7 @@ Form w5zm98 was answered on 2026-12-28. Build: 551, 818, 890, 908, 1005, 1803, 1
 | 2936 | The D-pad switch did nothing and is removed; the pad is in the toolbar | code only |
 | 930, 2241 | Clearing the clipboard history in the clipboard view can be undone for a few seconds (from the toolbar outside that view it deletes at once) | `ClipSearchTest` (the database only) |
 | 93, 2504 | The spell checker accepts words of every enabled keyboard language | `SpellCheckerTest` |
-| 890 | A tap on a suggestion replaces the selected word | `InputLogicTest` |
+| 890 | A tap on a suggestion replaces the selected word | `InputLogicTest`, passed on a phone on 2026-12-29 |
 | 1298, 1860, 2227, 2549, 2594, 2821, 2929, 2958 | Touch areas reach the edges of the keyboard, rows are higher in landscape (from the research on hit areas) | `layout-decision.md` |
 | 427, 2935 | A new word is learned after two uses, a possible typo after four, also with two languages; possible typos are marked under Learned | `NewWordsTest`, `NewWordsWiringTest` |
 | 2799, 2983 | Emoji 18.0, listed under API 38: shown on a phone that can draw them. No names for the emoji search yet | `Emoji18Test`, `StringUtilsTest` |
@@ -75,7 +75,6 @@ Form w5zm98 was answered on 2026-12-28. Build: 551, 818, 890, 908, 1005, 1803, 1
 
 | Report | What | Where |
 |---|---|---|
-| 2446, 2447 | An emoji picked in the search can get lost (pull request). Check on a phone first | `StuffReceiver.kt`, `onReceive` |
 | 594, 2638 | Colours can stay old after a new wallpaper. Check on a phone first | `LatinIME.java`, `onConfigurationChanged` |
 
 ### 5. Learning and correction
@@ -92,7 +91,6 @@ No change in the code or the changelog shows that these are fixed.
 
 | Report | Check on a phone first | Where |
 |---|---|---|
-| 1870 | Capitals are lost after the emoji page. A test keeps a Shift pressed by hand (`ShiftKeptTest`), try it on a phone | `KeyboardState.kt`, `loadLayout` |
 | 2203, 2212, 2262 | Swipe trail after the emoji page, pinned keys with "suggestions only", preselected letter on long press | `SuggestionStripView.kt` |
 | 2436, 2804 | Imported dictionary words cannot be deleted, shortcuts fail now and then | `WordsScreen.kt` |
 | 1773 | With swipe typing and the swipe library, Shift before a word does not repeat the previous word | `Settings.java` |
@@ -229,6 +227,8 @@ Read in full. Each would add a setting, a key or a feature that a lean keyboard 
 | 1257, 1724, 2076, 2274 | Speed, memory and energy: belongs to the audit of Cadmus, not to single reports |
 
 ## Not reproducible
+
+Added on 2026-12-29 after one try on a phone, both passed: 1870 (capitals lost after the emoji page) and 2446 (an emoji from the search gets lost). The pull request 2447 is not taken over.
 
 Added on 2026-12-28: 2866 and 2873 (no capital after "!" or "?" in one app). The code ends a sentence at both marks; a capital directly after the mark, without a space, would also hit addresses and names.
 
