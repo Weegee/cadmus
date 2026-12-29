@@ -457,8 +457,8 @@ class KeyboardPictureTest {
         try {
             val (_, view) = start(PORTRAIT, InputType.TYPE_CLASS_TEXT, strip = true)
             val screen = onScreen(view)
-            // whoever saw the introduction of 0.6.0 is told only where the settings went
-            assertEquals(listOf(Tour.Step.TOOLBAR), Tour.steps(Settings.getInstance().current, 1))
+            // whoever saw the introduction of 0.6.0 is told what is new and where the settings went
+            assertEquals(listOf(Tour.Step.NEWS, Tour.Step.TOOLBAR), Tour.steps(Settings.getInstance().current, 1))
             val metrics = view.resources.displayMetrics
             fun layOut() {
                 shadowOf(Looper.getMainLooper()).idle()
@@ -481,41 +481,74 @@ class KeyboardPictureTest {
     /** address fields have a point where the emoji key is, so the step about that key waits */
     @Test fun theStepAboutTheEmojiKeyWaitsForAFieldThatHasIt() {
         val prefs = RuntimeEnvironment.getApplication().prefs()
-        /** opens a field of [variation], clicks through what is shown and returns the counters seen */
-        fun open(variation: Int): List<String> {
-            val (_, view) = start(PORTRAIT, InputType.TYPE_CLASS_TEXT or variation, strip = true)
-            val screen = onScreen(view)
-            val metrics = view.resources.displayMetrics
-            fun layOut() {
-                shadowOf(Looper.getMainLooper()).idle()
-                screen.measure(View.MeasureSpec.makeMeasureSpec(metrics.widthPixels, View.MeasureSpec.EXACTLY),
-                    View.MeasureSpec.makeMeasureSpec(metrics.heightPixels, View.MeasureSpec.EXACTLY))
-                screen.layout(0, 0, metrics.widthPixels, metrics.heightPixels)
-            }
-            layOut()
-            Tour.onKeyboardOpened(view as ViewGroup, false)
-            layOut()
-            val counters = mutableListOf<String>()
-            while (Tour.isShown(view)) {
-                val card = view.findViewById<View>(R.id.cadmus_tour)
-                counters.add(texts(card).first { it.text.matches(Regex("\\d+ von \\d+")) }.text.toString())
-                texts(card).first { it is Button && it.text.toString() in listOf("Weiter", "Fertig") }.performClick()
-                layOut()
-            }
-            return counters
-        }
         try {
-            prefs.edit(commit = true) { putInt(Tour.PREF_SEEN, 1) } // saw the introduction of 0.6.0
-            assertEquals(emptyList(), open(InputType.TYPE_TEXT_VARIATION_URI))
-            assertEquals(1, prefs.getInt(Tour.PREF_SEEN, 0))
             prefs.edit(commit = true) { remove(Tour.PREF_SEEN) } // new: all but the last one
-            assertEquals(listOf("1 von 3", "2 von 3", "3 von 3"), open(InputType.TYPE_TEXT_VARIATION_URI))
-            assertEquals(1, prefs.getInt(Tour.PREF_SEEN, 0))
-            assertEquals(listOf("1 von 1"), open(InputType.TYPE_TEXT_VARIATION_NORMAL))
+            assertEquals(listOf("1 von 3", "2 von 3", "3 von 3"), clickThroughTour(InputType.TYPE_TEXT_VARIATION_URI).map { it.first })
             assertEquals(2, prefs.getInt(Tour.PREF_SEEN, 0))
+            assertEquals(listOf("1 von 1"), clickThroughTour(InputType.TYPE_TEXT_VARIATION_NORMAL).map { it.first })
+            assertEquals(3, prefs.getInt(Tour.PREF_SEEN, 0))
         } finally { // the preferences outlive a test
             prefs.edit(commit = true) { remove(Tour.PREF_SEEN) }
         }
+    }
+
+    @Test fun whatIsNewIsToldOnceAfterAnUpdateAndNeverAfterAFirstInstall() {
+        val prefs = RuntimeEnvironment.getApplication().prefs()
+        val news = "Neu seit dem Update"
+        val settings = "Zwischenablage und Einstellungen"
+        fun titles(variation: Int = InputType.TYPE_TEXT_VARIATION_NORMAL) = clickThroughTour(variation).map { it.second }
+        fun updated() = prefs.edit(commit = true) { putInt(Tour.PREF_SEEN, 1) } // saw the introduction of 0.6.0
+        try {
+            prefs.edit(commit = true) { remove(Tour.PREF_SEEN) } // a first install
+            val first = titles()
+            assertTrue(first.size in 1..5 && news !in first, "$first")
+            assertEquals(emptyList(), titles())
+
+            updated()
+            assertEquals(listOf(news, settings), titles())
+            assertEquals(emptyList(), titles())
+
+            updated() // and an address field comes first
+            assertEquals(listOf(news), titles(InputType.TYPE_TEXT_VARIATION_URI))
+            assertEquals(emptyList(), titles(InputType.TYPE_TEXT_VARIATION_URI))
+            assertEquals(listOf(settings), titles())
+            assertEquals(emptyList(), titles())
+
+            updated() // and help is opened before anything was told
+            Tour.isRequested = true
+            val help = titles()
+            assertTrue(help.size in 1..5 && news !in help, "$help")
+            Tour.isRequested = false
+            assertEquals(listOf(news, settings), titles())
+        } finally {
+            Tour.isRequested = false
+            prefs.edit(commit = true) { remove(Tour.PREF_SEEN) }
+        }
+    }
+
+    /** opens a text field of [variation], clicks through what is shown and returns counter and title of each step */
+    private fun clickThroughTour(variation: Int): List<Pair<String, String>> {
+        val (_, view) = start(PORTRAIT, InputType.TYPE_CLASS_TEXT or variation, strip = true)
+        val screen = onScreen(view)
+        val metrics = view.resources.displayMetrics
+        fun layOut() {
+            shadowOf(Looper.getMainLooper()).idle()
+            screen.measure(View.MeasureSpec.makeMeasureSpec(metrics.widthPixels, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(metrics.heightPixels, View.MeasureSpec.EXACTLY))
+            screen.layout(0, 0, metrics.widthPixels, metrics.heightPixels)
+        }
+        layOut()
+        Tour.onKeyboardOpened(view as ViewGroup, false)
+        layOut()
+        val steps = mutableListOf<Pair<String, String>>()
+        while (Tour.isShown(view)) {
+            val texts = texts(view.findViewById(R.id.cadmus_tour))
+            val counter = texts.first { it.text.matches(Regex("\\d+ von \\d+")) }
+            steps.add(counter.text.toString() to texts.first().text.toString())
+            texts.first { it is Button && it.text.toString() in listOf("Weiter", "Fertig") }.performClick()
+            layOut()
+        }
+        return steps
     }
 
     private fun texts(at: View): List<TextView> = if (at is TextView) listOf(at)
@@ -554,6 +587,13 @@ class KeyboardPictureTest {
         }
         Tour.close(view)
         Tour.isRequested = false
+        val prefs = RuntimeEnvironment.getApplication().prefs()
+        prefs.edit(commit = true) { putInt(Tour.PREF_SEEN, 1) } // after an update from 0.6.0
+        Tour.onKeyboardOpened(view, false)
+        looper.idle()
+        draw(screen, "news-$name", true)
+        Tour.close(view)
+        prefs.edit(commit = true) { remove(Tour.PREF_SEEN) }
     }
 
     /** the first page of the setup: welcome-light.png and welcome-dark.png are setup_welcome_image.png

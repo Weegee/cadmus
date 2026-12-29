@@ -42,30 +42,42 @@ import helium314.keyboard.latin.utils.prefs
 /**
  * Shows once, on the keyboard itself, what it can do: at most five steps, each at its keys, the rest dimmed.
  * Help opens it again. A step added later gets the next number as [Step.since], then an update shows only that one.
+ * A step with [Step.isUpdateOnly] is not part of the first tour, which stays at five steps: it tells whoever has
+ * seen an older one, once.
  */
 object Tour {
     const val PREF_SEEN = "cadmus_tour_seen"
 
-    enum class Step(val since: Int, @StringRes val title: Int, @StringRes val text: Int) {
+    enum class Step(val since: Int, @StringRes val title: Int, @StringRes val text: Int, val isUpdateOnly: Boolean = false) {
         SWIPE(1, R.string.cadmus_tour_swipe, R.string.cadmus_tour_swipe_text),
         CURSOR(1, R.string.cadmus_tour_cursor, R.string.cadmus_tour_cursor_text),
         HOLD(1, R.string.cadmus_tour_hold, R.string.cadmus_tour_hold_text),
         CAPITAL(1, R.string.cadmus_tour_capital, R.string.cadmus_tour_capital_text),
-        TOOLBAR(2, R.string.cadmus_tour_toolbar, R.string.cadmus_tour_toolbar_text),
+        NEWS(2, R.string.cadmus_tour_news, R.string.cadmus_tour_news_space, isUpdateOnly = true),
+        // the highest number: while it is held back, everything below it counts as seen
+        TOOLBAR(3, R.string.cadmus_tour_toolbar, R.string.cadmus_tour_toolbar_text),
     }
 
     /** opened from the settings: all steps, seen before or not */
     @JvmField var isRequested = false
     private var stepAt = 0 // the keyboard may close on the way
 
-    /** the new steps whose feature is switched on */
-    fun steps(settings: SettingsValues, seen: Int) = Step.entries.filter { it.since > seen && when (it) {
+    /** the new steps whose feature is switched on; [all] is the first tour, seen before or not */
+    fun steps(settings: SettingsValues, seen: Int, all: Boolean = false) = Step.entries.filter {
+        (if (it.isUpdateOnly) !all && seen in 1 until it.since else all || it.since > seen) && when (it) {
         Step.SWIPE -> settings.mGestureInputEnabled
         Step.CURSOR -> settings.mSpaceSwipeHorizontal == SwipeAction.MOVE_CURSOR
         Step.HOLD -> settings.mDeleteHoldWords
         Step.CAPITAL -> settings.mFlickUpCapital
+        Step.NEWS -> hasPendingSpace(settings) || hasClipRow(settings)
         Step.TOOLBAR -> settings.mToolbarMode == ToolbarMode.EXPANDABLE
-    } }
+        }
+    }
+
+    internal fun hasPendingSpace(settings: SettingsValues) = settings.mAutospaceAfterSuggestion
+        || settings.mAutospaceAfterPunctuation || settings.mGestureInputEnabled && settings.mAutospaceAfterGestureTyping
+
+    internal fun hasClipRow(settings: SettingsValues) = settings.mSuggestClipboardContent && settings.mClipboardHistoryEnabled
 
     fun isShown(inputView: View?) = inputView?.findViewById<View>(R.id.cadmus_tour) != null
 
@@ -75,7 +87,10 @@ object Tour {
         if (inputView == null || isShown(inputView)) return
         val settings = Settings.getValues()
         val prefs = inputView.context.prefs()
-        val steps = steps(settings, if (isRequested) 0 else prefs.getInt(PREF_SEEN, 0))
+        val seenBefore = prefs.getInt(PREF_SEEN, 0)
+        val steps = steps(settings, seenBefore, isRequested)
+        // help shows the first tour only, so news not told yet stay new
+        val keepsNews = isRequested && steps(settings, seenBefore).any { it.isUpdateOnly }
         val attributes = settings.mInputAttributes
         val isPortrait = inputView.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
         if (steps.isEmpty() || isFullscreen || !isPortrait || settings.mIncognitoModeEnabled
@@ -88,11 +103,11 @@ object Tour {
             val shown = steps.filter { it != Step.TOOLBAR || hasEmojiKey }
             if (shown.isEmpty()) return@post
             // a step held back stays new and comes in the next field that has its key
-            val seen = if (shown.size < steps.size) Step.TOOLBAR.since - 1 else Step.entries.maxOf { it.since }
+            val seen = if (shown.size < steps.size) Step.TOOLBAR.since - 1 else Step.TOOLBAR.since
             inputView.addView(TourView(inputView.context, inputView, shown, stepAt.coerceIn(shown.indices), { stepAt = it }) {
                 stepAt = 0
                 isRequested = false
-                prefs.edit { putInt(PREF_SEEN, seen) }
+                if (!keepsNews) prefs.edit { putInt(PREF_SEEN, seen) }
                 close(inputView)
             })
         }
@@ -174,6 +189,10 @@ private class TourView(
         body.text = when (steps[at]) {
             Tour.Step.SWIPE -> context.getString(steps[at].text, context.getString(R.string.cadmus_tour_word))
             Tour.Step.TOOLBAR -> context.getString(if (Settings.getValues().mToolbarTwoRows) R.string.cadmus_tour_two_rows_text else steps[at].text)
+            Tour.Step.NEWS -> Settings.getValues().let { settings -> listOfNotNull(
+                context.getString(steps[at].text).takeIf { Tour.hasPendingSpace(settings) },
+                context.getString(R.string.cadmus_tour_news_clips).takeIf { Tour.hasClipRow(settings) },
+            ).joinToString("\n\n") }
             else -> context.getString(steps[at].text)
         }
         counter.text = context.getString(R.string.cadmus_tour_count, at + 1, steps.size)
@@ -223,6 +242,11 @@ private class TourView(
             trail.lineTo(key.centerX(), key.top - key.height() * .7f)
             arrow(key.centerX(), key.top - key.height() * .7f, 0f, -1f)
         })
+        Tour.Step.NEWS -> Settings.getValues().let { settings ->
+            val space = if (Tour.hasPendingSpace(settings)) listOfNotNull(boundsOf(Constants.CODE_SPACE), boundsOf(KeyCode.DELETE))
+                else emptyList()
+            space + listOfNotNull(strip.takeIf { it.isShown && Tour.hasClipRow(settings) }?.let { boundsOf(it) })
+        }
         Tour.Step.TOOLBAR -> listOfNotNull(boundsOf(strip), boundsOf(KeyCode.EMOJI))
     }
 

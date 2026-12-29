@@ -157,6 +157,9 @@
     <string name="cadmus_tour_hold_text">Hold Delete ⌫ to remove whole words. Hold a suggestion and tap the bin, and it does not come back.</string>
     <string name="cadmus_tour_capital">Capitals without Shift</string>
     <string name="cadmus_tour_capital_text">Flick up from a letter to write it as a capital.</string>
+    <string name="cadmus_tour_news">New since the update</string>
+    <string name="cadmus_tour_news_space">When the space bar lights up, a space is waiting for your next word. Delete ⌫ then removes only that space.</string>
+    <string name="cadmus_tour_news_clips">Copy several texts, and up to three stand side by side above the keys. Tap one to paste it.</string>
     <string name="cadmus_tour_toolbar">Clipboard and settings</string>
     <string name="cadmus_tour_toolbar_text">The clipboard shows what you copied, the arrow at the far left more buttons. Hold the emoji key for the settings; this introduction is there again under Help and about.</string>
     <string name="cadmus_tour_two_rows_text">The clipboard shows what you copied. More buttons are beside it. Hold the emoji key for the settings; this introduction is there again under Help and about.</string>
