@@ -77,7 +77,7 @@ object Defaults {
     const val PREF_VARIABLE_TOOLBAR_DIRECTION = true
     // German with English beside it and English with German beside it, both as QWERTZ
     private const val GERMAN = "de-DE${Separators.SET}${ExtraValue.KEYBOARD_LAYOUT_SET}=MAIN:qwertz,SecondaryLocales=en-GB,SupportTouchPositionCorrection"
-    private const val ENGLISH = "en-GB${Separators.SET}${ExtraValue.KEYBOARD_LAYOUT_SET}=MAIN:qwertz,SecondaryLocales=de:de-DE,SupportTouchPositionCorrection,TrySuppressingImeSwitcher"
+    private const val ENGLISH = "en-GB${Separators.SET}${ExtraValue.KEYBOARD_LAYOUT_SET}=MAIN:qwertz,SecondaryLocales=de-DE,SupportTouchPositionCorrection,TrySuppressingImeSwitcher"
     const val PREF_ADDITIONAL_SUBTYPES = GERMAN + Separators.SETS + ENGLISH
     @JvmField
     // portrait, landscape, then both again for a folded screen; reasons in docs/development/layout-decision.md

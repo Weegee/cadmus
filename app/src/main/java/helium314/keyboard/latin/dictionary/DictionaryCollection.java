@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -37,6 +38,18 @@ public final class DictionaryCollection extends Dictionary {
             Arrays.fill(mWeights, 1f);
             Log.w(TAG, "got weights array of length " + weights.length + ", expected "+mDictionaries.size());
         } else mWeights = weights;
+    }
+
+    /** what the dictionaries in here are made of, null if one of them does not say */
+    public List<String> getContentKeys() {
+        final ArrayList<String> keys = new ArrayList<>();
+        for (final Dictionary dictionary : mDictionaries) {
+            if (!(dictionary instanceof ReadOnlyBinaryDictionary)) return null;
+            final String key = ((ReadOnlyBinaryDictionary) dictionary).mContentKey;
+            if (key == null) return null;
+            keys.add(key);
+        }
+        return keys.isEmpty() ? null : keys;
     }
 
     @Override

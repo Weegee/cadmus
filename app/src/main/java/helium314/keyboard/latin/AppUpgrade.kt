@@ -7,7 +7,9 @@ import helium314.keyboard.cadmus.NewDefaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.dictionary.DictionaryInfoUtils
 import helium314.keyboard.latin.dictionary.DictionaryInfoUtils.USER_DICTIONARY_SUFFIX
+import helium314.keyboard.latin.utils.DeviceProtectedUtils
 import helium314.keyboard.latin.utils.LayoutUtilsCustom
+import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.upgradeToolbarPrefs
 
@@ -54,6 +56,9 @@ private object AppUpgrade {
             }
         }
         NewDefaults.apply(prefs, storedVersion)
+        NewDefaults.oneGerman(prefs, storedVersion,
+            NewDefaults.hasWordsOfDe(listOf(context.filesDir, DeviceProtectedUtils.getFilesDir(context))))
+        SubtypeSettings.reloadEnabledSubtypes(context) // read before this ran
         LayoutUtilsCustom.onLayoutFileChanged() // just to be sure
         prefs.edit { putInt(Settings.PREF_VERSION_CODE, BuildConfig.VERSION_CODE) }
     }
