@@ -145,7 +145,7 @@
     <string name="cadmus_page_help_summary">Einführung, Version %s</string>
     <string name="cadmus_tour">Einführung</string>
     <string name="cadmus_tour_summary">Was die Tastatur kann, Schritt für Schritt</string>
-    <string name="cadmus_clipboard_empty">Noch nichts kopiert. Was du kopierst, steht hier.</string>
+    <string name="cadmus_clipboard_empty">Die Zwischenablage ist leer. Was du kopierst, steht hier.</string>
     <string name="cadmus_tour_field">Hier ausprobieren</string>
     <string name="cadmus_tour_hint">Die Einführung erscheint auf der Tastatur. Tippe in das Feld, falls die Tastatur zu ist.</string>
     <string name="cadmus_tour_not_active">Wechsle zuerst zu Cadmus als Tastatur.</string>

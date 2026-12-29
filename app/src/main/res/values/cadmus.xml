@@ -145,7 +145,7 @@
     <string name="cadmus_page_help_summary">Introduction, version %s</string>
     <string name="cadmus_tour">Introduction</string>
     <string name="cadmus_tour_summary">What the keyboard can do, step by step</string>
-    <string name="cadmus_clipboard_empty">Nothing copied yet. What you copy shows up here.</string>
+    <string name="cadmus_clipboard_empty">The clipboard is empty. What you copy shows up here.</string>
     <string name="cadmus_tour_field">Try it here</string>
     <string name="cadmus_tour_hint">The introduction shows on the keyboard. Tap the field if the keyboard is closed.</string>
     <string name="cadmus_tour_not_active">Switch to Cadmus as your keyboard first.</string>
