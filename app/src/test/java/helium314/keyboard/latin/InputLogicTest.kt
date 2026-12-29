@@ -917,9 +917,12 @@ class InputLogicTest {
 
     @Test fun timestamp() {
         chainInput("hello")
+        // the typed stamp has whole seconds only, so compare in whole seconds
+        val before = System.currentTimeMillis() / 1000
         functionalKeyPress(KeyCode.TIMESTAMP)
-        assertEquals(Calendar.getInstance().time.time.toDouble(),
-            getTimestampFormatter(latinIME).parse(text.substring(5))!!.time.toDouble(), 1000.0)
+        val after = System.currentTimeMillis() / 1000
+        val typed = getTimestampFormatter(latinIME).parse(text.substring(5))!!.time / 1000
+        assertTrue(typed in before..after, "typed $typed, expected $before..$after")
     }
 
     @Test fun inlineEmojiSearchStart() {
