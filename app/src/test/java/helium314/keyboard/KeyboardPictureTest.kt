@@ -541,6 +541,109 @@ class KeyboardPictureTest {
         }
     }
 
+    @Test fun theStepAboutHoldingShowsASuggestionWithItsBinAndPutsTheRowBack() {
+        val (_, view) = start(PORTRAIT, InputType.TYPE_CLASS_TEXT, strip = true)
+        val screen = onScreen(view)
+        val strip = find(view, SuggestionStripView::class.java) as SuggestionStripView
+        fun words(vararg words: String) = SuggestedWords(words.mapIndexed { i, word -> SuggestedWordInfo(CompletionInfo(i.toLong(), i, word)) },
+            null, null, false, false, false, InputStyle.TYPING, SuggestedWords.NOT_A_SEQUENCE_NUMBER)
+        fun row() = texts(view.findViewById(R.id.suggestions_strip)).filter { it.text.isNotEmpty() }
+        fun shown() = row().map { it.text.toString() }.sorted()
+        fun binAt() = row().filter { it.compoundDrawables[0] != null }.map { it.text.toString() }
+        fun layOut() = layOut(screen, view)
+        fun tourTo(title: String) {
+            Tour.isRequested = true
+            Tour.onKeyboardOpened(view as ViewGroup, false)
+            layOut()
+            while (texts(view.findViewById(R.id.cadmus_tour)).first().text.toString() != title) next(view)
+            layOut()
+        }
+        strip.setSuggestions(words("Donner", "Donnerstag"))
+        layOut()
+        val before = shown()
+        try {
+            tourTo("Halten kann mehr")
+            assertEquals(listOf("Halle", "Hals", "hallo"), shown())
+            assertEquals(listOf("hallo"), binAt())
+            // what the keyboard finds meanwhile waits for the end of the step
+            strip.setSuggestions(words("Tag", "Tage"))
+            assertEquals(listOf("Halle", "Hals", "hallo"), shown())
+            next(view)
+            layOut()
+            assertEquals(listOf("Tage"), shown()) // the first counts as typed
+            assertEquals(emptyList(), binAt())
+            endTour(view)
+            // closing the keyboard in the middle of the step puts the row back as well
+            strip.setSuggestions(words("Donner", "Donnerstag"))
+            tourTo("Halten kann mehr")
+            Tour.close(view as ViewGroup)
+            layOut()
+            assertEquals(before, shown())
+            assertEquals(emptyList(), binAt())
+        } finally {
+            endTour(view)
+        }
+    }
+
+    /** clicks to the end, as the tour remembers its step when the keyboard closes */
+    private fun endTour(view: View) {
+        Tour.isRequested = true
+        Tour.onKeyboardOpened(view as ViewGroup, false)
+        shadowOf(Looper.getMainLooper()).idle()
+        while (Tour.isShown(view)) texts(view.findViewById(R.id.cadmus_tour))
+            .first { it is Button && it.text.toString() in listOf("Weiter", "Fertig") }.performClick()
+        Tour.isRequested = false
+    }
+
+    private fun layOut(screen: View, view: View) {
+        val metrics = view.resources.displayMetrics
+        shadowOf(Looper.getMainLooper()).idle()
+        screen.measure(View.MeasureSpec.makeMeasureSpec(metrics.widthPixels, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(metrics.heightPixels, View.MeasureSpec.EXACTLY))
+        screen.layout(0, 0, metrics.widthPixels, metrics.heightPixels)
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    private fun next(view: View) = texts(view.findViewById(R.id.cadmus_tour)).first { it is Button && it.text.toString() == "Weiter" }.performClick()
+
+    @Test fun theCardOfTheIntroductionFitsSmallScreensInLargeFont() {
+        RuntimeEnvironment.setFontScale(2f)
+        try {
+            for (size in listOf("w360dp-h640dp", "w320dp-h568dp")) {
+                val (_, view) = start("de-$size-port-notnight-xhdpi", InputType.TYPE_CLASS_TEXT, strip = true)
+                val screen = onScreen(view)
+                layOut(screen, view)
+                Tour.isRequested = true
+                Tour.onKeyboardOpened(view as ViewGroup, false)
+                layOut(screen, view)
+                while (Tour.isShown(view)) {
+                    val tour = view.findViewById<ViewGroup>(R.id.cadmus_tour)
+                    val card = tour.getChildAt(0)
+                    val title = texts(tour).first().text
+                    assertTrue(card.top + card.translationY >= 0, "$title is cut off at the top of $size")
+                    val button = texts(tour).first { it is Button && it.text.toString() in listOf("Weiter", "Fertig") }
+                    assertTrue(button.height > 0 && boundsBottom(button, card) <= card.height, "$title has no button on $size")
+                    draw(screen, "small-$size-$title", true)
+                    button.performClick()
+                    layOut(screen, view)
+                }
+            }
+        } finally {
+            Tour.isRequested = false
+            RuntimeEnvironment.setFontScale(1f)
+        }
+    }
+
+    private fun boundsBottom(view: View, ancestor: View): Int {
+        var at = view
+        var bottom = view.height
+        while (at !== ancestor) {
+            bottom += at.top
+            at = at.parent as View
+        }
+        return bottom
+    }
+
     /** opens a text field of [variation], clicks through what is shown and returns counter and title of each step */
     private fun clickThroughTour(variation: Int): List<Pair<String, String>> {
         val (_, view) = start(PORTRAIT, InputType.TYPE_CLASS_TEXT or variation, strip = true)

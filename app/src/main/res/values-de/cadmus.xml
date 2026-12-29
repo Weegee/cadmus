@@ -156,6 +156,11 @@
     <string name="cadmus_tour_cursor_text">Wische auf der Leertaste zur Seite, dann geht der Cursor mit.</string>
     <string name="cadmus_tour_hold">Halten kann mehr</string>
     <string name="cadmus_tour_hold_text">Halte Löschen ⌫, dann verschwinden ganze Wörter. Halte einen Vorschlag über den Tasten und tippe auf den Papierkorb, dann kommt er nicht wieder.</string>
+    <string-array name="cadmus_tour_examples">
+        <item>Halle</item>
+        <item>hallo</item>
+        <item>Hals</item>
+    </string-array>
     <string name="cadmus_tour_capital">Großbuchstaben ohne Umschalt</string>
     <string name="cadmus_tour_capital_text">Wische von einem Buchstaben kurz nach oben, dann wird er groß. Punkt und Komma stehen unter 123.</string>
     <string name="cadmus_tour_news">Neu seit dem Update</string>

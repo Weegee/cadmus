@@ -16,6 +16,7 @@ Each picture shows a draft in light and dark with invented texts. Picked by the 
 | [smileys](smileys) | A | grid, frequent ones first |
 | [snippets](snippets) | A | the whole text is a suggestion, a tap inserts it |
 | [tour](tour) | A | five steps on the keyboard itself, the rest dimmed; B was a practice page, C single tips now and then (claude-post trb-g9g) |
+| [tour-hold](tour-hold) | A | the step about holding shows an example suggestion with its bin in the real row; B was a picture in the card, C two rows with picture and sentence (form weh80r, 2026-12-29) |
 | [pending-space](pending-space) | B | the space bar lights up, Backspace removes only the space; A was a mark in the strip |
 | [several-clips](several-clips) | A | up to three shortened texts in the strip, a tap pastes; B was one text and "+2" |
 | [pinned-order](pinned-order) | A | drag at a handle, long press stays as it was; B was a menu on long press |

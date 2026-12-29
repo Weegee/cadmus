@@ -20,6 +20,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.annotation.StringRes
 import androidx.core.content.edit
@@ -35,6 +36,7 @@ import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.SettingsValues
+import helium314.keyboard.latin.suggestions.SuggestionStripView
 import helium314.keyboard.latin.utils.ToolbarMode
 import helium314.keyboard.latin.utils.dpToPx
 import helium314.keyboard.latin.utils.prefs
@@ -159,7 +161,9 @@ private class TourView(
         background = rounded(colors.get(ColorType.MAIN_BACKGROUND), 20)
         setPadding(dp(16), dp(16), dp(12), dp(8))
         addView(title)
-        addView(body, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4); bottomMargin = dp(6) })
+        // the text scrolls where the card would not fit otherwise: small screens with large font
+        addView(ScrollView(context).apply { isScrollbarFadingEnabled = false; addView(body) },
+            LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, 1f).apply { topMargin = dp(4); bottomMargin = dp(6) })
         // beside two buttons in large font the counter would break apart
         val stacked = resources.configuration.fontScale > 1.3f
         if (stacked) addView(counter)
@@ -186,6 +190,7 @@ private class TourView(
     private fun show(step: Int) {
         at = step
         onStep(step)
+        showExample()
         title.setText(steps[at].title)
         body.text = when (steps[at]) {
             Tour.Step.SWIPE -> context.getString(steps[at].text, context.getString(R.string.cadmus_tour_word))
@@ -202,9 +207,27 @@ private class TourView(
         invalidate()
     }
 
+    /** the step about holding shows a suggestion with its bin in the row above the keys, which is empty otherwise */
+    private fun showExample() {
+        val row = inputView.findViewById<SuggestionStripView>(R.id.suggestion_strip_view) ?: return
+        val settings = Settings.getValues()
+        if (steps[at] != Tour.Step.HOLD || !settings.mSuggestionsEnabled || settings.mSuggestionStripHiddenPerUserSettings) row.endExample()
+        else resources.getStringArray(R.array.cadmus_tour_examples).let { row.showExample(it[0], it[1], it[2]) }
+    }
+
+    override fun onDetachedFromWindow() {
+        inputView.findViewById<SuggestionStripView>(R.id.suggestion_strip_view)?.endExample()
+        super.onDetachedFromWindow()
+    }
+
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         super.onLayout(changed, left, top, right, bottom)
         val space = height - (if (strip.isShown) boundsOf(strip) else boundsOf(keyboardView)).top.toInt() + dp(10)
+        val room = height - space - dp(8)
+        if (card.height > room) {
+            card.measure(MeasureSpec.makeMeasureSpec(card.width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(room, MeasureSpec.EXACTLY))
+            card.layout(card.left, height - room, card.right, height)
+        }
         card.translationY = -space.toFloat()
     }
 

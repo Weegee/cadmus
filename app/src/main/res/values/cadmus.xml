@@ -156,6 +156,12 @@
     <string name="cadmus_tour_cursor_text">Swipe sideways on the space bar, and the cursor moves along.</string>
     <string name="cadmus_tour_hold">Holding does more</string>
     <string name="cadmus_tour_hold_text">Hold Delete ⌫ to remove whole words. Hold a suggestion above the keys and tap the bin, and it does not come back.</string>
+    <!-- the example suggestions of this step: words that begin alike, the bin stands at the middle one -->
+    <string-array name="cadmus_tour_examples">
+        <item>Halls</item>
+        <item>hello</item>
+        <item>help</item>
+    </string-array>
     <string name="cadmus_tour_capital">Capitals without Shift</string>
     <string name="cadmus_tour_capital_text">Flick up from a letter to write it as a capital. Full stop and comma are under 123.</string>
     <string name="cadmus_tour_news">New since the update</string>

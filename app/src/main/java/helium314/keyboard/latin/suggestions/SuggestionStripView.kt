@@ -5,6 +5,7 @@
  */
 package helium314.keyboard.latin.suggestions
 
+import androidx.core.view.children
 import helium314.keyboard.cadmus.ToolbarKeyState
 import android.annotation.SuppressLint
 import android.content.Context
@@ -36,6 +37,7 @@ import helium314.keyboard.keyboard.internal.KeyboardIconsSet
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.AudioAndHapticFeedbackManager
 import helium314.keyboard.latin.dictionary.Dictionary
+import helium314.keyboard.latin.InputStyle
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.common.Colors
@@ -230,8 +232,51 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         suggestionsStrip.layoutDirection = newLayoutDirection
     }
 
+    // Cadmus: the example of the introduction. While it is up, what arrives waits and is put up afterwards.
+    private var waiting: MutableList<() -> Unit>? = null
+
+    private fun waitsForExample(call: () -> Unit) = waiting?.add(call) != null
+
+    /** [left], [middle] and [right] as suggestions, the middle one with the bin that holding it shows */
+    fun showExample(left: String, middle: String, right: String) {
+        if (waiting != null) return
+        val before = suggestedWords
+        val external = if (isExternalSuggestionVisible) suggestionsStrip.children.toList() else null
+        val wasToolbarVisible = toolbarContainer.isVisible
+        setToolbarVisibility(false)
+        waiting = mutableListOf({
+            suggestionsStrip.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_AUTO
+            if (external == null) setSuggestions(before) else {
+                clear()
+                isExternalSuggestionVisible = true
+                external.forEach { suggestionsStrip.addView(it) }
+            }
+            setToolbarVisibility(wasToolbarVisible)
+        })
+        // a screen reader must not pick a word that was never typed
+        suggestionsStrip.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        val words = listOf(middle, left, right).map {
+            SuggestedWordInfo(it, "", SuggestedWordInfo.MAX_SCORE, SuggestedWordInfo.KIND_CORRECTION, Dictionary.DICTIONARY_APPLICATION_DEFINED,
+                SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE)
+        }
+        fun putUpExample() {
+            putUp(SuggestedWords(ArrayList(words), null, null, false, false, false,
+                InputStyle.NONE, SuggestedWords.NOT_A_SEQUENCE_NUMBER))
+            wordViews.firstOrNull { it.parent === suggestionsStrip && it.text.toString() == middle }?.let { showBin(it) }
+        }
+        // after the toolbar was open the row has no width yet
+        if (suggestionsStrip.width > 0) putUpExample()
+        else suggestionsStrip.doOnNextLayout { post { if (waiting != null) putUpExample() } }
+    }
+
+    fun endExample() {
+        val calls = waiting ?: return
+        waiting = null
+        calls.forEach { it() }
+    }
+
     fun setToolbarVisibility(toolbarVisible: Boolean) {
-        if (twoRows) return
+        if (twoRows || waitsForExample { setToolbarVisibility(toolbarVisible) }) return
         pinnedKeys.isVisible = !toolbarVisible
         suggestionsStrip.isVisible = !toolbarVisible
         toolbarContainer.isVisible = toolbarVisible
@@ -246,6 +291,10 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     fun setSuggestions(suggestions: SuggestedWords) {
+        if (!waitsForExample { setSuggestions(suggestions) }) putUp(suggestions)
+    }
+
+    private fun putUp(suggestions: SuggestedWords) {
         clear()
         updateLayoutDirection()
         suggestedWords = suggestions
@@ -257,6 +306,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     fun setExternalSuggestionView(view: View?, addCloseButton: Boolean, keepToolbarOpen: Boolean) {
+        if (waitsForExample { setExternalSuggestionView(view, addCloseButton, keepToolbarOpen) }) return
         clear()
         isExternalSuggestionVisible = true
 
@@ -397,12 +447,9 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
                 showIcon = false
         }
         if (showIcon) {
-            val icon = KeyboardIconsSet.instance.getNewDrawable(KeyboardIconsSet.NAME_BIN, context)!!
-            Settings.getValues().mColors.setColor(icon, ColorType.REMOVE_SUGGESTION_ICON)
+            val icon = showBin(wordView)
             val w = icon.intrinsicWidth
             val h = icon.intrinsicHeight
-            wordView.setCompoundDrawablesWithIntrinsicBounds(icon, null, null, null)
-            wordView.ellipsize = TextUtils.TruncateAt.END
             val downOk = AtomicBoolean(false)
             wordView.setOnTouchListener { _, motionEvent ->
                 if (motionEvent.action == MotionEvent.ACTION_UP && downOk.get()) {
@@ -429,6 +476,14 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             return true
         }
         return showMoreSuggestions()
+    }
+
+    private fun showBin(wordView: TextView): Drawable {
+        val icon = KeyboardIconsSet.instance.getNewDrawable(KeyboardIconsSet.NAME_BIN, context)!!
+        Settings.getValues().mColors.setColor(icon, ColorType.REMOVE_SUGGESTION_ICON)
+        wordView.setCompoundDrawablesWithIntrinsicBounds(icon, null, null, null)
+        wordView.ellipsize = TextUtils.TruncateAt.END
+        return icon
     }
 
     private fun showMoreSuggestions(): Boolean {

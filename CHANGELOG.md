@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fixed: the introduction showed an empty row where it explains holding a suggestion; an example with its bin stands there now. On small phones with large text the card no longer runs off the screen.
 - The setup, the introduction and the empty clipboard say in plain words what to do.
 - Fixed: with two languages, the second could take the place of the main one.
 - Fixed: changing the language no longer switches Shift or caps lock off.
