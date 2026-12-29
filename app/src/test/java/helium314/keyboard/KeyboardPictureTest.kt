@@ -24,6 +24,7 @@ import helium314.keyboard.latin.database.ClipboardDao
 import helium314.keyboard.latin.suggestions.SuggestedWords
 import helium314.keyboard.latin.suggestions.SuggestionStripView
 import helium314.keyboard.latin.utils.JniUtils
+import helium314.keyboard.latin.utils.ToolbarMode
 import helium314.keyboard.keyboard.KeyDetector
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.MainKeyboardView
@@ -523,6 +524,20 @@ class KeyboardPictureTest {
         } finally {
             Tour.isRequested = false
             prefs.edit(commit = true) { remove(Tour.PREF_SEEN) }
+        }
+    }
+
+    @Test fun noCopiedTextsArePromisedWithoutASuggestionStrip() {
+        val prefs = RuntimeEnvironment.getApplication().prefs()
+        try {
+            for (mode in ToolbarMode.entries) {
+                prefs.edit(commit = true) { putString(Settings.PREF_TOOLBAR_MODE, mode.name) }
+                start(PORTRAIT, InputType.TYPE_CLASS_TEXT)
+                val hasStrip = mode == ToolbarMode.EXPANDABLE || mode == ToolbarMode.SUGGESTION_STRIP
+                assertEquals(hasStrip, Tour.hasClipRow(Settings.getValues()), mode.name)
+            }
+        } finally {
+            prefs.edit(commit = true) { remove(Settings.PREF_TOOLBAR_MODE) }
         }
     }
 

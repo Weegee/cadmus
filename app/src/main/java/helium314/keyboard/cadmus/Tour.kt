@@ -78,6 +78,7 @@ object Tour {
         || settings.mAutospaceAfterPunctuation || settings.mGestureInputEnabled && settings.mAutospaceAfterGestureTyping
 
     internal fun hasClipRow(settings: SettingsValues) = settings.mSuggestClipboardContent && settings.mClipboardHistoryEnabled
+        && !settings.mSuggestionStripHiddenPerUserSettings // no strip, or one with buttons only
 
     fun isShown(inputView: View?) = inputView?.findViewById<View>(R.id.cadmus_tour) != null
 
