@@ -11,7 +11,7 @@
 - Keys: fewer wrong letters at edges and in landscape; Cut takes the whole text, Copy ends the selection; the toolbar stays open for arrows and undo.
 - Text: ẞ in all capitals, codes and card numbers suggested as asterisks, links not underlined, spell check in all keyboard languages, Emoji 18 once your phone can draw it.
 - New: a debug log without your words (Help and about), a field to try the keyboard in Settings, tools to compare recorded typing.
-- Fixed: a dictionary could fail to load right after an install or update, leaving you without suggestions.
+- Fixed: a dictionary could fail to load right after an install or update; German was searched twice while you type, which cost battery.
 - Fixed: the typing record loses no touches when you type fast and knows how long the space bar was held.
 - Fixed: the first page of the setup shows the Cadmus keyboard, in light and dark, not the old one with comma and period keys.
 
