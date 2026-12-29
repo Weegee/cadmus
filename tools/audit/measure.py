@@ -90,8 +90,18 @@ def cpu_ms(stat):
 
 
 def switches(status):
-    """voluntary context switches of all threads: how often the app was woken"""
-    return sum(int(n) for n in re.findall(r"^voluntary_ctxt_switches:\s+(\d+)", status, re.MULTILINE))
+    """voluntary context switches of each thread, from the status files of all of them"""
+    found = re.findall(r"^Pid:\s+(\d+)$.*?^voluntary_ctxt_switches:\s+(\d+)", status, re.MULTILINE | re.DOTALL)
+    return {thread: int(count) for thread, count in found}
+
+
+def wakeups(before, after):
+    """how often the app was woken in between
+
+    Counted thread by thread: a thread that ended takes its count with it, which a plain sum would show as
+    a negative number of wakeups.
+    """
+    return sum(count - before.get(thread, 0) for thread, count in after.items())
 
 
 def keyboard_top(window):
@@ -166,6 +176,10 @@ def measure(device, package, method, keys, idle, sleep=time.sleep):
     if not top:
         raise MeasureError(_("the place of the keyboard on the screen is unknown"))
     width, height = screen(device.shell("wm size"))
+    if top < height // 3:
+        # an introduction lies over the whole screen: the taps would go into it and type nothing
+        raise MeasureError(_("{package} takes touches over most of the screen; close its introduction and start again")
+                           .format(package=package))
     result["memory_before_kb"] = memory_kb(device.shell(f"dumpsys meminfo {package}"))
     device.shell(f"dumpsys gfxinfo {package} reset")
     before = cpu_ms(device.shell(f"cat /proc/{pid}/stat"))
@@ -183,7 +197,7 @@ def measure(device, package, method, keys, idle, sleep=time.sleep):
     woken = switches(device.shell(threads, check=False))
     busy = cpu_ms(device.shell(f"cat /proc/{pid}/stat"))
     sleep(idle)
-    result["idle_wakeups"] = switches(device.shell(threads, check=False)) - woken
+    result["idle_wakeups"] = wakeups(woken, switches(device.shell(threads, check=False)))
     result["idle_cpu_ms"] = cpu_ms(device.shell(f"cat /proc/{pid}/stat")) - busy
     path = device.shell(f"pm path {package}").splitlines()[0].removeprefix("package:")
     result["apk_bytes"] = int(device.shell(f"stat -c %s '{path}'"))
@@ -200,9 +214,13 @@ def run(device, packages, rounds, keys, idle, say, sleep=time.sleep):
         raise MeasureError(_("the keyboard in use is one of the measured copies; set your own first: adb shell ime set <yours>"))
     enabled = device.shell("ime list -s").split()
     awake = device.shell("settings get global stay_on_while_plugged_in").strip()
+    # the taps are counted on the upright screen: a phone that turns would send them elsewhere
+    turning = {name: device.shell(f"settings get system {name}").strip() for name in ("accelerometer_rotation", "user_rotation")}
     results = {package: [] for package in packages}
     try:
         device.shell("svc power stayon true")
+        for name in turning:
+            device.shell(f"settings put system {name} 0")
         for round_number in range(rounds):
             # in turns, and the other one first in every second round: warmth and load hit both alike
             for package in packages if round_number % 2 == 0 else packages[::-1]:
@@ -214,6 +232,9 @@ def run(device, packages, rounds, keys, idle, say, sleep=time.sleep):
             if method not in enabled:
                 device.shell(f"ime disable {method}", check=False)
         device.shell(f"settings put global stay_on_while_plugged_in {awake if awake.isdigit() else 0}", check=False)
+        for name, value in turning.items():
+            if value.isdigit():
+                device.shell(f"settings put system {name} {value}", check=False)
         if device.shell("settings get secure default_input_method", check=False).strip() == previous:
             say(_("Keyboard before the measurement is set again: {method}").format(method=previous))
         else:

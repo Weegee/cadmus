@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Merged into the release build only with -Paudit; see docs/development/audit.md. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <provider
+            android:name="helium314.keyboard.cadmus.audit.AuditHooks"
+            android:authorities="${applicationId}.hooks"
+            android:directBootAware="true"
+            android:exported="false" />
+        <activity
+            android:name="helium314.keyboard.cadmus.audit.AuditFieldActivity"
+            android:exported="true"
+            android:process=":field"
+            android:theme="@android:style/Theme.DeviceDefault.DayNight"
+            android:windowSoftInputMode="stateAlwaysVisible|adjustResize" />
+    </application>
+</manifest>

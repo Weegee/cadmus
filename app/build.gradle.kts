@@ -59,6 +59,9 @@ android {
 
     if (providers.gradleProperty("audit").isPresent) {
         sourceSets.getByName("release").res.srcDir("src/audit/res")
+        // a text field of its own and StrictMode, both only in that copy
+        sourceSets.getByName("release").java.srcDir("src/audit/java")
+        sourceSets.getByName("release").manifest.srcFile("src/audit/AndroidManifest.xml")
     }
 
     buildFeatures {

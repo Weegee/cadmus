@@ -24,6 +24,9 @@ msgstr "die Tastatur von {package} erschien nicht"
 msgid "the place of the keyboard on the screen is unknown"
 msgstr "die Lage der Tastatur auf dem Bildschirm ist unbekannt"
 
+msgid "{package} takes touches over most of the screen; close its introduction and start again"
+msgstr "{package} nimmt fast auf dem ganzen Bildschirm Berührungen an; schließe seine Einführung und starte neu"
+
 msgid "the screen is locked; unlock it and start again"
 msgstr "der Bildschirm ist gesperrt; entsperre ihn und starte neu"
 

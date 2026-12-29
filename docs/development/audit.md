@@ -1,8 +1,8 @@
 # Audit: speed, energy, memory and size
 
-Compared with HeliBoard 4.2 (2026-12-28, checkout after 0.6.0). Speed and size are no worse. False corrections on German are lowered but still above 4.2 (3.2 % against 2.1 %), at far fewer word errors. What needs Android is still open.
+Compared with HeliBoard 4.2, on a computer (2026-12-28) and on a Pixel 8 Pro with Android 17 (2026-12-29). Cadmus is less than half the size and feels as fast: cold start, drawing and the character in the field are the same. **Open: it uses more processor time (53 against 31 s per 1000 keys, mostly because its default languages search German twice).** False corrections on German are lowered but still above 4.2 (3.2 % against 2.1 %), at far fewer word errors.
 
-## Results
+## Results on a computer
 
 | What | Cadmus | HeliBoard 4.2 | How |
 | --- | --- | --- | --- |
@@ -16,6 +16,52 @@ Compared with HeliBoard 4.2 (2026-12-28, checkout after 0.6.0). Speed and size a
 | APK, gzipped | 6.6 MB | 18.7 MB | stands in for the download |
 
 By the rule of the replay (slower from 10 percent) suggestions are not slower. English had too few words to say anything.
+
+## Results on the phone
+
+Both built from source, installed beside the keyboard in use, each with its default settings and languages, Cadmus as it was before the two correction rules below. Median, spread in brackets (lowest to highest round; for the two "19 of 20" rows the value 19 of 20 keys stay below). 24 to 26 degrees C, on the charger, panel on.
+
+| What | Cadmus | HeliBoard 4.2 | How |
+| --- | --- | --- | --- |
+| Cold start: process to first keyboard frame | 876 ms (825-898) | 879 ms (851-908) | 5 rounds, process stopped before |
+| Text field tapped until the keyboard is shown | 951 ms (927-979) | 978 ms (909-1079) | `measure.py`, coarse, includes the field |
+| Frame time, median | 7 ms | 7 ms | 3 rounds of 300 keys |
+| Frame time, 19 of 20 below | 10 ms (10-11) | 13 ms (11-13) | the same |
+| Janky frames of about 600 | 10 (8-13) | 10 (7-13) | the same |
+| First frame after a key until the character is in the field (19 of 20) | 13.9 ms (24.9) | 13.9 ms (23.2) | `gfxinfo framestats`, about 170 keys |
+| First frame after a key until the last one, suggestions included (19 of 20) | 140 ms (159) | 132 ms (143) | the same |
+| Processor time per 1000 keys | 53 s (51-54) | 31 s (31-32) | 3 rounds, field with suggestions |
+| The same in a field that asks for none | 45 s (44-47) | 21 s (20-21) | `measure.py`, 5 rounds, settings search |
+| Processor time in the minute after hiding | 510 and 550 ms | 60 and 70 ms | 2 rounds |
+| Wake-ups in that minute | 191 and 211 | 17 and 23 | the same, all threads |
+| Memory (PSS) after 300 keys | 239 MB (237-242) | 233 MB (233-234) | 3 rounds |
+| Processor power while typing | 174 mW (171-178) | 161 mW (154-168) | power rails of the whole chip, 2 rounds of 45 s |
+| Memory power while typing | 92 mW (91-93) | 89 mW (86-91) | the same |
+| Processor power, keyboard shown, nothing typed | 52 mW (45-59) | 45 mW (44-46) | the same |
+
+The power rails show what the chip drew, not what the battery lost: the phone was on the charger. Battery energy is UNVERIFIED. Showing the keyboard while its process runs was not measured.
+
+The typing record, on against off (Cadmus, 2 rounds each): 51.0 and 52.6 s against 51.6 and 53.3 s per 1000 keys, 240 against 238 to 239 MB, after hiding no difference. No cost that shows.
+
+## Where Cadmus is worse
+
+- **Processor time while typing.** `latin/settings/Defaults.kt:80` gives English two German second languages (`de` and `de-DE`), and `latin/DictionaryFacilitatorImpl.kt:535` searches each. With one of them switched off in the copy: 37 and 40 s, and the suggestions at 132 ms as in 4.2. Why the rest is above 31 s is not known. Not fixed: keyboards in use store their language choice with this text, so changing the default needs a migration.
+- **Suggestions drawn about 8 ms later.** The same cause.
+- **Fields that ask for no suggestions** get them anyway (`latin/settings/Defaults.kt:69-70`): 45 against 21 s per 1000 keys there. That is a chosen default.
+- **After hiding** there is one burst of work on the background threads (`Dispatchers.Default`), 5 to 25 s later. What runs there is not known.
+
+## Leaks, StrictMode, stability
+
+- 100 times shown and hidden: PSS falls from 206 to about 139 MB after 25 times and stays (137 MB at the end); 112 views and 0 activities in the keyboard's process throughout. No growth.
+- 3 minutes of random taps, swipes and long presses on the keyboard: 0 crashes, 0 ANRs, same process.
+- StrictMode: no network and no disk write on the main thread, no leaked object reported. It does read from disk there, at the start unless noted:
+  - `cadmus/CadmusLog.kt:53` and `:55`, from `latin/App.kt:31`
+  - `latin/utils/DeviceProtectedUtils.java:42` (settings) and `:46` (files)
+  - `latin/utils/JniUtils.java:55`, `:56`, `:97`
+  - `latin/settings/Settings.java:442` (own background, again each time it is shown), `:488`, `:492` (own fonts), `:430`, `:432` (background image)
+  - first emoji page: `latin/utils/DictionaryInfoUtils.java:71`, `:102`, `:119`, from `EmojiDictionaries.java:33`
+
+  The longest message with such a read took 86 ms; how much of that was the read was not timed.
 
 ## False corrections
 
@@ -72,19 +118,17 @@ The strength stays at 0.9: each false correction avoided costs about five word e
 
 ## Rust
 
-Preliminary: it rests on the time for suggestions alone. Memory, start and energy are not measured, and no part was timed apart or rebuilt for comparison. Decide again with the values from the phone.
+With the values from the phone, no part is rewritten for speed. Most processor time while typing goes into computing suggestions; how it splits between Java, Kotlin and C++ was not timed, and no part was rebuilt for comparison.
 
-| Part | For now | Why |
+| Part | Now | Why |
 | --- | --- | --- |
-| C++ core: dictionaries and suggestions | keep | suggestions are as fast as in 4.2; it reads dictionary files a user can add, a memory risk a rewrite would remove, but not a small one |
-| Key path in Java and Kotlin | keep | nothing measured points at it |
+| C++ core: dictionaries and suggestions | keep | suggestions are as fast as in 4.2 with the same languages; it reads dictionary files a user can add, a memory risk a rewrite would remove, but not a small one |
+| Key path in Java and Kotlin | keep | cold start, frames and the character in the field are as in 4.2 |
 | Swipe recognition | nothing to rewrite | Cadmus has no recogniser of its own |
 | Learning | keep in Kotlin | time per key with it on is not slower |
 | New core parts | new in Rust | as the order for the audit says |
 
-## Open: measure on Android
-
-Memory, leaks, StrictMode, stability and the views can be looked at first in the emulator of the project, where times count only as a comparison of the two apps. Values that hold for the phone need the phone.
+## Measure on the phone
 
 The script measures two copies built for this. They install beside the keyboard in use and keep their own settings, words and recording. One of them has to be chosen as keyboard to finish its introduction: set your own back afterwards, or you go on typing into the copy.
 
@@ -98,27 +142,30 @@ Before step 1, note your keyboard: `adb shell settings get secure default_input_
    sed -i 's/>helium314\.keyboard\.\([a-z]*provider\)</>helium314.keyboard.audit.\1</' app/src/main/res/values/*.xml
    ```
 4. Build it there: `./gradlew --no-daemon :app:assembleRelease`
-5. Install both with `adb install`, open each once, finish the introduction, then set your own keyboard again: `adb shell ime set` with the noted name.
+5. Install both with `adb install`, open each once, finish or skip the introduction, then set your own keyboard again: `adb shell ime set` with the noted name.
 6. Run `tools/audit/measure.py -o audit-phone.md` (about 20 minutes, the phone lies unused).
 7. In the settings of the Cadmus copy, switch on the recording, both kinds of learning and the debug log. If it asks to be chosen as keyboard, set your own again afterwards. Run step 6 again.
 8. Share the debug log of the copy and read its `speed`, `main`, `memory` and `touch.dropped` lines.
 9. Check that your keyboard is set (`adb shell ime set` with the noted name), then remove the copies: `adb uninstall de.wg.cadmus.audit && adb uninstall helium314.keyboard.audit`.
 
-The script has not run on a device yet. Start with `--rounds 1`.
+The script keeps the screen upright while it runs and refuses while an introduction covers it.
 
-It does not measure these:
+A build with `-Paudit` also has:
+
+- a text field of its own that asks for suggestions, for both keyboards: `adb shell am start -n de.wg.cadmus.audit/helium314.keyboard.cadmus.audit.AuditFieldActivity`
+- StrictMode: `adb shell setprop log.tag.CadmusStrict DEBUG`, `adb shell am force-stop de.wg.cadmus.audit`, type, `adb logcat -d -s StrictMode`, then `retrace app/build/outputs/mapping/release/mapping.txt` for file and line
+
+A phone without kernel tracing (as this one) still gives frame times with `dumpsys gfxinfo PACKAGE framestats` and power with the Perfetto data source `android.power`.
+
+Still open:
 
 | What | How |
 | --- | --- |
-| Touch to character and to suggestions | Perfetto trace while typing |
-| Drawing and finding the key | the same trace |
-| Battery | unplugged, adb over Wi-Fi: `dumpsys batterystats` |
-| Leaks over a long session | compare memory before and after the taps with `--keys 10000` |
-| GC pauses | Perfetto trace over a long session |
-| Cold start of the keyboard alone | Perfetto trace; the script's time includes the test field |
-| Fast typing and swiping, swallowed keys | by hand, then `touch.dropped` in the debug log |
-| File access nobody timed | a debug build with StrictMode |
-| Emoji search, clipboard, settings pages | by hand, with `dumpsys gfxinfo` |
+| Battery energy | unplugged, adb over Wi-Fi: `dumpsys batterystats` |
+| Showing the keyboard while its process runs | `gfxinfo framestats` |
+| GC pauses, leaks over a long session | Perfetto trace; memory before and after `--keys 10000` |
+| Fast typing and real swiping, swallowed keys | by hand, then `touch.dropped` in the debug log |
+| Frames of emoji search, clipboard, settings pages | by hand, with `dumpsys gfxinfo` |
 | Opening with a very long copied text (HeliBoard 2697) | copy the text, then open the keyboard |
 | Update keeps settings, words and recording | install over the version in use, then look |
 | Learned words are back after restoring a backup (HeliBoard 1714) | back up, restore in a copy, then look |

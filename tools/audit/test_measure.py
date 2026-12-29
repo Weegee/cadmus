@@ -27,6 +27,10 @@ class FakeDevice:
             return "old.board/.Ime\n"
         if command.startswith("settings get secure"):
             return "old.board/.Ime\n"
+        if command.startswith("settings get system accelerometer_rotation"):
+            return "1\n"
+        if command.startswith("settings get system"):
+            return "0\n"
         if command.startswith("settings get global"):
             return "7\n"
         if command.startswith("dumpsys input_method"):
@@ -54,8 +58,11 @@ class ReadingTest(unittest.TestCase):
 
     def test_cpu_and_wakeups(self):
         self.assertEqual(measure.cpu_ms(STAT), 3000)
-        self.assertEqual(measure.switches("voluntary_ctxt_switches:\t4\nnonvoluntary_ctxt_switches:\t9\n"
-                                          "voluntary_ctxt_switches:\t1\n"), 5)
+        before = measure.switches("Pid:\t7\nvoluntary_ctxt_switches:\t4\nnonvoluntary_ctxt_switches:\t9\n"
+                                  "Pid:\t8\nTracerPid:\t0\nvoluntary_ctxt_switches:\t100\n")
+        self.assertEqual(before, {"7": 4, "8": 100})
+        # thread 8 ended and 9 began: the sum of all would be negative
+        self.assertEqual(measure.wakeups(before, {"7": 6, "9": 3}), 5)
 
     def test_same_taps_inside_the_keyboard(self):
         spots = measure.taps(60, 1008, 2244, 1500)
@@ -77,10 +84,34 @@ class RunTest(unittest.TestCase):
                 results = self.run_with(device)
                 self.assertEqual(len(results["a.one"]), 2)
                 self.assertIn("1000 (1000-1000)", measure.table(results, 6, 0))
-            after = device.commands[-5:]
+            after = device.commands[-7:]
             self.assertEqual(after, ["ime set old.board/.Ime", "ime disable a.one/.Ime", "ime disable b.two/.Ime",
                                      "settings put global stay_on_while_plugged_in 7",
+                                     "settings put system accelerometer_rotation 1",
+                                     "settings put system user_rotation 0",
                                      "settings get secure default_input_method"])
+
+    def test_refuses_while_an_introduction_covers_the_screen(self):
+        class Covered(FakeDevice):
+            def shell(self, command, check=True):
+                if command.startswith("dumpsys window InputMethod"):
+                    self.commands.append(command)
+                    return "  touchable region=SkRegion((0,151,1008,2344))\n"
+                return super().shell(command, check)
+
+        device = Covered()
+        with self.assertRaises(measure.MeasureError):
+            measure.run(device, ["a.one", "b.two"], 1, 6, 0, lambda text: None, lambda seconds: None)
+        self.assertFalse([c for c in device.commands if c.startswith("input tap")])
+        self.assertIn("ime set old.board/.Ime", device.commands)
+
+    def test_screen_stays_upright_and_turns_again_afterwards(self):
+        device = FakeDevice()
+        measure.run(device, ["a.one"], 1, 6, 0, lambda text: None, lambda seconds: None)
+        commands = device.commands
+        first_tap = next(i for i, c in enumerate(commands) if c.startswith("input tap"))
+        self.assertIn("settings put system accelerometer_rotation 0", commands[:first_tap])
+        self.assertIn("settings put system accelerometer_rotation 1", commands[first_tap:])
 
     def test_many_taps_go_in_parts(self):
         device = FakeDevice()
