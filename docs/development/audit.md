@@ -122,3 +122,9 @@ It does not measure these:
 | Opening with a very long copied text (HeliBoard 2697) | copy the text, then open the keyboard |
 | Update keeps settings, words and recording | install over the version in use, then look |
 | Learned words are back after restoring a backup (HeliBoard 1714) | back up, restore in a copy, then look |
+
+## Work after hiding
+
+Read in the code, not timed. A typed word is learned 25 s later (`DictionaryFacilitatorImpl.addWordToUserHistory`, `unlearnDuration`), so that deleting it takes it back. HeliBoard 4.2 learns it at once. `measure.py` types its keys quickly and hides the keyboard, so the words of the last 25 s are learned inside the minute after hiding: each in a timer of its own on `Dispatchers.Default`, with the count of new words and, for a word no dictionary knows, the look for a typing mistake (`timesToLearn`). This fits the burst 5 to 25 s after hiding and the many wake-ups.
+
+It is mostly work moved from the typing to later, not extra work, so the value per 1000 keys leaves part of the learning out. Not changed: learning at once would lose taking a word back. To check it: wait 30 s before hiding and compare both minutes.
