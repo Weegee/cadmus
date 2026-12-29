@@ -23,7 +23,7 @@ The first measurement had 4.5 % (17 of 375). The main cause is the correction st
 
 Two rules lower them without touching the strength (`CorrectionRules.kt`, `Suggest.kt`). Shortcuts of a dictionary are exempt from both.
 
-- A word a dictionary of the current language knows is not replaced, only suggested.
+- A word the language being written knows, also without its capital, is not replaced, only suggested. With two languages that is the one typed most in the last words; while neither leads, words of both count. A word only the other language knows is weighed as before.
 - A word from the typing history replaces only a close match (normalized score from 0.19, the threshold of 4.2).
 
 | Against the state before the rules | False corrections | Word errors |
@@ -32,6 +32,20 @@ Two rules lower them without touching the strength (`CorrectionRules.kt`, `Sugge
 | Newest 50 % of the words, as a check | 27 to 24 of 606 | 146 to 147 of 1023 |
 
 The rules were picked on the newest 30 %, so the second line is the more careful one. It overlaps the first and is no independent sample. On it, English has one word error more (8 to 9 of 52).
+
+### Does the difference hold?
+
+The same words replayed in both, German, newest 30 %. The test counts the words typed right in both versions that only one of them changed (McNemar, exact).
+
+| Compared | Changed by one only | p |
+| --- | --- | --- |
+| Before the rules against 4.2 | 12 by Cadmus, 1 by 4.2 | 0.003 |
+| With the rules against 4.2 | 8 by Cadmus, 1 by 4.2 | 0.04 |
+| With the rules against before | 0 new, 5 gone | 0.06 |
+
+So the gap to 4.2 is more than chance, also with the rules, though narrowly. What the rules gain is just short of that line. All words are from one person and repeat, so the values are on the hopeful side. A test that ignores the pairing (Fisher, 12 of 375 against 7 of 335: p = 0.49) sees no difference; it does not fit, as both versions got the same words.
+
+The replay has one language at a time: with two, the rules are covered by unit tests only.
 
 The rest is a matter of strength. Calculated from one replay with the newest 30 % (only 0.9 was also measured with the built rules):
 

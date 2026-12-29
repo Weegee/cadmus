@@ -23,6 +23,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertSame
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /**
  * How the dictionaries of the keyboard use [NewWords]. The dictionaries are stand-ins, as the native code is missing
@@ -115,6 +117,21 @@ class NewWordsWiringTest {
         assertNull(facilitator.groupFor("Haus", true)) // a known word with a capital stays undecided
         ReflectionHelpers.setField(de.group, "confidence", 2)
         assertSame(de.group, facilitator.groupFor("Haus", false)) // only German has it
+    }
+
+    @Test fun onlyTheLanguageBeingWrittenKeepsItsWordsFromBeingReplaced() {
+        val de = language(Locale.GERMANY, german)
+        val en = language(Locale.UK, english)
+        // the order of the languages is left to chance, so both are tried
+        for (facilitator in listOf(facilitator(de, en), facilitator(en, de))) {
+            ReflectionHelpers.setField(de.group, "confidence", 2)
+            ReflectionHelpers.setField(en.group, "confidence", 1)
+            assertTrue(facilitator.isValidSuggestionWord("Haus"))
+            assertFalse(facilitator.isValidSuggestionWord("house"))
+            ReflectionHelpers.setField(en.group, "confidence", 2)
+            assertTrue(facilitator.isValidSuggestionWord("Haus")) // a tie: either language may be meant
+            assertTrue(facilitator.isValidSuggestionWord("House")) // also at the start of a sentence
+        }
     }
 
     @Test fun takingBackAndDeletingCountAgainstAWord() {
