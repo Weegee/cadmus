@@ -9,7 +9,9 @@ Copy two or three texts within three minutes. They stand side by side above the 
 1. Open the clipboard view.
 2. Hold the handle at the right end of a pinned entry and drag it to its place.
 
-A long press on an entry pins or unpins it, as before.
+A long press on an entry pins or unpins it, as before. The list follows the entry to its new place.
+
+With a screen reader, use the actions "Move up" and "Move down" of a pinned entry instead of dragging.
 
 ## Clear the clipboard history
 

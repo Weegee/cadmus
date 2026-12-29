@@ -293,9 +293,11 @@ class ClipboardHistoryView @JvmOverloads constructor(
     }
 
     override fun onClipMoved(oldPosition: Int, newPosition: Int) {
+        // only a screen reader that is on this clip follows it, a clip copied again must not pull it away
+        val focused = clipboardRecyclerView.findViewHolderForAdapterPosition(oldPosition)?.itemView?.isAccessibilityFocused == true
         clipboardAdapter.notifyItemMoved(oldPosition, newPosition)
         clipboardAdapter.notifyItemChanged(newPosition)
-        if (newPosition < oldPosition) clipboardRecyclerView.smoothScrollToPosition(newPosition)
+        if (newPosition != oldPosition || focused) clipboardRecyclerView.follow(newPosition, focused)
     }
 
     override fun onSharedPreferenceChanged(prefs: SharedPreferences?, key: String?) {

@@ -5,8 +5,11 @@ package helium314.keyboard.keyboard.clipboard
 import android.content.Context
 import android.util.AttributeSet
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.core.view.doOnPreDraw
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.StaggeredGridLayoutManager
 import helium314.keyboard.latin.ClipboardHistoryManager
 import androidx.core.view.isVisible
 import androidx.core.view.isInvisible
@@ -48,6 +51,25 @@ class ClipboardHistoryRecyclerView @JvmOverloads constructor(
         }
     }).also { it.attachToRecyclerView(this) }
 
+    /** brings a moved clip into view, and with [focus] puts the screen reader back on it */
+    fun follow(position: Int, focus: Boolean) {
+        // only after the layout of the move: the list keeps its old top row, which leaves a clip moved above it out of sight,
+        // and a scroll in that same layout does not reach it
+        doOnPreDraw {
+            val row = layoutManager?.findViewByPosition(position) // not a row that is still fading out
+            val shown = row != null && row.top >= paddingTop && row.bottom <= height - paddingBottom
+            if (!shown) (layoutManager as? StaggeredGridLayoutManager)?.scrollToPositionWithOffset(position, 0)
+            if (focus) {
+                if (shown) focusClip(position) else doOnPreDraw { focusClip(position) }
+            }
+        }
+    }
+
+    private fun focusClip(position: Int) {
+        layoutManager?.findViewByPosition(position)
+            ?.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
+    }
+
     private val adapterDataObserver: AdapterDataObserver = object : AdapterDataObserver() {
         override fun onChanged() {
             checkAdapterContentChange()
@@ -81,7 +103,10 @@ class ClipboardHistoryRecyclerView @JvmOverloads constructor(
     override fun setAdapter(adapter: Adapter<*>?) {
         this.adapter?.unregisterAdapterDataObserver(adapterDataObserver)
         super.setAdapter(adapter)
-        (adapter as? ClipboardAdapter)?.startDrag = touchHelper::startDrag
+        (adapter as? ClipboardAdapter)?.let {
+            it.startDrag = touchHelper::startDrag
+            it.followMovedClip = { position -> follow(position, true) }
+        }
         checkAdapterContentChange()
         adapter?.registerAdapterDataObserver(adapterDataObserver)
     }

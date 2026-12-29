@@ -29,6 +29,8 @@ class ClipboardAdapter(
     var clipboardHistoryManager: ClipboardHistoryManager? = null
     /** called when a finger lands on the handle of a pinned clip */
     var startDrag: (RecyclerView.ViewHolder) -> Unit = {}
+    /** called when a screen reader moved a clip to the given position */
+    var followMovedClip: (Int) -> Unit = {}
 
     var pinnedIconResId = 0
     var itemBackgroundId = 0
@@ -133,6 +135,7 @@ class ClipboardAdapter(
             val from = absoluteAdapterPosition
             if (clipboardHistoryManager?.movePinned(from, from + step) != true) return false
             notifyItemMoved(from, from + step)
+            followMovedClip(from + step)
             return true
         }
 

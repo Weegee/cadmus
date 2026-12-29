@@ -3,7 +3,7 @@
 ## 0.7.0
 
 - New: select a word and tap a suggestion to replace it; brackets and quotes close by themselves; a cleared clipboard can be brought back.
-- New: the space bar shows a waiting space and Backspace takes back just that; up to three copied texts side by side; pinned clips sort by dragging. The introduction tells you once after the update.
+- New: the space bar shows a waiting space and Backspace takes back just that; up to three copied texts side by side; pinned clips sort by dragging, and the list follows a clip you pin, unpin or move. The introduction tells you once after the update.
 - New, both off: "Learn where I tap" and "Learn from my slips" (numbers only). Also a debug log without your words and a field to try the keyboard in Settings.
 - Autocorrect changes fewer words you meant and learns a new word after two uses, four if it looks like a typo. A correction can be undone after "." and a space.
 - Keys: iPhone bottom row and 123/#+= pages, @ or .com in mail and web fields, fewer wrong letters at edges and in landscape.
