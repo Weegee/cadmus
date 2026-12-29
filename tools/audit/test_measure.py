@@ -74,6 +74,23 @@ class RunTest(unittest.TestCase):
     def run_with(self, device):
         return measure.run(device, ["a.one", "b.two"], 2, 6, 0, lambda text: None, sleep=lambda s: None)
 
+    def test_wait_in_the_dark_ends_dark(self):
+        device = FakeDevice()
+        results = measure.run(device, ["a.one", "b.two"], 1, 6, 0, lambda text: None, sleep=lambda s: None,
+                              wait=30, dark=True)
+        self.assertEqual(results["a.one"][0]["wait_cpu_ms"], 0)
+        self.assertIn("after the taps (ms)", measure.table(results, 6, 0, 30))
+        self.assertNotIn("after the taps (ms)", measure.table(results, 6, 0))
+        panel = [c for c in device.commands if c.startswith("cmd display")]
+        self.assertEqual(panel[:2], [measure.PANEL_ON, measure.PANEL_OFF])
+        self.assertEqual(panel[-1], measure.PANEL_OFF)
+        # nothing is tapped while the panel is off
+        lit = False
+        for command in device.commands:
+            lit = {measure.PANEL_ON: True, measure.PANEL_OFF: False}.get(command, lit)
+            if command.startswith("input tap"):
+                self.assertTrue(lit)
+
     def test_keyboard_of_before_is_set_again(self):
         for broken in (None, "pidof"):
             device = FakeDevice(broken)

@@ -22,6 +22,10 @@ CADMUS = "de.wg.cadmus.audit"
 HELIBOARD = "helium314.keyboard.audit"
 # a search field that keeps nothing of the test text
 FIELD = "am start -W -a android.settings.APP_SEARCH_SETTINGS"
+# the audit build's own text field, which asks for suggestions
+OWN_FIELD = "am start -W -n {package}/helium314.keyboard.cadmus.audit.AuditFieldActivity -f 0x10008000"
+# the panel alone: the screen stays awake and unlocked, but takes no taps while it is off
+PANEL_ON, PANEL_OFF = "cmd display power-reset 0", "cmd display power-off 0"
 TICKS = 100  # of the CPU times in /proc per second on Android
 _catalog = {}
 
@@ -148,14 +152,14 @@ def pid_of(device, package):
     return pid[0]
 
 
-def open_field(device, package, sleep):
+def open_field(device, package, sleep, field=FIELD):
     """opens the test field and waits until the keyboard shows
 
     Returns the milliseconds, coarse over Wi-Fi. The search app of the field starts in them too, and the
     keyboard's process may already run since "ime set": not the cold start of the keyboard alone.
     """
     start = time.monotonic()
-    device.shell(FIELD)
+    device.shell(field)
     while time.monotonic() - start < 15:
         if "mInputShown=true" in device.shell("dumpsys input_method | grep mInputShown", check=False):
             return int((time.monotonic() - start) * 1000)
@@ -163,13 +167,16 @@ def open_field(device, package, sleep):
     raise MeasureError(_("the keyboard of {package} did not come up").format(package=package))
 
 
-def measure(device, package, method, keys, idle, sleep=time.sleep):
+def measure(device, package, method, keys, idle, sleep=time.sleep, wait=0, field=FIELD, dark=False):
     result = {}
+    if dark:
+        device.shell(PANEL_ON)
+        sleep(1)
     device.shell("am force-stop com.android.settings.intelligence")
     device.shell(f"am force-stop {package}")
     device.shell(f"ime enable {method}")
     device.shell(f"ime set {method}")
-    result["shown_ms"] = open_field(device, package, sleep)
+    result["shown_ms"] = open_field(device, package, sleep, field)
     sleep(3)  # the dictionaries load after the first view
     pid = pid_of(device, package)
     top = keyboard_top(device.shell("dumpsys window InputMethod"))
@@ -191,7 +198,19 @@ def measure(device, package, method, keys, idle, sleep=time.sleep):
     result["cpu_ms_per_1000_keys"] = (after - before) * 1000 // keys
     result.update(frames(device.shell(f"dumpsys gfxinfo {package}")))
     result["memory_kb"] = memory_kb(device.shell(f"dumpsys meminfo {package}"))
+    if wait:
+        # the keyboard stays shown: what it does late happens here and no longer after hiding
+        if dark:
+            device.shell(PANEL_OFF)
+        waiting = cpu_ms(device.shell(f"cat /proc/{pid}/stat"))
+        sleep(wait)
+        result["wait_cpu_ms"] = cpu_ms(device.shell(f"cat /proc/{pid}/stat")) - waiting
+        if dark:
+            device.shell(PANEL_ON)
+            sleep(1)
     device.shell("input keyevent HOME")
+    if dark:
+        device.shell(PANEL_OFF)
     sleep(5)
     threads = f"cat /proc/{pid}/task/*/status"
     woken = switches(device.shell(threads, check=False))
@@ -204,7 +223,7 @@ def measure(device, package, method, keys, idle, sleep=time.sleep):
     return result
 
 
-def run(device, packages, rounds, keys, idle, say, sleep=time.sleep):
+def run(device, packages, rounds, keys, idle, say, sleep=time.sleep, wait=0, field=FIELD, dark=False):
     methods = {package: input_method(device, package) for package in packages}
     if "mDreamingLockscreen=true" in device.shell("dumpsys window | grep mDreamingLockscreen", check=False):
         raise MeasureError(_("the screen is locked; unlock it and start again"))
@@ -225,8 +244,11 @@ def run(device, packages, rounds, keys, idle, say, sleep=time.sleep):
             # in turns, and the other one first in every second round: warmth and load hit both alike
             for package in packages if round_number % 2 == 0 else packages[::-1]:
                 say(_("Round {n} of {total}: {package} ...").format(n=round_number + 1, total=rounds, package=package))
-                results[package].append(measure(device, package, methods[package], keys, idle, sleep))
+                results[package].append(measure(device, package, methods[package], keys, idle, sleep,
+                                                wait, field, dark))
     finally:
+        if dark:
+            device.shell(PANEL_OFF, check=False)
         device.shell(f"ime set {previous}", check=False)
         for method in methods.values():
             if method not in enabled:
@@ -245,17 +267,19 @@ def run(device, packages, rounds, keys, idle, say, sleep=time.sleep):
 ROWS = (("shown_ms", "Test field until keyboard shown (ms, coarse)"), ("p50", "Frame time, median (ms)"),
         ("p95", "Frame time, 95 percent (ms)"), ("frames", "Frames drawn"), ("janky", "Janky frames"),
         ("cpu_ms_per_1000_keys", "CPU time per 1000 taps (ms)"), ("memory_before_kb", "Memory before the taps (PSS, kB)"), ("memory_kb", "Memory after the taps (PSS, kB)"),
-        ("idle_wakeups", "Wakeups while hidden"), ("idle_cpu_ms", "CPU time while hidden (ms)"),
+        ("wait_cpu_ms", "CPU time while shown after the taps (ms)"), ("idle_wakeups", "Wakeups while hidden"), ("idle_cpu_ms", "CPU time while hidden (ms)"),
         ("apk_bytes", "App size (bytes)"))
 
 
-def table(results, keys, idle):
+def table(results, keys, idle, wait=0):
     """Markdown: median and spread of each number, per app"""
     packages = list(results)
     lines = [_("Median (lowest to highest), {rounds} rounds, {keys} taps, {idle} s hidden.").format(
         rounds=len(results[packages[0]]), keys=keys, idle=idle), "",
         "| " + " | ".join([_("Number")] + packages) + " |", "|---" * (len(packages) + 1) + "|"]
     for name, label in ROWS:
+        if name == "wait_cpu_ms" and not wait:
+            continue
         cells = []
         for package in packages:
             values = [r[name] for r in results[package] if r.get(name) is not None]
@@ -272,6 +296,11 @@ def parse(argv):
     parser.add_argument("--rounds", type=int, default=5, metavar="N", help=_("rounds per app (default 5)"))
     parser.add_argument("--keys", type=int, default=300, metavar="N", help=_("taps per round (default 300)"))
     parser.add_argument("--idle", type=int, default=60, metavar="SECONDS", help=_("time hidden per round (default 60)"))
+    parser.add_argument("--wait", type=int, default=0, metavar="SECONDS",
+                        help=_("time shown after the taps before hiding (default 0)"))
+    parser.add_argument("--suggestions", action="store_true",
+                        help=_("type into the audit build's own field, which asks for suggestions"))
+    parser.add_argument("--dark", action="store_true", help=_("switch the panel off while nothing is tapped"))
     parser.add_argument("-o", "--output", type=Path, metavar="FILE", help=_("also save the result as Markdown"))
     parser.add_argument("-n", "--dry-run", action="store_true", help=_("show what would happen, change nothing"))
     parser.add_argument("-y", "--yes", action="store_true", help=_("start without asking"))
@@ -285,8 +314,8 @@ def parse(argv):
     parser.formatter_class = argparse.RawDescriptionHelpFormatter
     parser.error = lambda message: parser.exit(2, f"{PROG}: {_('error')}: {message}\n")
     args = parser.parse_args(argv)
-    if args.rounds < 1 or args.keys < 1 or args.idle < 0:
-        parser.error(_("--rounds and --keys need at least 1, --idle at least 0"))
+    if args.rounds < 1 or args.keys < 1 or args.idle < 0 or args.wait < 0:
+        parser.error(_("--rounds and --keys need at least 1, --idle and --wait at least 0"))
     return args
 
 
@@ -298,8 +327,11 @@ def main(argv=None):
     args = parse(argv)
     packages = [args.cadmus, args.heliboard]
     say = lambda text: print(text, file=sys.stderr, flush=True)
-    plan = _("Switches the keyboard of the device to {apps} in turns for {rounds} rounds, types into the search of "
-             "the system settings and sets the keyboard of before again.").format(apps=", ".join(packages), rounds=args.rounds)
+    field, where = FIELD, _("the search of the system settings")
+    if args.suggestions:
+        field, where = OWN_FIELD.format(package=args.cadmus), _("the text field of the audit build")
+    plan = _("Switches the keyboard of the device to {apps} in turns for {rounds} rounds, types into {field} "
+             "and sets the keyboard of before again.").format(apps=", ".join(packages), rounds=args.rounds, field=where)
     if args.dry_run:
         print(plan)
         return 0
@@ -314,7 +346,9 @@ def main(argv=None):
     for number_ in (signal.SIGTERM, signal.SIGHUP):  # so that the keyboard is still set back
         signal.signal(number_, lambda n, frame: sys.exit(128 + n))
     try:
-        text = table(run(Device(args.serial), packages, args.rounds, args.keys, args.idle, say), args.keys, args.idle)
+        results = run(Device(args.serial), packages, args.rounds, args.keys, args.idle, say,
+                      wait=args.wait, field=field, dark=args.dark)
+        text = table(results, args.keys, args.idle, args.wait)
         print(text, end="")
         if args.output:
             args.output.write_text(text, encoding="utf-8")

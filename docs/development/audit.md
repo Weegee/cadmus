@@ -1,6 +1,6 @@
 # Audit: speed, energy, memory and size
 
-Compared with HeliBoard 4.2, on a computer (2026-12-28) and on a Pixel 8 Pro with Android 17 (2026-12-29). Cadmus is less than half the size and feels as fast: cold start, drawing and the character in the field are the same. **Open: it uses more processor time (53 against 31 s per 1000 keys, mostly because its default languages search German twice).** German is searched once since then; processor time was not measured again. False corrections on German are lowered but still above 4.2 (3.2 % against 2.1 %), at far fewer word errors.
+Compared with HeliBoard 4.2, on a computer (2026-12-28) and on a Pixel 8 Pro with Android 17 (2026-12-29). Cadmus is less than half the size and feels as fast: cold start, drawing and the character in the field are the same. **Open: it uses more processor time (40 to 42 against 31 to 32 s per 1000 keys; why is not known), and more in the minute after hiding, where it learns the last words.** False corrections on German are lowered but still above 4.2 (3.2 % against 2.1 %), at far fewer word errors.
 
 ## Results on a computer
 
@@ -19,7 +19,7 @@ By the rule of the replay (slower from 10 percent) suggestions are not slower. E
 
 ## Results on the phone
 
-Both built from source, installed beside the keyboard in use, each with its default settings and languages, Cadmus as it was before the two correction rules below. Median, spread in brackets (lowest to highest round; for the two "19 of 20" rows the value 19 of 20 keys stay below). 24 to 26 degrees C, on the charger, panel on.
+Both built from source, installed beside the keyboard in use, each with its default settings and languages. Median, spread in brackets (lowest to highest round; for the two "19 of 20" rows the value 19 of 20 keys stay below). 24 to 26 degrees C, on the charger. The rows marked (new) are from main at 608415a8, where German is searched once, 3 rounds of 300 keys each, panel off while nothing was tapped. The others are older, from before that and before the two correction rules below, panel on.
 
 | What | Cadmus | HeliBoard 4.2 | How |
 | --- | --- | --- | --- |
@@ -28,12 +28,17 @@ Both built from source, installed beside the keyboard in use, each with its defa
 | Frame time, median | 7 ms | 7 ms | 3 rounds of 300 keys |
 | Frame time, 19 of 20 below | 10 ms (10-11) | 13 ms (11-13) | the same |
 | Janky frames of about 600 | 10 (8-13) | 10 (7-13) | the same |
+| Janky frames of about 560, a later state (new) | 18 (12-22) | 6 (5-10) | `measure.py`, settings search, 3 rounds; with `--suggestions` 12 and 9 against 7 and 10 |
 | First frame after a key until the character is in the field (19 of 20) | 13.9 ms (24.9) | 13.9 ms (23.2) | `gfxinfo framestats`, about 170 keys |
 | First frame after a key until the last one, suggestions included (19 of 20) | 140 ms (159) | 132 ms (143) | the same |
-| Processor time per 1000 keys | 53 s (51-54) | 31 s (31-32) | 3 rounds, field with suggestions |
-| The same in a field that asks for none | 45 s (44-47) | 21 s (20-21) | `measure.py`, 5 rounds, settings search |
-| Processor time in the minute after hiding | 510 and 550 ms | 60 and 70 ms | 2 rounds |
-| Wake-ups in that minute | 191 and 211 | 17 and 23 | the same, all threads |
+| Processor time per 1000 keys (new) | 40 s (40-41) | 31 s (31-32) | `measure.py --suggestions`, field with suggestions |
+| The same, another run (new) | 42 s (41-43) | 32 s (31-32) | the same with `--wait 30` |
+| The same in a field that asks for none (new) | 37 s (37-39) | 20 s (20-21) | `measure.py`, settings search |
+| Processor time in the minute after hiding (new) | 590 ms (550-600) | 20 ms (10-20) | hidden right after typing |
+| The same, hidden 30 s after typing (new) | 100 ms (90-110) | 10 ms (10-10) | `--wait 30` |
+| Processor time in those 30 s, keyboard shown (new) | 620 ms (600-660) | 10 ms (10-20) | the same |
+| Wake-ups in the minute after hiding (new) | 239 (217-453) | 15 (11-41) | hidden right after typing, all threads |
+| The same, hidden 30 s after typing (new) | 339 (338-341) | 64 (5-66) | `--wait 30` |
 | Memory (PSS) after 300 keys | 239 MB (237-242) | 233 MB (233-234) | 3 rounds |
 | Processor power while typing | 174 mW (171-178) | 161 mW (154-168) | power rails of the whole chip, 2 rounds of 45 s |
 | Memory power while typing | 92 mW (91-93) | 89 mW (86-91) | the same |
@@ -45,10 +50,10 @@ The typing record, on against off (Cadmus, 2 rounds each): 51.0 and 52.6 s again
 
 ## Where Cadmus is worse
 
-- **Processor time while typing** (changed after this measurement, not measured again). Cadmus as measured gave English two German second languages (`de` and `de-DE`) and searched each. With one of them switched off in the copy: 37 and 40 s, and the suggestions at 132 ms as in 4.2. Why the rest is above 31 s is not known. Since then a main dictionary is searched once (`cadmus/SameWords.kt`), new installations get `de-DE` only, and an old default line is moved unless learned or blocked words are stored for `de` alone (`cadmus/NewDefaults.kt`).
-- **Suggestions drawn about 8 ms later.** The same cause.
-- **Fields that ask for no suggestions** get them anyway (`latin/settings/Defaults.kt:69-70`): 45 against 21 s per 1000 keys there. That is a chosen default.
-- **After hiding** there is one burst of work on the background threads (`Dispatchers.Default`), 5 to 25 s later: the delayed learning of typed words ([work after hiding](#work-after-hiding)).
+- **Processor time while typing.** With German searched once (`cadmus/SameWords.kt`; `cadmus/NewDefaults.kt` moves an old default line unless words are stored for `de` alone; before: twice, 53 s) it is still 9 to 10 s per 1000 keys above 4.2 with suggestions, and 17 s where none are asked for. Why is not known.
+- **Suggestions drawn about 8 ms later.** Measured while German was searched twice, not measured again since.
+- **Fields that ask for no suggestions** get them anyway (`latin/settings/Defaults.kt:69-70`): 37 against 20 s per 1000 keys there. That is a chosen default.
+- **After hiding** the words typed last are learned, see [Work after hiding](#work-after-hiding).
 
 ## Leaks, StrictMode, stability
 
@@ -143,7 +148,7 @@ Before step 1, note your keyboard: `adb shell settings get secure default_input_
    ```
 4. Build it there: `./gradlew --no-daemon :app:assembleRelease`
 5. Install both with `adb install`, open each once, finish or skip the introduction, then set your own keyboard again: `adb shell ime set` with the noted name.
-6. Run `tools/audit/measure.py -o audit-phone.md` (about 20 minutes, the phone lies unused).
+6. Run `tools/audit/measure.py -o audit-phone.md` (about 20 minutes, the phone lies unused). It types into the search of the system settings, which asks for no suggestions; `--suggestions` types into the audit build's own field instead. `--wait 30` keeps the keyboard shown for 30 s before hiding it, `--dark` switches the panel off while nothing is tapped.
 7. In the settings of the Cadmus copy, switch on the recording, both kinds of learning and the debug log. If it asks to be chosen as keyboard, set your own again afterwards. Run step 6 again.
 8. Share the debug log of the copy and read its `speed`, `main`, `memory` and `touch.dropped` lines.
 9. Check that your keyboard is set (`adb shell ime set` with the noted name), then remove the copies: `adb uninstall de.wg.cadmus.audit && adb uninstall helium314.keyboard.audit`.
@@ -157,6 +162,8 @@ A build with `-Paudit` also has:
 
 A phone without kernel tracing (as this one) still gives frame times with `dumpsys gfxinfo PACKAGE framestats` and power with the Perfetto data source `android.power`.
 
+An update from 0.6.0 keeps settings, the personal dictionary, learned words, copied texts with their pins and the typing record (checked 2026-12-29 with the version code raised to 110). The app migrates only when the version code changes: installed under the same code 109, 6 of 9 learned words were no longer used.
+
 Still open:
 
 | What | How |
@@ -167,11 +174,10 @@ Still open:
 | Fast typing and real swiping, swallowed keys | by hand, then `touch.dropped` in the debug log |
 | Frames of emoji search, clipboard, settings pages | by hand, with `dumpsys gfxinfo` |
 | Opening with a very long copied text (HeliBoard 2697) | copy the text, then open the keyboard |
-| Update keeps settings, words and recording | install over the version in use, then look |
 | Learned words are back after restoring a backup (HeliBoard 1714) | back up, restore in a copy, then look |
 
 ## Work after hiding
 
-Read in the code, not timed. A typed word is learned 25 s later, so that deleting it takes it back: `latin/DictionaryFacilitatorImpl.kt:439` waits with `delay(unlearnDuration)`, the value stands in line 81. HeliBoard 4.2 learns it at once. `measure.py` types its keys quickly and hides the keyboard, so the words of the last 25 s are learned inside the minute after hiding: each in a timer of its own on `Dispatchers.Default`, with the count of new words and, for a word no dictionary knows, the look for a typing mistake (`timesToLearn`). This fits the burst 5 to 25 s after hiding and the many wake-ups.
+A typed word is learned 25 s later, so that deleting it takes it back: `latin/DictionaryFacilitatorImpl.kt:439` waits with `delay(unlearnDuration)`, the value stands in line 81. HeliBoard 4.2 learns it at once. `measure.py` types its keys quickly and hides the keyboard, so the words of the last 25 s are learned inside the minute after hiding: each in a timer of its own on `Dispatchers.Default`, with the count of new words and, for a word no dictionary knows, the look for a typing mistake (`timesToLearn`).
 
-It is mostly work moved from the typing to later, not extra work, so the value per 1000 keys leaves part of the learning out. Not changed: learning at once would lose taking a word back. To check it: wait 30 s before hiding and compare both minutes.
+Measured on the phone: hidden 30 s after the typing instead of at once, the minute after hiding takes 100 ms instead of 590 ms, and those 30 s with the keyboard shown take 620 ms. So it is work moved from the typing to later, not extra work, and the value per 1000 keys leaves part of the learning out. Not changed: learning at once would lose taking a word back. The wake-ups did not fall with the wait (339 against 239); why is not known.

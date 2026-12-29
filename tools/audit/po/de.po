@@ -120,11 +120,11 @@ msgstr "Beispiele:\n  Den Plan ansehen:\n    {prog} -n\n  Messen und das Ergebni
 msgid "error"
 msgstr "Fehler"
 
-msgid "--rounds and --keys need at least 1, --idle at least 0"
-msgstr "--rounds und --keys brauchen mindestens 1, --idle mindestens 0"
+msgid "--rounds and --keys need at least 1, --idle and --wait at least 0"
+msgstr "--rounds und --keys brauchen mindestens 1, --idle und --wait mindestens 0"
 
-msgid "Switches the keyboard of the device to {apps} in turns for {rounds} rounds, types into the search of the system settings and sets the keyboard of before again."
-msgstr "Stellt die Tastatur des Geräts {rounds} Runden lang abwechselnd auf {apps}, tippt in die Suche der Systemeinstellungen und setzt danach die Tastatur von vorher."
+msgid "Switches the keyboard of the device to {apps} in turns for {rounds} rounds, types into {field} and sets the keyboard of before again."
+msgstr "Wechselt die Tastatur des Geräts {rounds} Runden lang abwechselnd auf {apps}, tippt in {field} und stellt die vorige Tastatur wieder ein."
 
 msgid "no terminal to ask on; start with --yes"
 msgstr "kein Terminal für die Rückfrage; mit --yes starten"
@@ -146,3 +146,21 @@ msgstr "Die Tastatur von vorher ist nicht wieder gesetzt. Setze sie mit: adb she
 
 msgid "the keyboard in use is one of the measured copies; set your own first: adb shell ime set <yours>"
 msgstr "die benutzte Tastatur ist eine der gemessenen Kopien; setze zuerst deine eigene: adb shell ime set <deine>"
+
+msgid "the search of the system settings"
+msgstr "die Suche der Systemeinstellungen"
+
+msgid "the text field of the audit build"
+msgstr "das Textfeld des Prüfbaus"
+
+msgid "time shown after the taps before hiding (default 0)"
+msgstr "Zeit sichtbar nach dem Tippen, vor dem Ausblenden (Vorgabe 0)"
+
+msgid "type into the audit build's own field, which asks for suggestions"
+msgstr "in das eigene Feld des Prüfbaus tippen, das Vorschläge verlangt"
+
+msgid "switch the panel off while nothing is tapped"
+msgstr "das Display ausschalten, solange nicht getippt wird"
+
+msgid "CPU time while shown after the taps (ms)"
+msgstr "CPU-Zeit sichtbar nach dem Tippen (ms)"
