@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.0
 
 - New: select a word and tap a suggestion to replace it; brackets and quotes close by themselves; a cleared clipboard can be brought back.
 - New: the space bar shows a waiting space and Backspace takes back just that; up to three copied texts side by side; pinned clips sort by dragging. The introduction tells you once after the update.
