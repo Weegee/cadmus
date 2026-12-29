@@ -623,6 +623,7 @@ class KeyboardPictureTest {
                     assertTrue(card.top + card.translationY >= 0, "$title is cut off at the top of $size")
                     val button = texts(tour).first { it is Button && it.text.toString() in listOf("Weiter", "Fertig") }
                     assertTrue(button.height > 0 && boundsBottom(button, card) <= card.height, "$title has no button on $size")
+                    assertEquals(1, (button as Button).lineCount, "the button of $title breaks apart on $size")
                     draw(screen, "small-$size-$title", true)
                     button.performClick()
                     layOut(screen, view)

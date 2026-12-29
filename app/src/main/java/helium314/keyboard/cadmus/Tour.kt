@@ -170,9 +170,11 @@ private class TourView(
         addView(LinearLayout(context).apply {
             gravity = Gravity.CENTER_VERTICAL or Gravity.END
             if (!stacked) addView(counter, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
-            addView(skip)
-            addView(next)
-        })
+            // under each other where a label would break apart; the margins and paddings around the row take 52 dp
+            val wanted = listOf(skip, next).sumOf { it.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED); it.measuredWidth }
+            if (stacked && wanted > resources.displayMetrics.widthPixels - dp(52)) orientation = LinearLayout.VERTICAL
+            listOf(skip, next).forEach { addView(it, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)) }
+        }, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
     }
 
     init {
