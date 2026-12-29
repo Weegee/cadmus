@@ -108,6 +108,24 @@ The rest is a matter of strength. Calculated from one replay with the newest 30 
 
 The strength stays at 0.9: each false correction avoided costs about five word errors. It can be changed in the settings.
 
+## Capitals and typos that stay
+
+HeliBoard reports 135 and 1736, with their groups. The newest 30 % of the recorded words, replayed on 2026-12-29 ([replay](replay.md)) with the counts taken from its results by a one-off script that is not part of the repository. Both versions got the same words.
+
+| German, 614 words | Cadmus | HeliBoard 4.2 |
+| --- | --- | --- |
+| Words with a capital that came out exactly right | 120 of 170 | 107 of 170 |
+| Right letters, a capital too many | 21 | 20 |
+| Right letters, a capital missing | 10 | 10 |
+| Typed right, then replaced | 12 of 375 | 7 of 335 |
+| Typed wrong, then corrected | 169 of 239 | 148 of 279 |
+| Typed wrong, left as typed | 48 of 239 | 125 of 279 |
+| Of those, one letter off (the right word offered) | 27 (24) | 38 (33) |
+
+- Wrong capitals are about as frequent as in 4.2: one more too many, as many missing.
+- English has 31 words here, too few to say anything, also about "to" and "two".
+- Reports 2124 and 2149 (two languages) are not measured: the replay runs one language at a time.
+
 ## Size and permissions
 
 - The only permissions are reading and writing the personal dictionary, and one that Android libraries add for the app itself. No internet.

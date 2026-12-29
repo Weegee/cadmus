@@ -77,13 +77,19 @@ Form w5zm98 was answered on 2026-12-28. Build: 551, 818, 890, 908, 1005, 1803, 1
 |---|---|---|
 | 594, 2638 | Colours can stay old after a new wallpaper. Check on a phone first | `LatinIME.java`, `onConfigurationChanged` |
 
+### 4. Emoji search
+
+| Report | What | Where |
+|---|---|---|
+| 2446, 2447 | An emoji picked in the search can get lost (pull request). One try on a phone passed on 2026-12-29, but it is not ruled out: the result is dropped if it arrives while the search field is still the current one | `StuffReceiver.kt`, `onReceive`, `isEmojiSearch` |
+
 ### 5. Learning and correction
 
 | Report | What | Where |
 |---|---|---|
-| 135, 552, 780, 1043, 1131, 1584, 1739, 2045, 2490, 2510, 2561 | Capitals in suggestions and corrections (German nouns, a random "The"); measure with the typing recording | `CorrectionRules.kt`, `DictionaryFacilitatorImpl.kt`, `DictionaryFacilitatorImpl` |
-| 1736, 2475 | A typed word is replaced ("to" by "two"), and near typos stay: measure with the typing recording | `Suggest.kt`, `shouldBeAutoCorrected` |
-| 2124, 2149 | With two languages on one layout, suggest and correct only from the language being typed (2149 is a pull request) | `DictionaryFacilitatorImpl.kt`, `getSuggestions` |
+| 135, 552, 780, 1043, 1131, 1584, 1739, 2045, 2490, 2510, 2561 | Capitals in suggestions and corrections (German nouns, a random "The"). [Measured](audit.md#capitals-and-typos-that-stay): about as many wrong capitals as 4.2; no rule yet | `CorrectionRules.kt`, `DictionaryFacilitatorImpl.kt`, `DictionaryFacilitatorImpl` |
+| 1736, 2475 | A typed word is replaced ("to" by "two"), and near typos stay. [Measured](audit.md#capitals-and-typos-that-stay) in German; no further rule yet | `Suggest.kt`, `shouldBeAutoCorrected` |
+| 2124, 2149 | With two languages on one layout, suggest and correct only from the language being typed (2149 is a pull request). Not measured: the replay runs one language at a time | `DictionaryFacilitatorImpl.kt`, `getSuggestions` |
 
 ### 8. Counted as done before, without proof
 
@@ -228,7 +234,7 @@ Read in full. Each would add a setting, a key or a feature that a lean keyboard 
 
 ## Not reproducible
 
-Added on 2026-12-29 after one try on a phone, both passed: 1870 (capitals lost after the emoji page) and 2446 (an emoji from the search gets lost). The pull request 2447 is not taken over.
+Added on 2026-12-29: 1870 (capitals lost after the emoji page). One try on a phone passed, and `ShiftKeptTest` keeps a Shift pressed by hand through the emoji page.
 
 Added on 2026-12-28: 2866 and 2873 (no capital after "!" or "?" in one app). The code ends a sentence at both marks; a capital directly after the mark, without a space, would also hit addresses and names.
 
