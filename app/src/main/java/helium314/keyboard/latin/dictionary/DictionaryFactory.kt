@@ -105,6 +105,7 @@ object DictionaryFactory {
         )
 
         if (readOnlyBinaryDictionary.isValidDictionary) {
+            readOnlyBinaryDictionary.mContentKey = "${header.mIdString}/${header.mVersionString}/${file.length()}"
             return readOnlyBinaryDictionary
         }
         readOnlyBinaryDictionary.close()

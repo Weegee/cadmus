@@ -32,6 +32,9 @@ public final class ReadOnlyBinaryDictionary extends Dictionary {
 
     private final BinaryDictionary mBinaryDictionary;
 
+    /** equal for two files with the same words, null if not set */
+    String mContentKey;
+
     public ReadOnlyBinaryDictionary(final String filename, final long offset, final long length,
             final boolean useFullEditDistance, final Locale locale, final String dictType) {
         super(dictType, locale);
