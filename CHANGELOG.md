@@ -2,18 +2,16 @@
 
 ## Unreleased
 
-- Autocorrect changes fewer words you meant: a word known in the language you write stays, a learned word replaces only a close one.
-- New: the space bar shows a waiting space and Backspace takes back just that; up to three copied texts side by side; drag pinned clips into your order; a correction can still be undone after "." and a space. The introduction tells you once after the update.
-- iPhone bottom row and 123/#+= pages; mail and web fields add @ or .com; clipboard and settings: hold the emoji key.
-- Gone: floating and split keyboard, the number pad key on the 123 page, the dead "Arrow key pad" switch.
-- New: select a word and tap a suggestion to replace it; brackets and quotes close by themselves; clearing the clipboard in its view can be undone.
-- New, both off: "Learn where I tap" and "Learn from my slips" (numbers only). A new word is learned after two uses, four if it looks like a typo.
-- Keys: fewer wrong letters at edges and in landscape; Cut takes the whole text, Copy ends the selection; the toolbar stays open for arrows and undo.
+- New: select a word and tap a suggestion to replace it; brackets and quotes close by themselves; a cleared clipboard can be brought back.
+- New: the space bar shows a waiting space and Backspace takes back just that; up to three copied texts side by side; pinned clips sort by dragging. The introduction tells you once after the update.
+- New, both off: "Learn where I tap" and "Learn from my slips" (numbers only). Also a debug log without your words and a field to try the keyboard in Settings.
+- Autocorrect changes fewer words you meant and learns a new word after two uses, four if it looks like a typo. A correction can be undone after "." and a space.
+- Keys: iPhone bottom row and 123/#+= pages, @ or .com in mail and web fields, fewer wrong letters at edges and in landscape.
+- Keys: hold the emoji key for clipboard and settings; Cut takes the whole text, Copy ends the selection; the toolbar stays open for arrows and undo.
 - Text: ẞ in all capitals, codes and card numbers suggested as asterisks, links not underlined, spell check in all keyboard languages, Emoji 18 once your phone can draw it.
-- New: a debug log without your words (Help and about), a field to try the keyboard in Settings, tools to compare recorded typing.
+- Gone: floating and split keyboard, the number pad key on the 123 page, the "Arrow key pad" switch that did nothing.
+- Fixed: no suggestions after an install or update, lost touches in the typing record, backups without words about to be learned, cut-off large text, an old keyboard on the first setup page.
 - Fixed: a dictionary could fail to load right after an install or update, leaving you without suggestions; German was searched twice while you type, which cost battery.
-- Fixed: the typing record loses no touches when you type fast and knows how long the space bar was held; backups keep words about to be learned; large text no longer cuts off the introduction (shown once again), Words or Backup.
-- Fixed: the first page of the setup shows the Cadmus keyboard, in light and dark, not the old one with comma and period keys.
 
 ## 0.6.0
 
