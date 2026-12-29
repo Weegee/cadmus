@@ -11,7 +11,7 @@
 - Text: ẞ in all capitals, codes and card numbers suggested as asterisks, links not underlined, spell check in all keyboard languages, Emoji 18 once your phone can draw it.
 - Gone: floating and split keyboard, the number pad key on the 123 page, the "Arrow key pad" switch that did nothing.
 - Fixed: no suggestions after an install or update, lost touches in the typing record, backups without words about to be learned, cut-off large text, an old keyboard on the first setup page.
-- Fixed: a dictionary could fail to load right after an install or update, leaving you without suggestions; German was searched twice while you type, which cost battery.
+- Fixed: a dictionary could fail to load right after an install or update, leaving you without suggestions; German was searched twice while you type, which cost battery; with two languages, the second could take the place of the main one.
 
 ## 0.6.0
 

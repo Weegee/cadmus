@@ -113,6 +113,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         return apps == dictGroup.hasDict(Dictionary.TYPE_APPS)
                 && personalization == dictGroup.hasDict(Dictionary.TYPE_USER_HISTORY)
                 && locales.size == dictionaryGroups.size
+                && locales.firstOrNull() == dictGroup.locale // the main language must still be first
                 && locales.none { findDictionaryGroupWithLocale(dictionaryGroups, it) == null }
     }
 
@@ -690,7 +691,8 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         }
 
         private fun getUsedLocales(mainLocale: Locale, context: Context, useAllEnabledLocales: Boolean): Collection<Locale> {
-            val locales = hashSetOf(mainLocale)
+            // ordered: the first locale becomes the first dictionary group, which is the main one
+            val locales = linkedSetOf(mainLocale)
             if (useAllEnabledLocales) {
                 // the spell checker must accept words of every language the keyboard uses,
                 // independent of which layout is selected
