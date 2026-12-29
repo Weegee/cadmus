@@ -1,9 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- The setup, the introduction and the empty clipboard say in plain words what to do.
+- Fixed: with two languages, the second could take the place of the main one.
+- Fixed: changing the language no longer switches Shift or caps lock off.
+- Fixed: a clip pasted from the clipboard search stuck to the word before.
+- Fixed: the clipboard list lost sight of a clip you moved, pinned or unpinned.
+
 ## 0.7.0
 
 - New: select a word and tap a suggestion to replace it; brackets and quotes close by themselves; a cleared clipboard can be brought back.
-- New: the space bar shows a waiting space and Backspace takes back just that; up to three copied texts side by side; pinned clips sort by dragging, and the list follows a clip you pin, unpin or move. The introduction tells you once after the update.
+- New: the space bar shows a waiting space and Backspace takes back just that; up to three copied texts side by side; pinned clips sort by dragging. The introduction tells you once after the update.
 - New, both off: "Learn where I tap" and "Learn from my slips" (numbers only). Also a debug log without your words and a field to try the keyboard in Settings.
 - Autocorrect changes fewer words you meant and learns a new word after two uses, four if it looks like a typo. A correction can be undone after "." and a space.
 - Keys: iPhone bottom row and 123/#+= pages, @ or .com in mail and web fields, fewer wrong letters at edges and in landscape.
@@ -11,7 +19,7 @@
 - Text: ẞ in all capitals, codes and card numbers suggested as asterisks, links not underlined, spell check in all keyboard languages, Emoji 18 once your phone can draw it.
 - Gone: floating and split keyboard, the number pad key on the 123 page, the "Arrow key pad" switch that did nothing.
 - Fixed: no suggestions after an install or update, lost touches in the typing record, backups without words about to be learned, cut-off large text, an old keyboard on the first setup page.
-- Fixed: a dictionary could fail to load right after an install or update, leaving you without suggestions; German was searched twice while you type, which cost battery; with two languages, the second could take the place of the main one.
+- Fixed: a dictionary could fail to load right after an install or update, leaving you without suggestions; German was searched twice while you type, which cost battery.
 
 ## 0.6.0
 
