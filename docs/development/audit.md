@@ -1,6 +1,6 @@
 # Audit: speed, energy, memory and size
 
-Compared with HeliBoard 4.2, on a computer (2026-12-28) and on a Pixel 8 Pro with Android 17 (2026-12-29). Cadmus is less than half the size and feels as fast: cold start, drawing and the character in the field are the same. **Open: it uses more processor time (53 against 31 s per 1000 keys, mostly because its default languages search German twice).** False corrections on German are lowered but still above 4.2 (3.2 % against 2.1 %), at far fewer word errors.
+Compared with HeliBoard 4.2, on a computer (2026-12-28) and on a Pixel 8 Pro with Android 17 (2026-12-29). Cadmus is less than half the size and feels as fast: cold start, drawing and the character in the field are the same. **Open: it uses more processor time (53 against 31 s per 1000 keys, mostly because its default languages search German twice).** German is searched once since then; processor time was not measured again. False corrections on German are lowered but still above 4.2 (3.2 % against 2.1 %), at far fewer word errors.
 
 ## Results on a computer
 
@@ -45,10 +45,10 @@ The typing record, on against off (Cadmus, 2 rounds each): 51.0 and 52.6 s again
 
 ## Where Cadmus is worse
 
-- **Processor time while typing.** `latin/settings/Defaults.kt:80` gives English two German second languages (`de` and `de-DE`), and `latin/DictionaryFacilitatorImpl.kt:535` searches each. With one of them switched off in the copy: 37 and 40 s, and the suggestions at 132 ms as in 4.2. Why the rest is above 31 s is not known. Not fixed: keyboards in use store their language choice with this text, so changing the default needs a migration.
+- **Processor time while typing** (changed after this measurement, not measured again). Cadmus as measured gave English two German second languages (`de` and `de-DE`) and searched each. With one of them switched off in the copy: 37 and 40 s, and the suggestions at 132 ms as in 4.2. Why the rest is above 31 s is not known. Since then a main dictionary is searched once (`cadmus/SameWords.kt`), new installations get `de-DE` only, and an old default line is moved unless learned or blocked words are stored for `de` alone (`cadmus/NewDefaults.kt`).
 - **Suggestions drawn about 8 ms later.** The same cause.
 - **Fields that ask for no suggestions** get them anyway (`latin/settings/Defaults.kt:69-70`): 45 against 21 s per 1000 keys there. That is a chosen default.
-- **After hiding** there is one burst of work on the background threads (`Dispatchers.Default`), 5 to 25 s later. What runs there is not known.
+- **After hiding** there is one burst of work on the background threads (`Dispatchers.Default`), 5 to 25 s later: the delayed learning of typed words ([work after hiding](#work-after-hiding)).
 
 ## Leaks, StrictMode, stability
 
@@ -172,6 +172,6 @@ Still open:
 
 ## Work after hiding
 
-Read in the code, not timed. A typed word is learned 25 s later (`DictionaryFacilitatorImpl.addWordToUserHistory`, `unlearnDuration`), so that deleting it takes it back. HeliBoard 4.2 learns it at once. `measure.py` types its keys quickly and hides the keyboard, so the words of the last 25 s are learned inside the minute after hiding: each in a timer of its own on `Dispatchers.Default`, with the count of new words and, for a word no dictionary knows, the look for a typing mistake (`timesToLearn`). This fits the burst 5 to 25 s after hiding and the many wake-ups.
+Read in the code, not timed. A typed word is learned 25 s later, so that deleting it takes it back: `latin/DictionaryFacilitatorImpl.kt:439` waits with `delay(unlearnDuration)`, the value stands in line 81. HeliBoard 4.2 learns it at once. `measure.py` types its keys quickly and hides the keyboard, so the words of the last 25 s are learned inside the minute after hiding: each in a timer of its own on `Dispatchers.Default`, with the count of new words and, for a word no dictionary knows, the look for a typing mistake (`timesToLearn`). This fits the burst 5 to 25 s after hiding and the many wake-ups.
 
 It is mostly work moved from the typing to later, not extra work, so the value per 1000 keys leaves part of the learning out. Not changed: learning at once would lose taking a word back. To check it: wait 30 s before hiding and compare both minutes.
